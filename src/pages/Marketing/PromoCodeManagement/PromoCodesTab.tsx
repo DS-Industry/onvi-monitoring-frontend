@@ -320,12 +320,10 @@ const PromoCodesTab: React.FC<PromoCodesTabProps> = ({
 
   return (
     <>
-      <div className="ml-12 md:ml-0 mb-5 flex items-start justify-between">
-        <div className="flex items-center space-x-2">
-          <span className="text-xl sm:text-3xl font-normal text-text01">
-            {t('routes.promoCodeManagement')}
-          </span>
-        </div>
+      <div className="mb-5 flex items-center justify-between gap-3">
+        <h1 className="m-0 min-w-0 truncate text-xl font-normal text-text01 sm:text-3xl">
+          {t('routes.promoCodeManagement')}
+        </h1>
         {canUpdate && (
           <Button
             icon={<PlusOutlined />}

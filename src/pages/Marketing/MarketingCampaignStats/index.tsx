@@ -3,9 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import useSWR from 'swr';
 import {
-  ArrowDownOutlined,
   ArrowLeftOutlined,
-  ArrowUpOutlined,
   LineChartOutlined,
   ReloadOutlined,
   UsergroupAddOutlined,
@@ -17,6 +15,13 @@ import {
   getMarketingCampaignAnalytics,
 } from '@/services/api/marketing';
 import UsagesChart from './UsagesChart';
+import TrendBadge from './TrendBadge';
+import FinancialCards from './FinancialCards';
+import AudienceCard from './AudienceCard';
+import UpliftCard from './UpliftCard';
+import PromocodeFunnelCard from './PromocodeFunnelCard';
+import TopPosesCard from './TopPosesCard';
+import UsageHeatmap from './UsageHeatmap';
 
 type PeriodOption = 'lastWeek' | 'lastMonth' | 'lastYear';
 
@@ -27,51 +32,6 @@ const getGranularityForPeriod = (
     return 'month';
   }
   return 'day';
-};
-
-const formatTrend = (
-  changePercent: number | null
-): { label: string; direction: 'up' | 'down' | 'neutral' } => {
-  if (changePercent === null) {
-    return { label: '—', direction: 'neutral' };
-  }
-
-  const sign = changePercent > 0 ? '+' : '';
-  return {
-    label: `${sign}${changePercent}%`,
-    direction:
-      changePercent > 0 ? 'up' : changePercent < 0 ? 'down' : 'neutral',
-  };
-};
-
-interface TrendBadgeProps {
-  changePercent: number | null;
-  vsPreviousPeriodLabel: string;
-}
-
-const TrendBadge: React.FC<TrendBadgeProps> = ({
-  changePercent,
-  vsPreviousPeriodLabel,
-}) => {
-  const trend = formatTrend(changePercent);
-
-  if (trend.direction === 'neutral') {
-    return null;
-  }
-
-  const colorClass =
-    trend.direction === 'up' ? 'text-green-600' : 'text-red-500';
-  const Icon = trend.direction === 'up' ? ArrowUpOutlined : ArrowDownOutlined;
-
-  return (
-    <div className="mt-2 flex flex-col">
-      <div className={`flex items-center gap-1 text-sm font-medium ${colorClass}`}>
-        <Icon />
-        <span>{trend.label}</span>
-      </div>
-      <span className="text-xs text-text02">{vsPreviousPeriodLabel}</span>
-    </div>
-  );
 };
 
 const MarketingCampaignStats: React.FC = () => {
@@ -216,8 +176,21 @@ const MarketingCampaignStats: React.FC = () => {
         </div>
 
         <div className="min-w-0 lg:col-start-2 lg:row-start-2 lg:mr-12">
-          <div className="mb-6 text-md text-text02 lg:hidden">
-            {t('marketingCampaigns.profileStatsSubtitle')}
+          <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div className="text-md text-text02 lg:hidden">
+              {t('marketingCampaigns.profileStatsSubtitle')}
+            </div>
+            <div className="flex items-center gap-2 sm:ms-auto">
+              <span className="text-sm text-text02">
+                {t('marketingCampaigns.analytics.period')}
+              </span>
+              <Select
+                value={period}
+                onChange={value => setPeriod(value)}
+                options={periodOptions}
+                className="min-w-0 flex-1 sm:w-[180px] sm:flex-none"
+              />
+            </div>
           </div>
 
           {isLoading ? (
@@ -234,12 +207,21 @@ const MarketingCampaignStats: React.FC = () => {
             />
           ) : (
             <div className="space-y-6 sm:space-y-8">
+              {analytics && (
+                <section className="space-y-4">
+                  <h2 className="m-0 text-lg font-semibold text-text01">
+                    {t('marketingCampaigns.analytics.money')}
+                  </h2>
+                  <FinancialCards analytics={analytics} />
+                </section>
+              )}
+
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
                 {statsCards.map((card, index) => (
                   <Card
                     key={index}
                     className="shadow-md transition-shadow duration-200 hover:shadow-lg"
-                    bodyStyle={{ padding: '24px' }}
+                    styles={{ body: { padding: 24 } }}
                   >
                     <div className="flex items-start gap-4">
                       <div className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full bg-[#BFFA00]">
@@ -266,17 +248,9 @@ const MarketingCampaignStats: React.FC = () => {
               </div>
 
               <Card className="shadow-md">
-                <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                  <h3 className="text-lg font-semibold text-text01">
-                    {t('marketingCampaigns.uses')}
-                  </h3>
-                  <Select
-                    value={period}
-                    onChange={value => setPeriod(value)}
-                    options={periodOptions}
-                    className="w-full sm:w-[180px]"
-                  />
-                </div>
+                <h3 className="mb-6 text-lg font-semibold text-text01">
+                  {t('marketingCampaigns.uses')}
+                </h3>
 
                 {analytics?.usagesOverTime?.length ? (
                   <UsagesChart
@@ -292,6 +266,28 @@ const MarketingCampaignStats: React.FC = () => {
                   </div>
                 )}
               </Card>
+
+              {analytics && (
+                <>
+                  <div className="grid grid-cols-1 gap-4 sm:gap-6 lg:grid-cols-2">
+                    <AudienceCard audience={analytics.audience} />
+                    <UpliftCard uplift={analytics.uplift} />
+                  </div>
+
+                  <div
+                    className={`grid grid-cols-1 gap-4 sm:gap-6 ${
+                      analytics.promocodeFunnel ? 'lg:grid-cols-2' : ''
+                    }`}
+                  >
+                    <TopPosesCard poses={analytics.topPoses} />
+                    {analytics.promocodeFunnel && (
+                      <PromocodeFunnelCard funnel={analytics.promocodeFunnel} />
+                    )}
+                  </div>
+
+                  <UsageHeatmap heatmap={analytics.heatmap} />
+                </>
+              )}
             </div>
           )}
         </div>

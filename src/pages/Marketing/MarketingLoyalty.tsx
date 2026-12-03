@@ -246,14 +246,12 @@ const MarketingLoyalty: React.FC = () => {
 
   return (
     <>
-      <div className="ml-12 md:ml-0 mb-5 xs:flex xs:items-start xs:justify-between">
-        <div className="flex items-center space-x-2">
-          <span className="text-xl sm:text-3xl font-normal text-text01">
-            {t('routes.loyalty')}
-          </span>
-        </div>
+      <div className="ml-12 md:ml-0 mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <h1 className="m-0 text-xl sm:text-3xl font-normal text-text01">
+          {t('routes.loyalty')}
+        </h1>
         {!loyaltyProgramsLoading && user && permissions && (
-          <div className="flex flex-col sm:flex-row sm:items-center sm:space-x-2">
+          <div className="flex flex-wrap items-center gap-2">
             <Can requiredPermissions={[{ action: 'create', subject: 'LTYProgram' }]} userPermissions={userPermissions}>
               {allowed => allowed && (
                 <Button
@@ -281,7 +279,7 @@ const MarketingLoyalty: React.FC = () => {
       </div>
       <div className="mt-2">
 
-        <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-3 lg:gap-4 mb-6 px-4 sm:px-6 md:px-8 lg:px-0">
+        <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-3 lg:gap-4 mb-6">
           <div className="flex flex-col sm:flex-row items-start sm:items-center gap-2 sm:gap-3 w-full lg:w-auto">
             <Input.Search
               placeholder={t('analysis.search')}

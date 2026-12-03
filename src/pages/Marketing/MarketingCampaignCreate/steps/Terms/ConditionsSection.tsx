@@ -43,8 +43,8 @@ const ConditionsSection: React.FC<ConditionsSectionProps> = ({
     if (isLoading || isValidating) {
         return (
             <div className="flex flex-col gap-3">
-                <div className="flex gap-3">
-                    <div className="flex items-center justify-center h-24 text-lg font-semibold">
+                <div className="flex flex-col gap-2 sm:flex-row sm:gap-3">
+                    <div className="flex items-center text-lg font-semibold sm:h-24 sm:justify-center">
                         {t('marketingCampaigns.if')}
                     </div>
 
@@ -76,8 +76,8 @@ const ConditionsSection: React.FC<ConditionsSectionProps> = ({
 
     return (
         <div className="flex flex-col gap-3">
-            <div className="flex gap-3">
-                <div className="flex items-center justify-center h-24 text-lg font-semibold">
+            <div className="flex flex-col gap-2 sm:flex-row sm:gap-3">
+                <div className="flex items-center text-lg font-semibold sm:h-24 sm:justify-center">
                     {t('marketingCampaigns.if')}
                 </div>
 
@@ -99,7 +99,7 @@ const ConditionsSection: React.FC<ConditionsSectionProps> = ({
                     {!hasPromocodeCondition && (
                         <div
                             onClick={onOpenModal}
-                            className="flex items-center justify-center h-24"
+                            className="flex items-center justify-center h-12 sm:h-24"
                             role="button"
                             tabIndex={0}
                             onKeyDown={(e) => {

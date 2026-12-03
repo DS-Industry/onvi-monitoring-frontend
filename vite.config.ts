@@ -53,6 +53,31 @@ export default defineConfig(() => {
       }),
       viteCompression({ algorithm: 'gzip' }),
     ],
+    server: {
+      // Browser talks to Vite; Vite forwards to staging, or to the API set in
+      // ONVI_API_PROXY_TARGET. Direct calls from localhost are blocked by the
+      // API's CORS policy.
+      proxy: {
+        '/onvi-api': {
+          target: process.env.ONVI_API_PROXY_TARGET || 'https://st.api.onvione.ru',
+          changeOrigin: true,
+          secure: !process.env.ONVI_API_PROXY_TARGET,
+          rewrite: (requestPath) => requestPath.replace(/^\/onvi-api/, ''),
+          configure: (proxy) => {
+            proxy.on('proxyRes', (proxyRes) => {
+              const cookies = proxyRes.headers['set-cookie'];
+              if (!cookies) return;
+              proxyRes.headers['set-cookie'] = cookies.map((cookie) =>
+                cookie
+                  .replace(/;\s*secure/gi, '')
+                  .replace(/;\s*domain=[^;]*/gi, '')
+                  .replace(/;\s*samesite=none/gi, '; SameSite=Lax')
+              );
+            });
+          },
+        },
+      },
+    },
     resolve: {
       alias: {
         '@': path.resolve(__dirname, 'src'),

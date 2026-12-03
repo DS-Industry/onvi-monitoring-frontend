@@ -199,23 +199,22 @@ const MarketingCampaignProfile: React.FC = () => {
 
   return (
     <div className="pb-10">
-      <div className="mb-10 ml-12 md:ml-0">
-        <div className="flex items-center gap-10">
-          <div
-            className="flex cursor-pointer text-primary02"
-            onClick={() => navigate('/marketing/campaigns')}
-          >
-            <ArrowLeftOutlined />
-            <p className="ms-2">{t('login.back')}</p>
-          </div>
-          <span className="text-xl sm:text-3xl font-normal text-text01">
-            {t('routes.viewMarketingCampaign')}
-          </span>
-        </div>
+      <div className="mb-6 ml-12 flex flex-col gap-1 sm:mb-8 sm:flex-row sm:items-center sm:gap-8 md:ml-0">
+        <button
+          type="button"
+          className="flex w-fit items-center text-primary02 hover:text-primary02_Hover"
+          onClick={() => navigate('/marketing/campaigns')}
+        >
+          <ArrowLeftOutlined />
+          <span className="ms-2">{t('login.back')}</span>
+        </button>
+        <h1 className="m-0 min-w-0 truncate text-xl font-normal text-text01 sm:text-3xl">
+          {t('routes.viewMarketingCampaign')}
+        </h1>
       </div>
 
-      <div className="space-y-8">
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+      <div className="space-y-6 sm:space-y-8">
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-3 md:gap-4 lg:gap-6">
           <CampaignHubCard
             icon={<CarWashIcon className="h-6 w-6 text-white" />}
             title={t('warehouse.basic')}
