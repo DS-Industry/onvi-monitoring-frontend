@@ -499,12 +499,12 @@ const MarketingTransactions: React.FC = () => {
         </div>
 
         {user.organizationId && (
-          <div className="flex flex-col md:flex-row md:items-center mt-4 xs:mt-0">
+          <div className="flex flex-col gap-1 md:flex-row md:items-center md:gap-0 mt-4 xs:mt-0">
             <label className="block text-sm font-medium text-gray-700 mr-2">
               {t('marketing.loyaltyProgram')}
             </label>
             <Select
-              className="w-40 truncate"
+              className="w-full truncate sm:w-64"
               placeholder={t('marketing.selectLoyaltyProgram')}
               value={selectedLoyaltyProgram}
               onChange={handleLoyaltyProgramChange}

@@ -34,6 +34,7 @@ import {
     isRegistrationPromocodeCampaign,
     toGiftPointsActionPayload,
 } from '../../utils/registrationCampaign';
+import StepHeader from '../../components/StepHeader';
 
 const ONVI_PROGRAM_ID = Number(import.meta.env.VITE_ONVI_PROGRAM_ID) || 0;
 
@@ -404,20 +405,12 @@ const ExecutionType: React.FC<ExecutionTypeProps> = ({ isEditable = true }) => {
     }
 
     return (
-        <div className="flex flex-col space-y-6 sm:space-y-8 lg:space-y-10 bg-background02 p-6 rounded-lg">
-            <div className="flex items-center space-x-4">
-                <div className="w-12 h-12 bg-primary02 flex items-center justify-center rounded-full text-white">
-                    <SettingOutlined style={{ fontSize: 24 }} />
-                </div>
-                <div>
-                    <div className="font-bold text-text01 text-2xl">
-                        {t('marketingCampaigns.actionType')}
-                    </div>
-                    <div className="text-base03 text-md">
-                        {t('marketingCampaigns.actionTypeDescription')}
-                    </div>
-                </div>
-            </div>
+        <div className="flex flex-col space-y-6 sm:space-y-8 bg-background02">
+            <StepHeader
+                icon={<SettingOutlined />}
+                title={t('marketingCampaigns.actionType')}
+                subtitle={t('marketingCampaigns.actionTypeDescription')}
+            />
 
             <div className="flex flex-col gap-6 mt-6">
                 <div>
