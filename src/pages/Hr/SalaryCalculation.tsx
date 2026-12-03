@@ -31,7 +31,12 @@ import {
 } from '@/utils/constants';
 import { getCurrencyRender, getDateRender, formatNumber } from '@/utils/tableUnits';
 import { updateSearchParams } from '@/utils/searchParamsUtils';
-import { CloseOutlined, DeleteOutlined, PlusOutlined } from '@ant-design/icons';
+import {
+  CloseOutlined,
+  DeleteOutlined,
+  DownloadOutlined,
+  PlusOutlined,
+} from '@ant-design/icons';
 import { usePermissions } from '@/hooks/useAuthStore';
 import hasPermission from '@/permissions/hasPermission';
 import dayjs from 'dayjs';
@@ -39,6 +44,7 @@ import { useUser } from '@/hooks/useUserStore';
 import useSWRMutation from 'swr/mutation';
 import { useToast } from '@/components/context/useContext';
 import { Can } from '@/permissions/Can';
+import * as XLSX from 'xlsx';
 
 type TOption = {
   id: number;
@@ -61,6 +67,21 @@ interface EditableCellProps extends React.HTMLAttributes<HTMLElement> {
   inputType: 'number' | 'text' | 'date';
   record: DataType;
   index: number;
+}
+
+function cellNumber(value: number | null | undefined): number | '' {
+  if (value == null || Number.isNaN(value)) return '';
+  return value;
+}
+
+function downloadXlsx(rows: (string | number)[][], fileName: string) {
+  const sheet = XLSX.utils.aoa_to_sheet(rows);
+  sheet['!cols'] = rows[0]?.map(header => ({
+    wch: Math.max(String(header).length + 2, 14),
+  }));
+  const book = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(book, sheet, 'Расчет ЗП');
+  XLSX.writeFile(book, fileName);
 }
 
 const EditableCell: React.FC<React.PropsWithChildren<EditableCellProps>> = ({
@@ -123,6 +144,7 @@ const SalaryCalculation: React.FC = () => {
   const [editingKey, setEditingKey] = useState('');
   const { showToast } = useToast();
   const [selectedRowKeys, setSelectedRowKeys] = useState<React.Key[]>([]);
+  const [downloading, setDownloading] = useState(false);
   const [modal, contextHolder] = Modal.useModal();
 
   const userPermissions = usePermissions();
@@ -618,6 +640,98 @@ const SalaryCalculation: React.FC = () => {
     userPermissions
   );
 
+  const handleDownload = async () => {
+    setDownloading(true);
+    try {
+      const rows = await getPayments({
+        startPaymentDate,
+        endPaymentDate,
+        hrWorkerId: workerId,
+        organizationId: user.organizationId,
+        posId,
+      });
+      const header = [
+        t('hr.full'),
+        t('roles.position'),
+        t('table.headers.monthCalculation'),
+        t('hr.paymentDate'),
+        t('hr.dailySalary'),
+        t('validation.bonusPayout'),
+        t('hr.numberOfShiftsWorked'),
+        t('hr.prepaymentSum'),
+        t('hr.paymentSum'),
+        t('finance.prize'),
+        t('finance.fine'),
+        t('table.headers.cashlessSum'),
+        t('table.headers.toBePaid'),
+        t('table.headers.total'),
+        t('equipment.comment'),
+      ];
+      const lines: (string | number)[][] = rows.map(row => [
+        row.name || '',
+        positionsMap.get(row.hrPositionId) || '',
+        row.billingMonth ? dayjs(row.billingMonth).format('MM.YYYY') : '',
+        dateRender(row.paymentDate),
+        cellNumber(row.dailySalary),
+        cellNumber(row.bonusPayout),
+        cellNumber(row.numberOfShiftsWorked),
+        cellNumber(row.prepaymentSum),
+        cellNumber(row.paymentSum),
+        cellNumber(row.prize),
+        cellNumber(row.fine),
+        cellNumber(row.virtualSum),
+        cellNumber(row.totalPayment),
+        cellNumber(row.totalPaymentFinal),
+        row.comment || '',
+      ]);
+      const totals = rows.reduce(
+        (acc, row) => {
+          acc.numberOfShiftsWorked += row.numberOfShiftsWorked || 0;
+          acc.prepaymentSum += row.prepaymentSum || 0;
+          acc.paymentSum += row.paymentSum || 0;
+          acc.prize += row.prize || 0;
+          acc.fine += row.fine || 0;
+          acc.virtualSum += row.virtualSum || 0;
+          acc.totalPayment += row.totalPayment || 0;
+          acc.totalPaymentFinal += row.totalPaymentFinal || 0;
+          return acc;
+        },
+        {
+          numberOfShiftsWorked: 0,
+          prepaymentSum: 0,
+          paymentSum: 0,
+          prize: 0,
+          fine: 0,
+          virtualSum: 0,
+          totalPayment: 0,
+          totalPaymentFinal: 0,
+        }
+      );
+      lines.push([
+        t('finance.total'),
+        '',
+        '',
+        '',
+        '',
+        '',
+        cellNumber(totals.numberOfShiftsWorked),
+        cellNumber(totals.prepaymentSum),
+        cellNumber(totals.paymentSum),
+        cellNumber(totals.prize),
+        cellNumber(totals.fine),
+        cellNumber(totals.virtualSum),
+        cellNumber(totals.totalPayment),
+        cellNumber(totals.totalPaymentFinal),
+        '',
+      ]);
+      downloadXlsx([header, ...lines], 'Расчет_ЗП.xlsx');
+    } catch {
+      showToast(t('errors.other.errorCreatingReport'), 'error');
+    } finally {
+      setDownloading(false);
+    }
+  };
+
   return (
     <div>
       {contextHolder}
@@ -629,15 +743,26 @@ const SalaryCalculation: React.FC = () => {
             {t('routes.salary')}
           </span>
         </div>
-        {allowed && (
+        <div className="flex items-center gap-2">
           <Button
-            icon={<PlusOutlined />}
-            className={`btn-primary ${screens.md ? '' : 'ant-btn-icon-only'}`}
-            onClick={() => navigate('/hr/salary/creation')}
+            icon={<DownloadOutlined />}
+            className={`btn-outline-primary ${screens.md ? '' : 'ant-btn-icon-only'}`}
+            loading={downloading}
+            disabled={totalCount === 0}
+            onClick={handleDownload}
           >
-            {screens.md && t('routes.calc')}
+            {screens.md && t('tables.Download')}
           </Button>
-        )}
+          {allowed && (
+            <Button
+              icon={<PlusOutlined />}
+              className={`btn-primary ${screens.md ? '' : 'ant-btn-icon-only'}`}
+              onClick={() => navigate('/hr/salary/creation')}
+            >
+              {screens.md && t('routes.calc')}
+            </Button>
+          )}
+        </div>
       </div>
 
       <div className="mt-5">
