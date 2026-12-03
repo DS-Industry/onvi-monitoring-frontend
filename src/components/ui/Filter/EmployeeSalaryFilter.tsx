@@ -1,7 +1,7 @@
 import React, { useRef, useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Select, Collapse, DatePicker, Typography } from 'antd';
+import { Select, Collapse, DatePicker, TimePicker, Typography } from 'antd';
 import Button from '@ui/Button/Button.tsx';
 import dayjs, { Dayjs } from 'dayjs';
 import { getParam, updateSearchParams } from '@/utils/searchParamsUtils';
@@ -18,11 +18,20 @@ type Optional = {
 type SalaryCalculationFilterProps = {
   count: number;
   workers?: Optional[];
+  period?: boolean;
 };
+
+const periodFormat = 'YYYY-MM-DDTHH:mm';
+
+const currentMonthPeriod = (): [Dayjs, Dayjs] => [
+  dayjs().startOf('month').startOf('day'),
+  dayjs().endOf('month').endOf('day'),
+];
 
 const SalaryCalculationFilter: React.FC<SalaryCalculationFilterProps> = ({
   count,
   workers,
+  period = false,
 }) => {
   const { t } = useTranslation();
   const contentRef = useRef<HTMLDivElement>(null);
@@ -43,6 +52,16 @@ const SalaryCalculationFilter: React.FC<SalaryCalculationFilterProps> = ({
   };
 
   const [selectedMonth, setSelectedMonth] = useState<Dayjs | null>(getInitialMonth);
+  const [selectedPeriod, setSelectedPeriod] = useState<[Dayjs, Dayjs] | null>(
+    () => {
+      const start = dayjs(getParam(searchParams, 'startPaymentDate'));
+      const end = dayjs(getParam(searchParams, 'endPaymentDate'));
+      if (start.isValid() && end.isValid()) {
+        return [start, end];
+      }
+      return currentMonthPeriod();
+    },
+  );
 
   const handleMonthChange = (date: Dayjs | null) => {
     setSelectedMonth(date);
@@ -63,46 +82,104 @@ const SalaryCalculationFilter: React.FC<SalaryCalculationFilterProps> = ({
     }
   };
 
-  const resetFilters = () => {
+  const writePeriod = (start: Dayjs, end: Dayjs) => {
     updateSearchParams(searchParams, setSearchParams, {
-      startPaymentDate: undefined,
-      endPaymentDate: undefined,
+      startPaymentDate: start.format(periodFormat),
+      endPaymentDate: end.format(periodFormat),
+      page: DEFAULT_PAGE,
+    });
+  };
+
+  const applyPeriod = (start: Dayjs, end: Dayjs) => {
+    setSelectedPeriod([start, end]);
+    writePeriod(start, end);
+  };
+
+  const periodBounds = (): [Dayjs, Dayjs] => selectedPeriod ?? currentMonthPeriod();
+
+  const handleStartDateChange = (date: Dayjs | null) => {
+    if (!date) return;
+    const [start, end] = periodBounds();
+    applyPeriod(start.year(date.year()).month(date.month()).date(date.date()), end);
+  };
+
+  const handleStartTimeChange = (time: Dayjs | null) => {
+    if (!time) return;
+    const [start, end] = periodBounds();
+    applyPeriod(start.hour(time.hour()).minute(time.minute()), end);
+  };
+
+  const handleEndDateChange = (date: Dayjs | null) => {
+    if (!date) return;
+    const [start, end] = periodBounds();
+    applyPeriod(start, end.year(date.year()).month(date.month()).date(date.date()));
+  };
+
+  const handleEndTimeChange = (time: Dayjs | null) => {
+    if (!time) return;
+    const [start, end] = periodBounds();
+    applyPeriod(start, end.hour(time.hour()).minute(time.minute()));
+  };
+
+  const resetFilters = () => {
+    const [start, end] = currentMonthPeriod();
+    setSelectedMonth(start);
+    setSelectedPeriod([start, end]);
+    updateSearchParams(searchParams, setSearchParams, {
+      startPaymentDate: start.format(periodFormat),
+      endPaymentDate: end.format(periodFormat),
       hrWorkerId: undefined,
       posId: undefined,
       page: DEFAULT_PAGE,
       size: DEFAULT_PAGE_SIZE,
     });
-    const defaultMonth = dayjs().startOf('month');
-    setSelectedMonth(defaultMonth);
-    const start = defaultMonth.startOf('month').startOf('day');
-    const end = defaultMonth.endOf('month').endOf('day');
-    updateSearchParams(searchParams, setSearchParams, {
-      startPaymentDate: start.format('YYYY-MM-DDTHH:mm'),
-      endPaymentDate: end.format('YYYY-MM-DDTHH:mm'),
-      page: DEFAULT_PAGE,
-    });
   };
 
   useEffect(() => {
     const startParam = getParam(searchParams, 'startPaymentDate');
+    const endParam = getParam(searchParams, 'endPaymentDate');
+
+    if (period) {
+      const start = dayjs(startParam);
+      const end = dayjs(endParam);
+      if (start.isValid() && end.isValid()) {
+        setSelectedPeriod((current) => {
+          if (
+            current &&
+            current[0].isSame(start, 'minute') &&
+            current[1].isSame(end, 'minute')
+          ) {
+            return current;
+          }
+          return [start, end];
+        });
+        return;
+      }
+      const [defaultStart, defaultEnd] = currentMonthPeriod();
+      setSelectedPeriod([defaultStart, defaultEnd]);
+      updateSearchParams(searchParams, setSearchParams, {
+        startPaymentDate: defaultStart.format(periodFormat),
+        endPaymentDate: defaultEnd.format(periodFormat),
+      });
+      return;
+    }
+
     if (startParam) {
       const parsed = dayjs(startParam);
       if (parsed.isValid() && !selectedMonth?.isSame(parsed, 'month')) {
         setSelectedMonth(parsed.startOf('month'));
       }
-    } else {
-      if (selectedMonth !== null) {
-        const defaultMonth = dayjs().startOf('month');
-        setSelectedMonth(defaultMonth);
-        const start = defaultMonth.startOf('month').startOf('day');
-        const end = defaultMonth.endOf('month').endOf('day');
-        updateSearchParams(searchParams, setSearchParams, {
-          startPaymentDate: start.format('YYYY-MM-DDTHH:mm'),
-          endPaymentDate: end.format('YYYY-MM-DDTHH:mm'),
-        });
-      }
+    } else if (selectedMonth !== null) {
+      const defaultMonth = dayjs().startOf('month');
+      setSelectedMonth(defaultMonth);
+      const start = defaultMonth.startOf('month').startOf('day');
+      const end = defaultMonth.endOf('month').endOf('day');
+      updateSearchParams(searchParams, setSearchParams, {
+        startPaymentDate: start.format(periodFormat),
+        endPaymentDate: end.format(periodFormat),
+      });
     }
-  }, [searchParams]);
+  }, [searchParams, period]);
 
   return (
     <Collapse
@@ -128,19 +205,21 @@ const SalaryCalculationFilter: React.FC<SalaryCalculationFilterProps> = ({
               ref={contentRef}
               className="overflow-hidden transition-all duration-500 ease-in-out"
             >
-              <div className="mt-4">
+              <div className="mt-4 flex flex-col gap-4">
                 <div className="flex flex-col sm:flex-row sm:flex-wrap gap-4 w-full">
-                  <div className="flex flex-col w-full sm:w-80">
-                    <Text>{t('hr.billing')}</Text>
-                    <DatePicker
-                      picker="month"
-                      value={selectedMonth}
-                      onChange={handleMonthChange}
-                      placeholder={t('finance.selMon')}
-                      className="w-full"
-                      allowClear={false}
-                    />
-                  </div>
+                  {!period && (
+                    <div className="flex flex-col w-full sm:w-80">
+                      <Text>{t('hr.billing')}</Text>
+                      <DatePicker
+                        picker="month"
+                        value={selectedMonth}
+                        onChange={handleMonthChange}
+                        placeholder={t('finance.selMon')}
+                        className="w-full"
+                        allowClear={false}
+                      />
+                    </div>
+                  )}
 
                   <div className="flex flex-col w-full sm:w-80">
                     <Text>{t('routes.employees')}</Text>
@@ -171,6 +250,49 @@ const SalaryCalculationFilter: React.FC<SalaryCalculationFilterProps> = ({
 
                   <PosFilter />
                 </div>
+
+                {period && (
+                  <div className="flex flex-wrap gap-4">
+                    <div className="flex flex-col gap-1">
+                      <Text>с</Text>
+                      <div className="flex flex-row gap-1">
+                        <DatePicker
+                          value={selectedPeriod?.[0]}
+                          format="YYYY-MM-DD"
+                          onChange={handleStartDateChange}
+                          placeholder={t('filters.dateTime.startDate')}
+                          allowClear={false}
+                        />
+                        <TimePicker
+                          value={selectedPeriod?.[0]}
+                          format="HH:mm"
+                          onChange={handleStartTimeChange}
+                          placeholder={t('filters.dateTime.startTime')}
+                          allowClear={false}
+                        />
+                      </div>
+                    </div>
+                    <div className="flex flex-col gap-1">
+                      <Text>по</Text>
+                      <div className="flex flex-row gap-1">
+                        <DatePicker
+                          value={selectedPeriod?.[1]}
+                          format="YYYY-MM-DD"
+                          onChange={handleEndDateChange}
+                          placeholder={t('filters.dateTime.endDate')}
+                          allowClear={false}
+                        />
+                        <TimePicker
+                          value={selectedPeriod?.[1]}
+                          format="HH:mm"
+                          onChange={handleEndTimeChange}
+                          placeholder={t('filters.dateTime.endTime')}
+                          allowClear={false}
+                        />
+                      </div>
+                    </div>
+                  </div>
+                )}
               </div>
 
               <div className="flex flex-wrap items-center gap-4 mt-4">

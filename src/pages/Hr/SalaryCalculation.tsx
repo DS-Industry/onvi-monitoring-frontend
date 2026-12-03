@@ -766,7 +766,7 @@ const SalaryCalculation: React.FC = () => {
       </div>
 
       <div className="mt-5">
-        <EmployeeSalaryFilter count={totalCount} workers={workers} />
+        <EmployeeSalaryFilter period count={totalCount} workers={workers} />
         <Form form={form} component={false}>
           <Table
             dataSource={payments}
