@@ -3,7 +3,7 @@ import useFormHook from '@/hooks/useFormHook';
 import useSWRMutation from 'swr/mutation';
 import { updateUserPassword } from '@/services/api/platform';
 import { useNavigate } from 'react-router-dom';
-import { useSetUser } from '@/hooks/useUserStore';
+import { useSetUser, useUser } from '@/hooks/useUserStore';
 import { useTranslation } from 'react-i18next';
 import { Button, Form, Input } from 'antd';
 import { EyeInvisibleOutlined, EyeTwoTone } from '@ant-design/icons';
@@ -25,6 +25,7 @@ const PasswordTab: React.FC = () => {
   const [formData, setFormData] = useState(defaultValues);
   const [passwordError, setPasswordError] = useState(false);
   const [errorPasswordMessage, setErrorPasswordMessage] = useState('');
+  const user = useUser();
   const setUser = useSetUser();
   const { showToast } = useToast();
 
@@ -48,7 +49,14 @@ const PasswordTab: React.FC = () => {
     try {
       const result = await passwordUpdate();
       if (result) {
-        setUser({ user: result?.props });
+        setUser({
+          user: {
+            ...user,
+            ...result.props,
+            organizations: user.organizations,
+            organizationId: user.organizationId,
+          },
+        });
         setPasswordError(false);
         setErrorPasswordMessage('');
         showToast(t('routes.savedSuccessfully'), 'success');
