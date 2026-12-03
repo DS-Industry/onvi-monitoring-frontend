@@ -4,7 +4,7 @@ import Input from '@/components/ui/Input/Input';
 import MultilineInput from '@/components/ui/Input/MultilineInput';
 import useFormHook from '@/hooks/useFormHook';
 import { useToast } from '@/components/context/useContext';
-import useSWR, { mutate } from 'swr';
+import useSWR from 'swr';
 import {
   createPosition,
   getPositions,
@@ -72,6 +72,7 @@ const Positions: React.FC = () => {
     data: positionData,
     isLoading: positionLoading,
     isValidating,
+    mutate: refreshPositions,
   } = useSWR(
     user.organizationId ? [`get-positions`, user.organizationId] : null,
     () =>
@@ -130,7 +131,7 @@ const Positions: React.FC = () => {
   const onSubmit = async () => {
     try {
       await createPos();
-      mutate([`get-positions`]);
+      await refreshPositions();
       resetForm();
     } catch (error) {
       console.error('Error during form submission: ', error);
@@ -152,7 +153,7 @@ const Positions: React.FC = () => {
   const saveEditing = async (id: number) => {
     try {
       await updatePos({ positionId: id, description: editingValue });
-      mutate([`get-positions`]);
+      await refreshPositions();
       setEditingKey(null);
     } catch (error) {
       console.error('Update failed:', error);
