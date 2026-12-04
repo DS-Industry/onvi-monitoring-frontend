@@ -82,10 +82,12 @@ const Dashboard: React.FC = () => {
             {t('warehouse.organization')}
           </label>
           <Select
-            className="w-40 [&_.ant-select-selection-item]:overflow-x-auto [&_.ant-select-selection-item]:whitespace-nowrap [&_.ant-select-selection-item]:block [&_.ant-select-selection-item]:max-w-full"
+            className="w-48 md:w-72 [&_.ant-select-selection-item]:truncate"
             popupMatchSelectWidth={false}
             popupClassName="[&_.ant-select-item-option-content]:overflow-x-auto [&_.ant-select-item-option-content]:whitespace-nowrap"
             optionRender={organizationOptionRender}
+            showSearch
+            optionFilterProp="label"
             placeholder={t('filters.device.placeholder')}
             value={user?.organizationId || ''}
             onChange={val => {
