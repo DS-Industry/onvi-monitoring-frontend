@@ -20,8 +20,6 @@ import { ColumnsType } from 'antd/es/table';
 import { getDateRender, getStatusTagRender } from '@/utils/tableUnits';
 import OrganizationDrawer from './OrganizationDrawer';
 import FinTabloOrgModal from './FinTabloOrgModal';
-import { useSearchParams } from 'react-router-dom';
-import GeneralFilters from '@/components/ui/Filter/GeneralFilters';
 import { useUser } from '@/hooks/useUserStore';
 import { getOrganizationFinTablo } from '@/services/api/finance/fintablo';
 import useSubscriptionStore from '@/config/store/subscriptionSlice';
@@ -30,19 +28,14 @@ import { canAccessTariff } from '@/subscription/tariffAccess';
 const Organization: React.FC = () => {
   const { t } = useTranslation();
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const [searchParams] = useSearchParams();
-  const city = Number(searchParams.get('city')) || undefined;
 
   const {
     data,
     isLoading: loadingOrg,
     mutate: mutateOrgs,
   } = useSWR(
-    [`get-org`, city],
-    () =>
-      getOrganization({
-        placementId: city,
-      }),
+    ['get-org'],
+    () => getOrganization({}),
     {
       shouldRetryOnError: false,
     }
@@ -279,18 +272,15 @@ const Organization: React.FC = () => {
           </Button>
         )}
       </div>
-      <>
-        <div className="mt-5">
-          <GeneralFilters count={organizations.length} display={['city']} />
-          <Table
-            dataSource={organizations}
-            columns={columnsOrg}
-            loading={loadingOrg}
-            pagination={false}
-            scroll={{ x: 'max-content' }}
-          />
-        </div>
-      </>
+      <div className="mt-5">
+        <Table
+          dataSource={organizations}
+          columns={columnsOrg}
+          loading={loadingOrg}
+          pagination={false}
+          scroll={{ x: 'max-content' }}
+        />
+      </div>
       <OrganizationDrawer
         orgToEdit={orgToEdit}
         orgDocuments={orgDocuments}
