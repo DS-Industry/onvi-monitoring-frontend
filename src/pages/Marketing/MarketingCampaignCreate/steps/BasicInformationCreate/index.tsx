@@ -17,6 +17,7 @@ import {
 import dayjs from 'dayjs';
 import { useUser } from '@/hooks/useUserStore';
 import useSWRMutation from 'swr/mutation';
+import StepHeader from '../../components/StepHeader';
 
 interface BasicDataProps {
     isEditable?: boolean;
@@ -104,25 +105,16 @@ const BasicInformation: React.FC<BasicDataProps> = ({ isEditable = true }) => {
 
     return (
         <form onSubmit={handleSubmit(onSubmit)} className="bg-background02 pb-3">
-            <div className="flex flex-col rounded-lg lg:flex-row">
+            <div className="flex flex-col rounded-lg xl:flex-row">
                 <div className="mb-3">
-                    <div className="flex items-center justify-center bg-background02">
-                        <div className="flex flex-col rounded-lg w-full space-y-6 sm:space-y-8 lg:space-y-10">
-                            <div className="flex items-center space-x-4">
-                                <BonusImage className="w-12 h-12" />
-                                <div>
-                                    <div className="font-bold text-text01 text-2xl">
-                                        {t('warehouse.basic')}
-                                    </div>
-                                    <div className="text-base03 text-md">
-                                        {t('marketingCampaigns.setting')}
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <div className="mt-6 sm:mt-8 lg:mt-10">
-                        <div className="flex flex-col w-full space-y-6">
+                    <StepHeader
+                        plainIcon
+                        icon={<BonusImage />}
+                        title={t('warehouse.basic')}
+                        subtitle={t('marketingCampaigns.setting')}
+                    />
+                    <div className="mt-6">
+                        <div className="flex flex-col w-full space-y-1">
                             <div>
                                 <div className="text-text01 text-sm font-semibold">
                                     {t('routes.loyalty')}
@@ -199,12 +191,12 @@ const BasicInformation: React.FC<BasicDataProps> = ({ isEditable = true }) => {
                                 </div>
                                 <div className="flex items-start gap-3">
                                     <Form.Item
-                                        className="mb-0 min-h-[72px]"
+                                        className="mb-0 min-h-[72px] min-w-0 flex-1 sm:flex-none"
                                         help={errors.launchDate?.message}
                                         validateStatus={errors.launchDate ? 'error' : undefined}
                                     >
                                         <DatePicker
-                                            className="w-40 sm:w-auto sm:min-w-[160px]"
+                                            className="w-full sm:w-auto sm:min-w-[160px]"
                                             value={
                                                 formData.launchDate ? dayjs(formData.launchDate) : null
                                             }
@@ -223,9 +215,9 @@ const BasicInformation: React.FC<BasicDataProps> = ({ isEditable = true }) => {
                                     <div className="flex items-center h-6  mt-1 text-text02">
                                         {t('analysis.endDate')}
                                     </div>
-                                    <Form.Item className="mb-0 min-h-[72px]">
+                                    <Form.Item className="mb-0 min-h-[72px] min-w-0 flex-1 sm:flex-none">
                                         <DatePicker
-                                            className="w-40 sm:w-auto sm:min-w-[160px]"
+                                            className="w-full sm:w-auto sm:min-w-[160px]"
                                             value={formData.endDate ? dayjs(formData.endDate) : null}
                                             {...register('endDate')}
                                             onChange={date =>
@@ -264,7 +256,7 @@ const BasicInformation: React.FC<BasicDataProps> = ({ isEditable = true }) => {
                     </div>
                 </div>
 
-                <div className="hidden lg:flex lg:w-8/12 rounded-r-lg lg:ml-20">
+                <div className="hidden xl:flex xl:w-8/12 rounded-r-lg xl:ml-20">
                     <div className="p-8">
                         <img
                             src={BasicCampaign}

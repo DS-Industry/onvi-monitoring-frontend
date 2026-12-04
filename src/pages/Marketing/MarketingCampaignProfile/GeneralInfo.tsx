@@ -32,28 +32,33 @@ interface InfoFieldItem {
   value: React.ReactNode;
 }
 
+/**
+ * One section of the campaign summary. Each label stays next to its value:
+ * side by side from sm up, stacked on phones.
+ */
 const InfoRow: React.FC<{
   sectionTitle: string;
   fields: InfoFieldItem[];
   showDivider?: boolean;
 }> = ({ sectionTitle, fields, showDivider = true }) => (
-  <div className={showDivider ? 'border-b border-[#EEF0F4] p-8' : 'p-8'}>
-    <div className="grid grid-cols-1 gap-y-4 md:grid-cols-[200px_240px_minmax(0,1fr)] md:gap-x-20 lg:gap-x-28">
+  <div
+    className={`${showDivider ? 'border-b border-[#EEF0F4]' : ''} px-4 py-5 sm:px-6 lg:px-8 lg:py-8`}
+  >
+    <div className="grid grid-cols-1 gap-y-3 md:grid-cols-[200px_minmax(0,1fr)] md:gap-x-12 lg:gap-x-20">
       <div className="font-semibold text-text01">{sectionTitle}</div>
-      <div className="flex flex-col gap-4">
+      <dl className="m-0 flex flex-col gap-3 md:gap-4">
         {fields.map(field => (
-          <div key={field.label} className="text-sm text-text01">
-            {field.label}
+          <div
+            key={field.label}
+            className="grid grid-cols-1 gap-0.5 sm:grid-cols-[minmax(0,240px)_minmax(0,1fr)] sm:gap-x-12 lg:gap-x-20"
+          >
+            <dt className="text-sm text-text01">{field.label}</dt>
+            <dd className="m-0 whitespace-pre-wrap break-words text-[13px] text-text02">
+              {field.value}
+            </dd>
           </div>
         ))}
-      </div>
-      <div className="flex flex-col gap-4">
-        {fields.map(field => (
-          <div key={field.label} className="whitespace-pre-wrap text-[13px] text-text02">
-            {field.value}
-          </div>
-        ))}
-      </div>
+      </dl>
     </div>
   </div>
 );
@@ -162,12 +167,12 @@ const GeneralInfo: React.FC<GeneralInfoProps> = ({ campaign, conditionsCount }) 
     );
 
   return (
-    <div className="mx-24 bg-white">
-      <div className="flex items-center gap-4 pb-6">
-        <div className="flex h-12 w-12 items-center justify-center rounded-full bg-primary02 text-white">
-          <CarOutlined style={{ fontSize: 24 }} />
+    <div className="overflow-hidden rounded-2xl border border-borderFill bg-white">
+      <div className="flex items-center gap-3 border-b border-[#EEF0F4] px-4 py-4 sm:gap-4 sm:px-6 lg:px-8">
+        <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary02 text-white sm:h-12 sm:w-12">
+          <CarOutlined className="text-lg sm:text-2xl" />
         </div>
-        <div className="text-2xl font-normal text-text01">{t('warehouse.basic')}</div>
+        <div className="text-lg font-normal text-text01 sm:text-2xl">{t('warehouse.basic')}</div>
       </div>
 
       <InfoRow

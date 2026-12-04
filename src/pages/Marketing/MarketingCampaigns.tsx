@@ -3,6 +3,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   AppstoreOutlined,
+  BarChartOutlined,
   DeleteOutlined,
   LineChartOutlined,
   PlusOutlined,
@@ -32,6 +33,7 @@ import { updateSearchParams } from '@/utils/searchParamsUtils';
 import { debounce } from 'lodash';
 import FilterCampaign from './FilterCampaign';
 import CampaignCard from './CampaignCard';
+import CampaignsComparison from './CampaignsComparison';
 import useAuthStore from '@/config/store/authSlice';
 import { Can } from '@/permissions/Can';
 
@@ -101,7 +103,12 @@ const MarketingCampaigns: React.FC = () => {
   const currentPage = Number(searchParams.get('page') || DEFAULT_PAGE);
   const pageSize = Number(searchParams.get('size') || DEFAULT_PAGE_SIZE);
   const [searchValue, setSearchValue] = useState(name || '');
-  const [view, setView] = useState<'table' | 'cards'>('table');
+  // Phones get cards: the table needs a horizontal scroll there.
+  const [view, setView] = useState<'table' | 'cards' | 'comparison'>(() =>
+    typeof window !== 'undefined' && window.matchMedia('(max-width: 767px)').matches
+      ? 'cards'
+      : 'table'
+  );
   const userPermissions = useAuthStore(state => state.permissions);
   const navigate = useNavigate();
   const user = useUser();
@@ -329,22 +336,24 @@ const MarketingCampaigns: React.FC = () => {
         )}
       </div>
 
-      <div className="mb-[26px] mt-[22px] flex flex-wrap items-center">
+      <div className="mb-6 mt-5 flex flex-wrap items-center gap-3 sm:gap-x-6">
         <Input
           placeholder={t('marketingCampaigns.searchPlaceholder')}
           prefix={<SearchOutlined className="text-base03" />}
           value={searchValue}
           onChange={handleSearchChange}
           allowClear
-          className="h-9 w-[296px] max-w-full rounded-md border-borderFill"
+          className="h-9 w-full rounded-md border-borderFill sm:w-[296px]"
         />
 
-        <FilterCampaign
-          display={['status']}
-          triggerClassName="ml-[23px] h-9 rounded-md border-borderFill px-3 text-sm shadow-none"
-        />
+        {view !== 'comparison' && (
+          <FilterCampaign
+            display={['status']}
+            triggerClassName="h-9 rounded-md border-borderFill px-3 text-sm shadow-none"
+          />
+        )}
 
-        <div className="ml-[23px] flex items-center gap-2">
+        <div className="flex items-center gap-2">
           <span className="whitespace-nowrap text-sm text-text02">{t('marketingCampaigns.view')}</span>
           <ViewToggle
             active={view === 'table'}
@@ -359,6 +368,13 @@ const MarketingCampaigns: React.FC = () => {
             onClick={() => setView('cards')}
           >
             <AppstoreOutlined />
+          </ViewToggle>
+          <ViewToggle
+            active={view === 'comparison'}
+            label={t('marketingCampaigns.analytics.comparisonTitle')}
+            onClick={() => setView('comparison')}
+          >
+            <BarChartOutlined />
           </ViewToggle>
         </div>
 
@@ -412,6 +428,10 @@ const MarketingCampaigns: React.FC = () => {
             </div>
           )}
         </div>
+      )}
+
+      {view === 'comparison' && user.organizationId && (
+        <CampaignsComparison organizationId={user.organizationId} nameFilter={searchValue} />
       )}
 
       {view === 'cards' && (
