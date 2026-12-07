@@ -8,10 +8,11 @@ import {
   ReloadOutlined,
   UsergroupAddOutlined,
 } from '@ant-design/icons';
-import { Alert, Card, Select, Spin } from 'antd';
+import { Alert, Card, DatePicker, Spin } from 'antd';
+import type { RangePickerProps } from 'antd/es/date-picker';
+import dayjs, { Dayjs } from 'dayjs';
 import {
   CampaignAnalyticsGranularity,
-  CampaignAnalyticsPeriod,
   getMarketingCampaignAnalytics,
 } from '@/services/api/marketing';
 import UsagesChart from './UsagesChart';
@@ -23,15 +24,25 @@ import PromocodeFunnelCard from './PromocodeFunnelCard';
 import TopPosesCard from './TopPosesCard';
 import UsageHeatmap from './UsageHeatmap';
 
-type PeriodOption = 'lastWeek' | 'lastMonth' | 'lastYear';
+const { RangePicker } = DatePicker;
 
-const getGranularityForPeriod = (
-  period: PeriodOption
+const previousCalendarMonth = (): [Dayjs, Dayjs] => [
+  dayjs().subtract(1, 'month').startOf('month'),
+  dayjs().subtract(1, 'month').endOf('month'),
+];
+
+const granularityForRange = (
+  start: Dayjs,
+  end: Dayjs
 ): CampaignAnalyticsGranularity => {
-  if (period === 'lastYear') {
-    return 'month';
+  const days = end.startOf('day').diff(start.startOf('day'), 'day') + 1;
+  if (days <= 62) {
+    return 'day';
   }
-  return 'day';
+  if (days <= 180) {
+    return 'week';
+  }
+  return 'month';
 };
 
 const MarketingCampaignStats: React.FC = () => {
@@ -44,20 +55,29 @@ const MarketingCampaignStats: React.FC = () => {
   const backPath = fromCampaignsList
     ? '/marketing/campaigns'
     : `/marketing/campaign/${campaignId}`;
-  const [period, setPeriod] = useState<PeriodOption>('lastMonth');
+  const [range, setRange] = useState<[Dayjs, Dayjs]>(previousCalendarMonth);
 
   const granularity = useMemo(
-    () => getGranularityForPeriod(period),
-    [period]
+    () => granularityForRange(range[0], range[1]),
+    [range]
   );
 
   const analyticsParams = useMemo(
     () => ({
-      period: period as CampaignAnalyticsPeriod,
+      period: 'custom' as const,
       granularity,
+      startDate: range[0].format('YYYY-MM-DD'),
+      endDate: range[1].format('YYYY-MM-DD'),
     }),
-    [period, granularity]
+    [range, granularity]
   );
+
+  const handleRangeChange: RangePickerProps['onChange'] = dates => {
+    if (!dates?.[0] || !dates?.[1]) {
+      return;
+    }
+    setRange([dates[0].startOf('day'), dates[1].startOf('day')]);
+  };
 
   const {
     data: analytics,
@@ -75,12 +95,6 @@ const MarketingCampaignStats: React.FC = () => {
       shouldRetryOnError: false,
     }
   );
-
-  const periodOptions = [
-    { value: 'lastWeek', label: t('marketingLoyalty.lastWeek') },
-    { value: 'lastMonth', label: t('marketingLoyalty.lastMonth') },
-    { value: 'lastYear', label: t('marketingLoyalty.lastYear') },
-  ];
 
   const averageCheckValue =
     analytics?.averageOrderSum !== null && analytics?.averageOrderSum !== undefined
@@ -184,11 +198,15 @@ const MarketingCampaignStats: React.FC = () => {
               <span className="text-sm text-text02">
                 {t('marketingCampaigns.analytics.period')}
               </span>
-              <Select
-                value={period}
-                onChange={value => setPeriod(value)}
-                options={periodOptions}
-                className="min-w-0 flex-1 sm:w-[180px] sm:flex-none"
+              <RangePicker
+                value={range}
+                onChange={handleRangeChange}
+                allowClear={false}
+                format="DD.MM.YYYY"
+                disabledDate={current =>
+                  Boolean(current && current > dayjs().endOf('day'))
+                }
+                className="min-w-0 flex-1 sm:w-[260px] sm:flex-none"
               />
             </div>
           </div>

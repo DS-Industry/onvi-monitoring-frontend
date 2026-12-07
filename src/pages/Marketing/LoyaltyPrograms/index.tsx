@@ -90,7 +90,7 @@ const LoyaltyPrograms: React.FC = () => {
     ...(isUpdate
       ? [{
         title: t('marketingLoyalty.stats'),
-        content: <Stats isEditable={isOwner} />,
+        content: program ? <Stats isEditable={isOwner} /> : null,
         icon: <LineChartOutlined />,
       }]
       : []),
