@@ -14,6 +14,7 @@ import { getPlacement } from '@/services/api/device';
 // import { getWarehouses } from '@/services/api/warehouse';
 import { getOrganization } from '@/services/api/organization';
 import { getWorkerManager } from '@/services/api/finance';
+import { getLoyaltyPrograms } from '@/services/api/marketing';
 import { useToast } from '@/components/context/useContext';
 import { useUser } from '@/hooks/useUserStore';
 
@@ -188,6 +189,28 @@ const IncomeReport: React.FC = () => {
     return hasError ? "error" : undefined;
   };
 
+  const needsLoyaltyPrograms = reportData?.params?.params?.some(
+    (param: ReportParam) =>
+      param.type === 'selectListLoyaltyProgram' || param.name === 'loyaltyProgramId'
+  );
+
+  const { data: loyaltyPrograms, isLoading: loyaltyProgramsLoading } = useSWR(
+    needsLoyaltyPrograms && user?.organizationId
+      ? ['get-loyalty-programs-report', user.organizationId]
+      : null,
+    () => getLoyaltyPrograms(user.organizationId),
+    { revalidateOnFocus: false }
+  );
+
+  const loyaltyProgramOptions = useMemo(
+    () =>
+      (loyaltyPrograms || []).map(program => ({
+        label: program.props.name,
+        value: program.props.id,
+      })),
+    [loyaltyPrograms]
+  );
+
   const { data: managerData } = useSWR(
     selectedOrganizationId
       ? ['get-worker-manager', selectedOrganizationId, debouncedManagerSearch]
@@ -247,6 +270,22 @@ const IncomeReport: React.FC = () => {
           status={status}
           className="w-64"
           inputReadOnly={!screens.md}
+        />
+      );
+    }
+    if (param.type === 'selectListLoyaltyProgram' || param.name === 'loyaltyProgramId') {
+      return (
+        <Select
+          placeholder={param.description}
+          options={loyaltyProgramOptions}
+          allowClear
+          showSearch
+          optionFilterProp="label"
+          loading={loyaltyProgramsLoading}
+          value={value ?? undefined}
+          onChange={(val) => handleInputChange(param.name, val ?? null)}
+          status={status}
+          className="w-64"
         />
       );
     }
