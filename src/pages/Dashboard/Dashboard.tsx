@@ -1,8 +1,10 @@
-import React from 'react';
+import React, { useState } from 'react';
 
 // utils
 import { useTranslation } from 'react-i18next';
 import useUserStore from '@/config/store/userSlice';
+import { useSWRConfig } from 'swr';
+import { useToast } from '@/components/context/useContext';
 
 // components
 const News = React.lazy(() => import('./News'));
@@ -10,6 +12,7 @@ import GenericTabs from '@ui/Tabs/GenericTab';
 import { Select, type SelectProps } from 'antd';
 import { useSearchParams } from 'react-router-dom';
 import { updateSearchParams } from '@/utils/searchParamsUtils';
+import { switchOrganization } from '@/utils/switchOrganization';
 import Indicators from './Indicators';
 import RatingOfCarWashes from './RatingOfCarWases';
 import { usePermissions } from '@/hooks/useAuthStore';
@@ -27,6 +30,9 @@ const Dashboard: React.FC = () => {
   const { t } = useTranslation();
   const [searchParams, setSearchParams] = useSearchParams();
   const userPermissions = usePermissions();
+  const { mutate } = useSWRConfig();
+  const { showToast } = useToast();
+  const [switchingOrg, setSwitchingOrg] = useState(false);
 
   const tabFromUrl = (searchParams.get('tab') as TAB) || 'news';
 
@@ -36,7 +42,7 @@ const Dashboard: React.FC = () => {
     });
   };
 
-  const { user, setUser } = useUserStore();
+  const { user } = useUserStore();
   const allowed = hasPermission(
     [
       { action: 'manage', subject: 'Pos' },
@@ -44,6 +50,21 @@ const Dashboard: React.FC = () => {
     ],
     userPermissions
   );
+
+  const handleOrganizationChange = async (val: string | number) => {
+    const organizationId = Number(val);
+    if (!user || !Number.isFinite(organizationId) || switchingOrg) {
+      return;
+    }
+    setSwitchingOrg(true);
+    try {
+      await switchOrganization({ organizationId, mutate });
+    } catch {
+      showToast(t('errors.other.unexpectedErrorOccurred'), 'error');
+    } finally {
+      setSwitchingOrg(false);
+    }
+  };
 
   const tabItems = [
     {
@@ -90,11 +111,9 @@ const Dashboard: React.FC = () => {
             optionFilterProp="label"
             placeholder={t('filters.device.placeholder')}
             value={user?.organizationId || ''}
-            onChange={val => {
-              if (user) {
-                setUser({ user: { ...user, organizationId: Number(val) } });
-              }
-            }}
+            loading={switchingOrg}
+            disabled={switchingOrg}
+            onChange={handleOrganizationChange}
             options={
               user?.organizations?.map(org => ({
                 label: org.name,
