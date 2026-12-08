@@ -1,30 +1,32 @@
 import { useTranslation } from 'react-i18next';
 import DropdownInput from './ui/Input/DropdownInput';
-import { useState } from 'react';
+import {
+  normalizeAppLanguage,
+  setStoredLanguage,
+  type AppLanguage,
+} from '@/utils/languagePreference';
 
-const languages: { value: string; name: string }[] = [
+const languages: { value: AppLanguage; name: string }[] = [
+  {
+    value: 'ru',
+    name: 'Русский',
+  },
   {
     value: 'en',
     name: 'English',
-  },
-  {
-    value: 'ru',
-    name: 'Russian',
   },
 ];
 
 const LanguageSelector: React.FC = () => {
   const { i18n } = useTranslation();
-  const langs = localStorage.getItem('language')
-    ? localStorage.getItem('language')
-    : 'ru';
-  const [lang, setLang] = useState(langs);
+  const lang = normalizeAppLanguage(i18n.language);
 
   const handleLanguageChange = (value: string) => {
-    i18n.changeLanguage(value);
-    setLang(value);
-    localStorage.setItem('language', value);
+    const next = normalizeAppLanguage(value);
+    setStoredLanguage(next);
+    void i18n.changeLanguage(next);
   };
+
   return (
     <div>
       <DropdownInput
