@@ -7,6 +7,7 @@ import {
   getApiErrorMessage,
   getFinTabloErrorMessage,
 } from '@/services/api/finance/fintablo-errors';
+import { clearLocalStoragePreservingLanguage } from '@/utils/languagePreference';
 let showToast: (
   message: string,
   type: 'success' | 'error' | 'info' | 'warning'
@@ -26,7 +27,7 @@ const handleLogout = async () => {
     console.error('Server logout failed:', error);
   }
 
-  localStorage.clear();
+  clearLocalStoragePreservingLanguage();
   sessionStorage.clear();
 
   const logout = useAuthStore.getState().logout;

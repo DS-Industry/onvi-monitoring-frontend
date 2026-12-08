@@ -3,6 +3,7 @@ import useAuthStore from '@/config/store/authSlice';
 import { useLogout, useClearPermissions, useSetPermissions } from '@/hooks/useAuthStore';
 import { useClearUserData } from '@/hooks/useUserStore';
 import { logoutPlatformUser } from '@/services/api/platform';
+import { clearLocalStoragePreservingLanguage } from '@/utils/languagePreference';
 import { updateSearchParams } from '@/utils/searchParamsUtils';
 import { Button } from 'antd';
 import React from 'react';
@@ -49,7 +50,7 @@ const ProfileForm: React.FC = () => {
       console.error('Logout error:', error);
     }
 
-    localStorage.clear();
+    clearLocalStoragePreservingLanguage();
     sessionStorage.clear();
 
     setClearUser();
