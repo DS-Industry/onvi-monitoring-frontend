@@ -343,6 +343,19 @@ export async function passwordResetUser(
 // //     return response.data;
 // }
 
+export type CurrentUserResponse = {
+  props?: LoginResponse['admin']['props'];
+  permissionInfo?: LoginResponse['permissionInfo'];
+};
+
+/** Current platform user + fresh permissionInfo (same payload as after login). */
+export async function getCurrentUser(): Promise<CurrentUserResponse> {
+  const response: AxiosResponse<CurrentUserResponse> = await api.get(
+    USER.USER_UPDATE
+  );
+  return response.data;
+}
+
 export async function updateUserProfile(
   body: UpdateUserBody,
   file?: File | null
