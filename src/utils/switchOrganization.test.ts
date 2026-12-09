@@ -6,7 +6,8 @@ import { switchOrganization } from './switchOrganization';
 
 const setUser = vi.fn();
 const setPermissions = vi.fn();
-const resetSubscriptionState = vi.fn();
+const setActiveSubscription = vi.fn();
+const setStatus = vi.fn();
 const getUser = vi.fn();
 const getAuth = vi.fn();
 const getSubscription = vi.fn();
@@ -52,7 +53,7 @@ describe('switchOrganization', () => {
       setUser,
     });
     getAuth.mockReturnValue({ setPermissions });
-    getSubscription.mockReturnValue({ resetSubscriptionState });
+    getSubscription.mockReturnValue({ setActiveSubscription, setStatus });
     vi.mocked(getCurrentUser).mockResolvedValue({
       permissionInfo: {
         permissions: [{ subject: 'Pos', action: 'read' }],
@@ -80,7 +81,8 @@ describe('switchOrganization', () => {
   it('should update org, refresh permissions, reset subscription and clear SWR', async () => {
     await switchOrganization({ organizationId: 20, mutate });
 
-    expect(resetSubscriptionState).toHaveBeenCalledTimes(1);
+    expect(setActiveSubscription).toHaveBeenCalledWith(null);
+    expect(setStatus).toHaveBeenCalledWith('loading');
     expect(getCurrentUser).toHaveBeenCalledTimes(1);
     expect(setPermissions).toHaveBeenCalledWith([
       { subject: 'Pos', action: 'read' },

@@ -15,6 +15,7 @@ import { mutate } from 'swr';
 import useSWRMutation from 'swr/mutation';
 import { Select, Input, Button } from 'antd';
 import RequiredFieldsHint from '@/components/ui/RequiredFieldsHint';
+import { getOrganizationNameIssue } from '@/utils/organizationName';
 
 type OrganizationDrawerProps = {
   orgToEdit: Organization | null;
@@ -293,6 +294,24 @@ const OrganizationDrawer: React.FC<OrganizationDrawerProps> = ({
                 className="w-80 sm:w-96"
                 {...register('fullName', {
                   required: orgToEdit === null && t('validation.nameRequired'),
+                  validate: value => {
+                    const issue = getOrganizationNameIssue(String(value ?? ''));
+                    if (!issue) {
+                      return true;
+                    }
+                    if (issue === 'empty') {
+                      return orgToEdit === null
+                        ? t('validation.nameRequired')
+                        : true;
+                    }
+                    if (issue === 'ooo_quotes') {
+                      return t('validation.organizationNameOoo');
+                    }
+                    if (issue === 'ip_fio') {
+                      return t('validation.organizationNameIp');
+                    }
+                    return t('validation.organizationNamePrefix');
+                  },
                 })}
                 value={formData.fullName}
                 onChange={e => handleInputChange('fullName', e.target.value)}

@@ -7,6 +7,7 @@ import useFormHook from '@/hooks/useFormHook';
 import { formatPhoneByCountry } from '@/utils/tableUnits';
 import { useCreateOrganizationContext } from '../context';
 import type { DetailsFormData, DetailsFormFieldType } from '../types';
+import { getOrganizationNameIssue } from '@/utils/organizationName';
 
 const ORGANIZATION_TYPE_OPTIONS = [
   { value: 'LegalEntity', name: 'Юридическое лицо' },
@@ -172,6 +173,22 @@ const StepDetails: React.FC = () => {
                 disabled={disabled}
                 {...register('fullName', {
                   required: requiredMessage,
+                  validate: value => {
+                    const issue = getOrganizationNameIssue(String(value ?? ''));
+                    if (!issue) {
+                      return true;
+                    }
+                    if (issue === 'empty') {
+                      return requiredMessage;
+                    }
+                    if (issue === 'ooo_quotes') {
+                      return t('validation.organizationNameOoo');
+                    }
+                    if (issue === 'ip_fio') {
+                      return t('validation.organizationNameIp');
+                    }
+                    return t('validation.organizationNamePrefix');
+                  },
                 })}
                 helperText={(errors.fullName?.message as string) || ''}
               />
