@@ -29,13 +29,14 @@ const Stats: React.FC<StatsProps> = ({ isEditable = true }) => {
   const { t } = useTranslation();
   const [searchParams, setSearchParams] = useSearchParams();
   const loyaltyProgramId = Number(searchParams.get('loyaltyProgramId'));
+  const canSeeProgramStats = isEditable;
 
   const [period, setPeriod] = useState<'lastMonth' | 'lastWeek' | 'lastYear'>('lastMonth');
 
   const currentStep = Number(searchParams.get('step')) || 1;
 
   const { data: analytics, error, isLoading } = useSWR(
-    loyaltyProgramId ? [`get-loyalty-program-analytics`, loyaltyProgramId] : null,
+    canSeeProgramStats && loyaltyProgramId ? [`get-loyalty-program-analytics`, loyaltyProgramId] : null,
     () => getLoyaltyProgramAnalytics(loyaltyProgramId),
     {
       revalidateOnFocus: false,
@@ -50,7 +51,7 @@ const Stats: React.FC<StatsProps> = ({ isEditable = true }) => {
   };
 
   const { data: transactionAnalytics, error: transactionError, isLoading: transactionLoading } = useSWR(
-    loyaltyProgramId ? [`get-loyalty-program-transaction-analytics`, loyaltyProgramId, transactionParams] : null,
+    canSeeProgramStats && loyaltyProgramId ? [`get-loyalty-program-transaction-analytics`, loyaltyProgramId, transactionParams] : null,
     () => getLoyaltyProgramTransactionAnalytics(loyaltyProgramId, transactionParams),
     {
       revalidateOnFocus: false,
@@ -61,7 +62,7 @@ const Stats: React.FC<StatsProps> = ({ isEditable = true }) => {
   );
 
   const { data: insights, isLoading: insightsLoading } = useSWR(
-    loyaltyProgramId ? ['get-loyalty-program-insights', loyaltyProgramId, period] : null,
+    canSeeProgramStats && loyaltyProgramId ? ['get-loyalty-program-insights', loyaltyProgramId, period] : null,
     () => getLoyaltyProgramInsights(loyaltyProgramId, { period }),
     {
       revalidateOnFocus: false,
@@ -86,6 +87,31 @@ const Stats: React.FC<StatsProps> = ({ isEditable = true }) => {
           type="warning"
           showIcon
           className="my-4 md:my-5"
+        />
+      </div>
+    );
+  }
+
+  if (!canSeeProgramStats) {
+    return (
+      <div className="flex flex-col space-y-6 bg-background02">
+        <div className="flex items-center gap-4">
+          <div className="w-12 h-12 bg-blue-600 rounded-full flex items-center justify-center flex-shrink-0">
+            <LineChartOutlined className="w-12 h-12 flex justify-center items-center text-2xl text-white" />
+          </div>
+          <div className="min-w-0">
+            <div className="font-bold text-text01 text-2xl">
+              {t('marketingLoyalty.stats')}
+            </div>
+            <div className="text-text02 text-md">
+              {t('marketingLoyalty.statsSubtitle')}
+            </div>
+          </div>
+        </div>
+        <Alert
+          message={t('marketingLoyalty.statsOwnerOnly')}
+          type="info"
+          showIcon
         />
       </div>
     );

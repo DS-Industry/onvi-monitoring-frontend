@@ -2710,6 +2710,7 @@
     "from": "from",
     "lossOfLevel": "Loss of level",
     "statsSubtitle": "Displaying the results of using the loyalty program",
+    "statsOwnerOnly": "Client points, points flow and accruals for the program are visible only to the owner organization.",
     "connectedBranches": "Connected Branches",
     "engagedClients": "Engaged Clients",
     "programDurationDays": "Days Existing",
