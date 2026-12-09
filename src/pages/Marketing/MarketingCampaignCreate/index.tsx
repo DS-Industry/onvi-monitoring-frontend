@@ -14,13 +14,11 @@ import Terms from './steps/Terms';
 import ExecutionType from './steps/ExecutionType';
 import Promotion from './steps/Promotion';
 import Geography from './steps/Geography';
-import { Steps } from 'antd';
+import WizardStepsNav from '../components/WizardStepsNav';
 import BasicInformationUpdate from './steps/BasicInformationUpdate';
 import { getMarketingCampaignById, getLoyaltyProgramById } from '@/services/api/marketing';
 import useSWR from 'swr';
 import { useUser } from '@/hooks/useUserStore';
-
-const { Step } = Steps;
 
 const MarketingCampaignCreate: React.FC = () => {
   const { t } = useTranslation();
@@ -106,6 +104,7 @@ const MarketingCampaignCreate: React.FC = () => {
       title: t('marketingCampaigns.geography'),
       content: <Geography />,
       icon: <FireOutlined />,
+      fullBleed: true,
     }
   ], [t, editMode, hasExistingCampaign, marketingCampaign, isLoading, isValidating, mutate, isHubPlus]);
 
@@ -121,50 +120,44 @@ const MarketingCampaignCreate: React.FC = () => {
     setSearchParams(newSearchParams);
   };
 
+  const currentStepConfig = steps[safeCurrentStep] as
+    | ((typeof steps)[number] & { fullBleed?: boolean })
+    | undefined;
+
+  const backTarget =
+    editMode && marketingCampaignId
+      ? `/marketing/campaign/${marketingCampaignId}`
+      : '/marketing/campaigns';
+
   return (
-    <div>
-      <div className="ml-12 md:ml-0 mb-5">
-        <div className="flex items-center space-x-10">
-          <div
-            className="flex text-primary02 cursor-pointer"
-            onClick={() =>
-              navigate(
-                editMode && marketingCampaignId
-                  ? `/marketing/campaign/${marketingCampaignId}`
-                  : '/marketing/campaigns'
-              )
-            }
-          >
-            <ArrowLeftOutlined />
-            <p className="ms-2">{t('login.back')}</p>
-          </div>
-          <div>
-            <span className="text-xl sm:text-3xl font-normal text-text01">
-              {editMode
-                ? marketingCampaign?.name
-                : t('routes.creatingCampaign')}
-            </span>
-          </div>
-        </div>
+    <div className="pb-10">
+      <div className="ml-12 md:ml-0 mb-5 flex flex-col gap-1 sm:flex-row sm:items-center sm:gap-8">
+        <button
+          type="button"
+          className="flex w-fit items-center text-primary02 hover:text-primary02_Hover"
+          onClick={() => navigate(backTarget)}
+        >
+          <ArrowLeftOutlined />
+          <span className="ms-2">{t('login.back')}</span>
+        </button>
+        <h1 className="m-0 min-w-0 truncate text-xl font-normal text-text01 sm:text-3xl">
+          {editMode ? marketingCampaign?.name : t('routes.creatingCampaign')}
+        </h1>
       </div>
 
-      <div className="max-w-6xl mx-auto px-2 sm:px-4 lg:px-6">
-        <Steps
+      <div className="mx-auto max-w-6xl">
+        <WizardStepsNav
+          steps={steps}
           current={safeCurrentStep}
-          size="default"
-          labelPlacement="vertical"
+          clickable={editMode}
           onChange={handleStepClick}
+        />
+        <div
+          className={`mt-4 rounded-2xl border border-borderFill bg-white sm:mt-6 ${
+            currentStepConfig?.fullBleed ? 'overflow-hidden' : 'p-4 sm:p-6 lg:p-8'
+          }`}
         >
-          {steps.map((step, index) => (
-            <Step
-              key={index}
-              title={step.title}
-              icon={editMode ? step.icon : undefined}
-            />
-          ))}
-        </Steps>
-        <div className="mt-5">
-          <div>{steps[safeCurrentStep]?.content}</div>
+          {currentStepConfig?.content}
         </div>
       </div>
     </div>

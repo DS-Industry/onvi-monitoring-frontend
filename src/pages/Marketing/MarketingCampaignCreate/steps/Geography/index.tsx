@@ -19,6 +19,7 @@ import {
   ensureRegistrationCondition,
   isRegistrationCampaign,
 } from '../../utils/registrationCampaign';
+import StepHeader from '../../components/StepHeader';
 
 const Geography: React.FC = () => {
   const { t } = useTranslation();
@@ -313,25 +314,21 @@ const Geography: React.FC = () => {
   }
 
   return (
-    <div className="flex flex-col bg-background02" style={{ height: '100vh', minHeight: '100vh' }}>
-      <div className="hidden sm:flex items-center space-x-4 mb-6 flex-shrink-0 px-4 pt-4">
-        <div className="w-12 h-12 bg-primary02 flex items-center justify-center rounded-full text-white">
-          <GlobalOutlined style={{ fontSize: 24 }} />
-        </div>
-        <div>
-          <div className="font-bold text-text01 text-2xl">
-            {t('marketingCampaigns.geography')}:{t('marketingCampaigns.map')}
-          </div>
-          <div className="text-base03 text-md">
-            {t('marketingCampaigns.settingUpAffiliates')}
-          </div>
-        </div>
-        <div className="ml-auto flex flex-col">
-          <label className="block text-sm font-medium text-gray-700 mb-1">
+    <div className="flex h-[100vh] flex-col bg-background02 sm:h-[calc(100vh-180px)] sm:min-h-[620px]">
+      <div className="hidden sm:block mb-4 flex-shrink-0 px-4 pt-4 lg:px-6 lg:pt-6">
+        <StepHeader
+          icon={<GlobalOutlined />}
+          title={<>{t('marketingCampaigns.geography')}: {t('marketingCampaigns.map')}</>}
+          subtitle={t('marketingCampaigns.settingUpAffiliates')}
+          extra={
+            <div className="flex flex-col">
+              <label className="block text-sm font-medium text-gray-700 mb-1">
             {t('marketingCampaigns.displayingOnvi')}:
           </label>
-          <CityFilter className="w-full sm:w-64" />
-        </div>
+              <CityFilter className="w-full sm:w-64" />
+            </div>
+          }
+        />
       </div>
 
       <div className="relative flex-1 min-h-0 overflow-hidden" style={{ flex: '1 1 0%' }}>

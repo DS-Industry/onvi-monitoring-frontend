@@ -1588,8 +1588,104 @@ export type CampaignAnalyticsResponse = {
     visitFrequency: MetricComparison;
     averageOrderSum: MetricComparison;
   };
-  usagesOverTime: { bucket: string; count: number }[];
+  usagesOverTime: { bucket: string; count: number; spend?: number }[];
+  financials: CampaignFinancials;
+  financialComparisons: {
+    revenue: MetricComparison;
+    discountGiven: MetricComparison;
+    revenuePerCostRuble: MetricComparison;
+  };
+  audience: CampaignAudience;
+  uplift: CampaignUplift;
+  topPoses: CampaignPosStat[];
+  heatmap: CampaignUsageHeatmap;
+  promocodeFunnel: CampaignPromocodeFunnel | null;
 };
+
+export type CampaignFinancials = {
+  ordersCount: number;
+  revenue: number;
+  discountGiven: number;
+  bonusPaid: number;
+  giftPointsGranted: number;
+  averageDiscount: number | null;
+  revenuePerCostRuble: number | null;
+  discountSharePercent: number | null;
+};
+
+export type CampaignAudience = {
+  participants: number;
+  newParticipants: number;
+  returningParticipants: number;
+  repeatParticipants: number;
+  newSharePercent: number | null;
+  repeatRatePercent: number | null;
+};
+
+export type CampaignParticipantBehaviour = {
+  averageOrderSum: number | null;
+  ordersPerParticipant: number | null;
+};
+
+export type CampaignUplift = {
+  participants: number;
+  before: CampaignParticipantBehaviour;
+  during: CampaignParticipantBehaviour;
+  averageOrderSumChangePercent: number | null;
+  ordersPerParticipantChangePercent: number | null;
+};
+
+export type CampaignPosStat = {
+  posId: number;
+  posName: string;
+  usages: number;
+  revenue: number;
+};
+
+export type CampaignUsageHeatmap = {
+  /** weekday: 1 = Monday … 7 = Sunday */
+  cells: { weekday: number; hour: number; count: number }[];
+  max: number;
+};
+
+export type CampaignPromocodeFunnel = {
+  issued: number;
+  redeemed: number;
+  redemptionRatePercent: number | null;
+};
+
+export type CampaignComparisonRow = {
+  campaignId: number;
+  name: string;
+  status: string;
+  usages: number;
+  uniqueParticipants: number;
+  ordersCount: number;
+  revenue: number;
+  discountGiven: number;
+  giftPointsGranted: number;
+  revenuePerCostRuble: number | null;
+};
+
+export type CampaignsComparisonResponse = {
+  period: string;
+  dateRange: { start: string; end: string };
+  campaigns: CampaignComparisonRow[];
+  totals: Omit<CampaignComparisonRow, 'campaignId' | 'name' | 'status'>;
+};
+
+export async function getMarketingCampaignsComparison(params: {
+  organizationId: number;
+  period?: CampaignAnalyticsPeriod;
+  startDate?: string;
+  endDate?: string;
+}): Promise<CampaignsComparisonResponse> {
+  const response: AxiosResponse<CampaignsComparisonResponse> = await api.get(
+    'user/loyalty/marketing-campaigns-analytics/comparison',
+    { params }
+  );
+  return response.data;
+}
 
 export async function getMarketingCampaignAnalytics(
   id: number,
@@ -2072,6 +2168,93 @@ export type TransactionAnalyticsResponse = {
   totalDebits: number;
   period: string;
 };
+
+export type ProgramPointsLiability = {
+  balance: number;
+  purchased: number;
+  earned: number;
+  gifted: number;
+  legacy: number;
+  untracked: number;
+  expiringSoon: number;
+  expiringSoonCards: number;
+  expiryWindowDays: number;
+};
+
+export type ProgramPointsFlow = {
+  accrued: number;
+  spent: number;
+  burned: number;
+  purchased: number;
+  spentToReceivedPercent: number | null;
+};
+
+export type ProgramTierCardCount = { tierId: number; name: string; cards: number };
+
+export type ProgramClients = {
+  totalCards: number;
+  newCards: number;
+  activeCards: number;
+  dormantCards: number;
+  tiers: ProgramTierCardCount[];
+  activeSharePercent: number | null;
+  dormantAfterDays: number;
+};
+
+export type ProgramEconomy = {
+  orders: number;
+  revenue: number;
+  paidWithPoints: number;
+  cashback: number;
+  activeCards: number;
+  averageOrderSum: number | null;
+  ordersPerActiveCard: number | null;
+  pointsPaymentSharePercent: number | null;
+  cashbackRatePercent: number | null;
+};
+
+export type ProgramOrganizationStat = {
+  organizationId: number | null;
+  name: string | null;
+  isOthers: boolean;
+  orders: number;
+  revenue: number;
+  cashback: number;
+  paidWithPoints: number;
+  pointsBalance: number;
+};
+
+export type ProgramRetentionCohort = {
+  cohort: string;
+  size: number;
+  retainedPercent: (number | null)[];
+};
+
+export type LoyaltyProgramInsightsResponse = {
+  programId: number;
+  period: string;
+  dateRange: { start: string; end: string };
+  liability: ProgramPointsLiability;
+  flow: ProgramPointsFlow;
+  flowComparisons: { accrued: MetricComparison; spent: MetricComparison; burned: MetricComparison };
+  clients: ProgramClients;
+  clientsComparisons: { activeCards: MetricComparison; newCards: MetricComparison };
+  economy: ProgramEconomy;
+  economyComparisons: { revenue: MetricComparison; averageOrderSum: MetricComparison };
+  organizations: { rows: ProgramOrganizationStat[]; isFullView: boolean };
+  cohorts: ProgramRetentionCohort[];
+};
+
+export async function getLoyaltyProgramInsights(
+  programId: number,
+  params: TransactionAnalyticsParams = {}
+): Promise<LoyaltyProgramInsightsResponse> {
+  const response: AxiosResponse<LoyaltyProgramInsightsResponse> = await api.get(
+    `user/loyalty/program/${programId}/insights`,
+    { params }
+  );
+  return response.data;
+}
 
 export async function getLoyaltyProgramTransactionAnalytics(
   programId: number,

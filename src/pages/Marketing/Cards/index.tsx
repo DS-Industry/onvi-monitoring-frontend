@@ -307,22 +307,22 @@ const Cards: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-start justify-between">
-        <div className="ml-12 md:ml-0 font-semibold text-text01 text-2xl">
+      <div className="ml-12 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between md:ml-0">
+        <h1 className="m-0 text-xl font-semibold text-text01 sm:text-2xl">
           {t('routes.users')}
-        </div>
+        </h1>
         {canUpdate && (
-          <div className="xs:flex xs:space-x-2">
+          <div className="flex flex-wrap items-center gap-2">
             <Button
               icon={<DownloadOutlined />}
-              className="btn-outline-primary mt-2 sm:mt-0"
+              className="btn-outline-primary"
               onClick={() => navigate('/marketing/clients/import')}
             >
               <span>{t('marketing.importCards')}</span>
             </Button>
             <Button
               icon={<PlusOutlined />}
-              className="btn-primary mt-2 sm:mt-0"
+              className="btn-primary"
               onClick={() => setDrawerOpen(true)}
             >
               {t('routes.add')}

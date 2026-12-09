@@ -22,6 +22,7 @@ import {
 } from '@/services/api/marketing';
 import { uploadFileWithPresignedUrl } from '@/services/api/s3';
 import { convertImageToWebp } from '@/utils/convertImageToWebp';
+import StepHeader from '../../components/StepHeader';
 
 const { Text } = Typography;
 
@@ -289,24 +290,12 @@ const Promotion: React.FC<BasicDataProps> = ({ campaign, isEditable = true }) =>
     <form onSubmit={handleSubmit(onSubmit)} className="bg-background02 pb-3">
       <div className="flex flex-col rounded-lg lg:flex-row">
         <div className="mb-3">
-          <div className="flex items-center justify-center bg-background02">
-            <div className="flex flex-col rounded-lg w-full space-y-6 sm:space-y-8 lg:space-y-10">
-              <div className="flex items-center space-x-4">
-                <div className="w-12 h-12 bg-primary02 flex items-center justify-center rounded-full text-white">
-                  <CameraOutlined style={{ fontSize: 24 }} />
-                </div>
-                <div>
-                  <div className="font-bold text-text01 text-2xl">
-                    {t('marketingCampaigns.promotion')}
-                  </div>
-                  <div className="text-base03 text-md">
-                    {t('marketingCampaigns.settingUpCampaign')}
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-          <div className="mt-6 sm:mt-8 lg:mt-10">
+          <StepHeader
+            icon={<CameraOutlined />}
+            title={t('marketingCampaigns.promotion')}
+            subtitle={t('marketingCampaigns.settingUpCampaign')}
+          />
+          <div className="mt-6">
             <div className="flex flex-col w-full space-y-6">
               <div className="text-text01 text-sm font-semibold">
                 {t('marketingCampaigns.type')}

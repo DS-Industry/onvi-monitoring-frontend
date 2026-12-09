@@ -9,7 +9,8 @@ import {
   SyncOutlined,
   LineChartOutlined
 } from '@ant-design/icons';
-import { Steps, Skeleton } from 'antd';
+import { Skeleton } from 'antd';
+import WizardStepsNav from '../components/WizardStepsNav';
 import BasicData from './BasicData';
 import BasicDataUpdate from './update/BasicDataUpdate';
 import LevelsBonuses from './LevelsBonuses';
@@ -21,7 +22,6 @@ import { useUser } from '@/hooks/useUserStore';
 
 import Participants from './Participants';
 
-const { Step } = Steps;
 
 const LoyaltyPrograms: React.FC = () => {
   const { t } = useTranslation();
@@ -90,54 +90,46 @@ const LoyaltyPrograms: React.FC = () => {
     ...(isUpdate
       ? [{
         title: t('marketingLoyalty.stats'),
-        content: <Stats isEditable={isOwner} />,
+        content: program ? <Stats isEditable={isOwner} /> : null,
         icon: <LineChartOutlined />,
       }]
       : []),
   ];
 
+  const shownStep =
+    currentStep < steps.length || isLoading ? currentStep : steps.length - 1;
+
   return (
-    <div>
-      <div className="ml-12 md:ml-0 mb-5">
-        <div className="flex items-center space-x-10">
-          <div
-            className="flex text-primary02 cursor-pointer"
-            onClick={() => navigate('/marketing/loyalty')}
-          >
-            <ArrowLeftOutlined />
-            <p className="ms-2">{t('login.back')}</p>
-          </div>
-          <div>
-            <span className="text-xl sm:text-3xl font-normal text-text01">
-              {isUpdate ? t('routes.viewLoyalty') : t('routes.createLoyalty')}
-            </span>
-          </div>
-        </div>
+    <div className="pb-10">
+      <div className="ml-12 md:ml-0 mb-5 flex flex-col gap-1 sm:flex-row sm:items-center sm:gap-8">
+        <button
+          type="button"
+          className="flex w-fit items-center text-primary02 hover:text-primary02_Hover"
+          onClick={() => navigate('/marketing/loyalty')}
+        >
+          <ArrowLeftOutlined />
+          <span className="ms-2">{t('login.back')}</span>
+        </button>
+        <h1 className="m-0 min-w-0 truncate text-xl font-normal text-text01 sm:text-3xl">
+          {isUpdate ? t('routes.viewLoyalty') : t('routes.createLoyalty')}
+        </h1>
       </div>
 
-      <div className="max-w-6xl mx-auto px-2 sm:px-4 lg:px-6">
+      <div className="mx-auto max-w-6xl">
         {(isLoading || tiersLoading) && isUpdate ? (
-          <Skeleton active paragraph={{ rows: 3 }} />
-        ) : (
-          <Steps
-            current={currentStep}
-            size="default"
-            labelPlacement="vertical"
-            onChange={handleStepClick}
-          >
-            {steps.map((step, index) => (
-              <Step
-                key={index}
-                title={step.title}
-                icon={isUpdate ? step.icon : undefined}
-              />
-            ))}
-          </Steps>
-        )}
-        <div className="mt-5">
-          <div>
-            {steps[currentStep].content}
+          <div className="rounded-2xl border border-borderFill bg-white p-4">
+            <Skeleton active paragraph={{ rows: 2 }} />
           </div>
+        ) : (
+          <WizardStepsNav
+            steps={steps}
+            current={shownStep}
+            clickable={isUpdate}
+            onChange={handleStepClick}
+          />
+        )}
+        <div className="mt-4 rounded-2xl border border-borderFill bg-white p-4 sm:mt-6 sm:p-6 lg:p-8">
+          {steps[shownStep]?.content ?? <Skeleton active paragraph={{ rows: 6 }} />}
         </div>
       </div>
     </div>
