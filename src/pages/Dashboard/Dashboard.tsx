@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 
 // utils
 import { useTranslation } from 'react-i18next';
@@ -17,6 +17,7 @@ import Indicators from './Indicators';
 import RatingOfCarWashes from './RatingOfCarWases';
 import { usePermissions } from '@/hooks/useAuthStore';
 import hasPermission from '@/permissions/hasPermission';
+import { getCurrentUser } from '@/services/api/platform';
 
 type TAB = 'news' | 'indicators' | 'rating';
 
@@ -42,7 +43,7 @@ const Dashboard: React.FC = () => {
     });
   };
 
-  const { user } = useUserStore();
+  const { user, setUser } = useUserStore();
   const allowed = hasPermission(
     [
       { action: 'manage', subject: 'Pos' },
@@ -50,6 +51,76 @@ const Dashboard: React.FC = () => {
     ],
     userPermissions
   );
+
+  const selectableOrganizations = useMemo(
+    () => user?.organizations ?? [],
+    [user?.organizations]
+  );
+
+  const selectedOrganizationId = useMemo(() => {
+    if (!user?.organizationId) {
+      return selectableOrganizations[0]?.id ?? '';
+    }
+    const stillAvailable = selectableOrganizations.some(
+      org => org.id === user.organizationId
+    );
+    return stillAvailable
+      ? user.organizationId
+      : (selectableOrganizations[0]?.id ?? '');
+  }, [user?.organizationId, selectableOrganizations]);
+
+  // Drop DELETED orgs from persist: BE no longer returns them in permissionInfo.
+  useEffect(() => {
+    let cancelled = false;
+
+    const refreshOrganizations = async () => {
+      const currentUser = useUserStore.getState().user;
+      if (!currentUser) {
+        return;
+      }
+      try {
+        const me = await getCurrentUser();
+        const nextOrganizations = me.permissionInfo?.organizations;
+        if (cancelled || !nextOrganizations) {
+          return;
+        }
+
+        const currentStillAvailable = nextOrganizations.some(
+          org => org.id === currentUser.organizationId
+        );
+        const nextOrganizationId = currentStillAvailable
+          ? currentUser.organizationId
+          : nextOrganizations[0]?.id;
+
+        setUser({
+          user: {
+            ...currentUser,
+            organizations: nextOrganizations,
+            ...(nextOrganizationId != null
+              ? { organizationId: nextOrganizationId }
+              : {}),
+          },
+        });
+
+        if (
+          nextOrganizationId != null &&
+          nextOrganizationId !== currentUser.organizationId
+        ) {
+          await switchOrganization({
+            organizationId: nextOrganizationId,
+            mutate,
+          });
+        }
+      } catch {
+        // Keep persisted list if refresh fails; BE filter still applies on next login.
+      }
+    };
+
+    void refreshOrganizations();
+    return () => {
+      cancelled = true;
+    };
+  }, [mutate, setUser]);
 
   const handleOrganizationChange = async (val: string | number) => {
     const organizationId = Number(val);
@@ -110,16 +181,14 @@ const Dashboard: React.FC = () => {
             showSearch
             optionFilterProp="label"
             placeholder={t('filters.device.placeholder')}
-            value={user?.organizationId || ''}
+            value={selectedOrganizationId}
             loading={switchingOrg}
             disabled={switchingOrg}
             onChange={handleOrganizationChange}
-            options={
-              user?.organizations?.map(org => ({
-                label: org.name,
-                value: org.id,
-              })) ?? []
-            }
+            options={selectableOrganizations.map(org => ({
+              label: org.name,
+              value: org.id,
+            }))}
           />
         </div>
       </div>
