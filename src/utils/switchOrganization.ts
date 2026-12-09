@@ -35,7 +35,9 @@ export async function switchOrganization({
     return;
   }
 
-  useSubscriptionStore.getState().resetSubscriptionState();
+  // Mark loading (not idle) so the sidebar does not flash "buy plan" / "+" mid-switch.
+  useSubscriptionStore.getState().setActiveSubscription(null);
+  useSubscriptionStore.getState().setStatus('loading');
 
   let nextUser: User = { ...user, organizationId };
 
