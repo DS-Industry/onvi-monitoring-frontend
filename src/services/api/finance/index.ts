@@ -421,6 +421,8 @@ export type ManagerParams = {
   page?: number;
   size?: number;
   organizationId?: number;
+  /** `synced` | `not_synced` — not_synced includes pending, failed, unset. */
+  fintabloSync?: 'synced' | 'not_synced';
 };
 
 type ManagersResponse = {
