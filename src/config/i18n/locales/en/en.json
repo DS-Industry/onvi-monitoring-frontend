@@ -727,7 +727,14 @@
     "neighborOperCount": "Operations on other devices",
     "channelType": "Type",
     "downtimeType": "Device type",
-    "allTypes": "All types"
+    "allTypes": "All types",
+    "expandAll": "Expand all",
+    "collapseAll": "Collapse all",
+    "noChannels": "No channel data",
+    "sortLabel": "Sorting",
+    "sortNone": "None",
+    "sortAsc": "Ascending",
+    "sortDesc": "Descending"
   },
   "daily": {
     "noText": "This section displays reports on daily parameters",
