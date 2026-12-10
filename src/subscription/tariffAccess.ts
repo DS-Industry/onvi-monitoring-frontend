@@ -145,7 +145,8 @@ export const canAccessTariff = (
     return { allowed: true, pending: false };
   }
 
-  if (status === 'loading') {
+  // idle/loading = refetch in progress (e.g. org switch); do not treat as "no plan".
+  if (status === 'loading' || status === 'idle') {
     return { allowed: false, pending: true };
   }
 

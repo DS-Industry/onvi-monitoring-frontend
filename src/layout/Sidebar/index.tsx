@@ -40,8 +40,15 @@ const SidebarContent = ({ isOpen, setIsOpen }: SidebarProps) => {
   const activeSubscription = useSubscriptionStore(
     state => state.activeSubscription
   );
+  const subscriptionStatus = useSubscriptionStore(state => state.status);
   const screens = useBreakpoint();
   const isMobile = !screens.md;
+  // Avoid flashing "+" while subscription is reset/refetched on org switch.
+  const subscriptionPending =
+    subscriptionStatus === 'idle' || subscriptionStatus === 'loading';
+  const showBuyPlanButton =
+    !currentUser?.organizationId ||
+    (!subscriptionPending && !activeSubscription);
 
   const { t } = useTranslation();
 
@@ -187,7 +194,7 @@ const SidebarContent = ({ isOpen, setIsOpen }: SidebarProps) => {
               )}
             </div>
 
-            {(!currentUser?.organizationId || !activeSubscription) && (
+            {showBuyPlanButton ? (
               <div className="px-4 py-2">
                 <button
                   type="button"
@@ -198,7 +205,7 @@ const SidebarContent = ({ isOpen, setIsOpen }: SidebarProps) => {
                   {isOpen ? t('routes.buyPlan') : '+'}
                 </button>
               </div>
-            )}
+            ) : null}
 
             <SidebarNavigation
               isOpen={isOpen}
