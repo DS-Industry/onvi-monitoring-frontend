@@ -302,12 +302,14 @@ const DocumentView: React.FC = () => {
                 </div>
                 <DateInput
                   value={
-                    document?.document.props.createdAt
-                      ? dayjs(document?.document.props.createdAt)
+                    document?.document.props.carryingAt
+                      ? dayjs(document?.document.props.carryingAt)
                       : null
                   }
                   changeValue={() => { }}
                   disabled={true}
+                  showTime
+                  format="YYYY-MM-DD HH:mm"
                 />
               </div>
             </div>
@@ -349,7 +351,7 @@ const DocumentView: React.FC = () => {
             columns={columnsDocumentView}
             documentName={document?.document.props.name}
             documentTime={dayjs(
-              document?.document.props.createdAt ?? ''
+              document?.document.props.carryingAt ?? ''
             ).format('DD.MM.YYYY HH:mm:ss')}
           />
         </div>
