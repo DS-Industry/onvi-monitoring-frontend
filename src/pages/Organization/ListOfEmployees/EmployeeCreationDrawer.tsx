@@ -44,7 +44,6 @@ const EmployeeCreationDrawer: React.FC<EmployeeCreationDrawerProps> = ({
     email: '',
     organizationId: user.organizationId || '',
     roleId: '',
-    position: '',
   };
 
   const [formData, setFormData] = useState(defaultValues);
@@ -65,7 +64,6 @@ const EmployeeCreationDrawer: React.FC<EmployeeCreationDrawerProps> = ({
         email: formData.email,
         organizationId: Number(formData.organizationId),
         roleId: Number(formData.roleId),
-        position: formData.position,
       })
   );
 
@@ -307,34 +305,13 @@ const EmployeeCreationDrawer: React.FC<EmployeeCreationDrawerProps> = ({
             />
           </Form.Item>
         </div>
-        <div>
-          <div className="flex">
-            <div className="text-text02 text-sm">{t('roles.position')}</div>
-            <span className="text-errorFill">*</span>
-          </div>
-          <Form.Item
-            help={errors.position?.message}
-            validateStatus={errors.position ? 'error' : undefined}
-          >
-            <Select
-              options={[{ label: 'Оператор', value: 'Operator' }]}
-              className="w-80 sm:max-w-96"
-              {...register('position', {
-                required: t('validation.positionRequired'),
-              })}
-              value={formData.position}
-              onChange={value => handleInputChange('position', value)}
-              status={errors.position ? 'error' : ''}
-            />
-          </Form.Item>
-          <div className="flex flex-col sm:flex-row gap-4 mt-6">
-            <Button onClick={() => resetForm()}>
-              {t('organizations.cancel')}
-            </Button>
-            <Button htmlType="submit" loading={loadingRole} type="primary">
-              {t('organizations.save')}
-            </Button>
-          </div>
+        <div className="flex flex-col sm:flex-row gap-4 mt-6">
+          <Button onClick={() => resetForm()}>
+            {t('organizations.cancel')}
+          </Button>
+          <Button htmlType="submit" loading={loadingRole} type="primary">
+            {t('organizations.save')}
+          </Button>
         </div>
       </form>
     </Drawer>

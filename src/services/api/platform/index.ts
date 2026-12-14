@@ -37,7 +37,7 @@ type LoginResponse = {
       email: string;
       password: string;
       gender: string;
-      position: string;
+      position?: string; // deprecated ONVIONE-256
       status: string;
       avatar?: string;
       country: string;
@@ -101,7 +101,7 @@ type RegisterActivationResponse = {
       email: string;
       password: string;
       gender: string;
-      position: string;
+      position?: string; // deprecated ONVIONE-256
       status: string;
       avatar?: string;
       country: string;
@@ -149,7 +149,7 @@ type ResetResponse = {
       email: string;
       password: string;
       gender: string;
-      position: string;
+      position?: string; // deprecated ONVIONE-256
       status: string;
       avatar?: string;
       country: string;
@@ -185,7 +185,7 @@ type UpdateUserResponse = {
     email: string;
     password: string;
     gender: string;
-    position: string;
+    position?: string; // deprecated ONVIONE-256
     status: string;
     avatar?: string;
     country: string;
@@ -225,7 +225,7 @@ type WorkerResponse = {
       email: string;
       password: string;
       gender: string;
-      position: string;
+      position?: string; // deprecated ONVIONE-256
       status: string;
       avatar?: string;
       country: string;

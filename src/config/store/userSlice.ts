@@ -11,7 +11,8 @@ export interface User {
   email: string;
   password: string;
   gender: string;
-  position: string;
+  /** @deprecated ONVIONE-256 — ignored; ownership via userRoleId */
+  position?: string;
   status: string;
   avatar?: string;
   country: string;
