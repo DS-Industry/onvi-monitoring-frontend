@@ -170,7 +170,8 @@ type UpdateRoleResponse = {
     email: string;
     password: string;
     gender: string;
-    position: string;
+    /** @deprecated ONVIONE-256 */
+    position?: string;
     status: string;
     avatar?: string;
     country: string;
@@ -197,7 +198,6 @@ export type RoleRequestBody = {
   email: string;
   organizationId: number;
   roleId: number;
-  position: string;
 };
 
 type RoleResponse = {
@@ -219,7 +219,6 @@ type ContactResponse = {
   surname: string;
   middlename: string;
   email: string;
-  position: string;
 };
 
 type StatGraphRequest = {

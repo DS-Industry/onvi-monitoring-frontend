@@ -66,7 +66,7 @@ api.interceptors.request.use(
 const getTranslatedError = (code: number) => i18n.t(`errors.${String(code)}`);
 
 /** Codes whose translation is shown instead of the raw API message. */
-const TRANSLATED_FIRST_ERROR_CODES = new Set([8011, 8012, 8013]);
+const TRANSLATED_FIRST_ERROR_CODES = new Set([1007, 8011, 8012, 8013]);
 
 api.interceptors.response.use(
   response => {

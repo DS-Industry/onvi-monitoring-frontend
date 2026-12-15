@@ -164,7 +164,8 @@ export type WorkerResponse = {
   surname: string;
   middlename: string;
   organizationName: string;
-  position: string;
+  /** @deprecated ONVIONE-256 — API no longer returns User.position */
+  position?: string;
   roleName: string;
   status: string;
   createAt: Date;
@@ -176,7 +177,8 @@ export type WorkerBlockResponse = {
   surname: string;
   middlename: string;
   email: string;
-  position: string;
+  /** @deprecated ONVIONE-256 */
+  position?: string;
   userRoleId: number;
   status: StatusWorkers;
   createdAt: Date;
