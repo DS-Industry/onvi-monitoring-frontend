@@ -257,9 +257,22 @@ const ProfitCalculation: React.FC = () => {
   }, [normalizedData, currentPage, pageSize]);
 
   const totalCount = normalizedData.length;
+  const tableTotals = useMemo(
+    () =>
+      paginatedData.reduce(
+        (acc, item) => ({
+          revenue: acc.revenue + (item.revenue ?? 0),
+          expense: acc.expense + (item.expense ?? 0),
+          profit: acc.profit + (item.profit ?? 0),
+          carCount: acc.carCount + (item.carCount ?? 0),
+        }),
+        { revenue: 0, expense: 0, profit: 0, carCount: 0 }
+      ),
+    [paginatedData]
+  );
   const totalDividends = useMemo(
     () =>
-      normalizedData.reduce((sum, item) => {
+      paginatedData.reduce((sum, item) => {
         const itemDividends =
           item.partners?.reduce((partnerSum, partner) => {
             if (partnerId && partner.partnerId !== partnerId) return partnerSum;
@@ -267,7 +280,7 @@ const ProfitCalculation: React.FC = () => {
           }, 0) ?? 0;
         return sum + itemDividends;
       }, 0),
-    [normalizedData, partnerId]
+    [paginatedData, partnerId]
   );
   const currencyRender = getCurrencyRender();
   const formatPercent = (val: number | null | undefined) => (val != null ? `${val.toFixed(2)}%` : '—');
@@ -715,17 +728,71 @@ const ProfitCalculation: React.FC = () => {
             loading={isLoading}
             dataSource={paginatedData}
             columns={visibleColumns}
-            summary={() =>
-              partnerId ? (
-                <Table.Summary.Row>
-                  <Table.Summary.Cell index={0} colSpan={visibleColumns.length}>
-                    <span className="font-semibold">
-                      Итого Дивидендов: {currencyRender(totalDividends)}
-                    </span>
-                  </Table.Summary.Cell>
-                </Table.Summary.Row>
-              ) : null
-            }
+            summary={() => {
+              let labelPlaced = false;
+              return (
+                <Table.Summary fixed>
+                  <Table.Summary.Row className="font-semibold">
+                    <Table.Summary.Cell index={0} />
+                    {visibleColumns.map((col, i) => {
+                      const key = String(col.key ?? '');
+                      const index = i + 1;
+                      if (key === 'revenue') {
+                        return (
+                          <Table.Summary.Cell index={index} key={key}>
+                            {currencyRender(tableTotals.revenue)}
+                          </Table.Summary.Cell>
+                        );
+                      }
+                      if (key === 'expense') {
+                        return (
+                          <Table.Summary.Cell index={index} key={key}>
+                            {currencyRender(tableTotals.expense)}
+                          </Table.Summary.Cell>
+                        );
+                      }
+                      if (key === 'profit') {
+                        return (
+                          <Table.Summary.Cell index={index} key={key}>
+                            {currencyRender(tableTotals.profit)}
+                          </Table.Summary.Cell>
+                        );
+                      }
+                      if (key === 'carCount') {
+                        return (
+                          <Table.Summary.Cell index={index} key={key}>
+                            {tableTotals.carCount}
+                          </Table.Summary.Cell>
+                        );
+                      }
+                      if (
+                        !labelPlaced &&
+                        !['profitPercent', 'profitabilityPercent', 'file', 'action'].includes(
+                          key
+                        )
+                      ) {
+                        labelPlaced = true;
+                        return (
+                          <Table.Summary.Cell index={index} key={key}>
+                            {t('finance.total')}
+                          </Table.Summary.Cell>
+                        );
+                      }
+                      return <Table.Summary.Cell index={index} key={key || index} />;
+                    })}
+                  </Table.Summary.Row>
+                  {partnerId ? (
+                    <Table.Summary.Row>
+                      <Table.Summary.Cell index={0} colSpan={visibleColumns.length + 1}>
+                        <span className="font-semibold">
+                          Итого дивидендов: {currencyRender(totalDividends)}
+                        </span>
+                      </Table.Summary.Cell>
+                    </Table.Summary.Row>
+                  ) : null}
+                </Table.Summary>
+              );
+            }}
             expandable={{
               expandedRowRender,
               expandedRowKeys,
