@@ -33,13 +33,25 @@ const handleLogout = async () => {
   logout();
 };
 
+// Without a timeout a request to an unresponsive server hangs until the browser
+// gives up. Uploads get longer.
+const DEFAULT_TIMEOUT_MS = 30_000;
+const UPLOAD_TIMEOUT_MS = 120_000;
+
 const api = axios.create({
   baseURL: import.meta.env.VITE_API_URL,
   withCredentials: true,
+  timeout: DEFAULT_TIMEOUT_MS,
 });
 
 api.interceptors.request.use(
   config => {
+    if (
+      config.data instanceof FormData &&
+      config.timeout === DEFAULT_TIMEOUT_MS
+    ) {
+      config.timeout = UPLOAD_TIMEOUT_MS;
+    }
     return config;
   },
   error => {
