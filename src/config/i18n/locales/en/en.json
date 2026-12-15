@@ -1360,7 +1360,7 @@
     "1003": "An error occurred while registering a worker. Please try again.",
     "1005": "An error occurred while resetting your password. Please try again.",
     "1006": "An error occurred while retrieving contact information. Please try again.",
-    "1007": "An error occurred while updating the user role. Please try again.",
+    "1007": "Cannot change the role: the user does not exist or is the cabinet owner.",
     "1008": "Authorization failed. Please check your credentials and try again.",
     "1103": "Loyalty program not found",
     "1108": "Cannot delete tier. Some clients are currently using this tier.",
