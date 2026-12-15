@@ -19,6 +19,8 @@ type InputProps = {
   title?: string;
   id?: string;
   placeholder?: string;
+  showTime?: boolean | { format?: string };
+  format?: string;
 };
 
 const DateInput: React.FC<InputProps> = ({
@@ -30,6 +32,8 @@ const DateInput: React.FC<InputProps> = ({
   classname,
   title,
   id,
+  showTime,
+  format,
 }) => {
   const { t, i18n } = useTranslation();
   const [isFocused, setIsFocused] = useState(false);
@@ -71,6 +75,8 @@ const DateInput: React.FC<InputProps> = ({
             id={inputId}
             value={value}
             locale={getAntdLocale(i18n.language)}
+            showTime={showTime}
+            format={format ?? (showTime ? 'YYYY-MM-DD HH:mm' : undefined)}
             onChange={(date, dateString) => {
               changeValue?.(date, dateString.toString());
               setHasValue(!!date);

@@ -61,7 +61,7 @@ const DocumentsCreation: React.FC = () => {
   const [docId, setDocId] = useState(0);
   const [noOverhead, setNoOverHead] = useState('');
   const [selectedDate, setSelectedDate] = useState<string | null>(() => {
-    return dayjs().toDate().toISOString().split('T')[0];
+    return dayjs().toISOString();
   });
   const navigate = useNavigate();
   const user = useUser();
@@ -147,9 +147,7 @@ const DocumentsCreation: React.FC = () => {
     if (isSavedOrSent) {
       setWarehouseId(documentsData.warehouseId);
       setNoOverHead(documentsData.name);
-      setSelectedDate(
-        new Date(documentsData.carryingAt).toISOString().split('T')[0]
-      );
+      setSelectedDate(dayjs(documentsData.carryingAt).toISOString());
       setDocId(documentsData.id);
 
       const metaData = documentDetails.at(0)?.props.metaData;
@@ -178,12 +176,8 @@ const DocumentsCreation: React.FC = () => {
       setNoOverHead(searchParams.get('name') || '');
 
       const carryingAtParam = searchParams.get('carryingAt') ?? '';
-      const validDate = dayjs(carryingAtParam).toDate();
-      setSelectedDate(
-        !isNaN(validDate.getTime())
-          ? validDate.toISOString().split('T')[0]
-          : null
-      );
+      const validDate = dayjs(carryingAtParam);
+      setSelectedDate(validDate.isValid() ? validDate.toISOString() : null);
 
       const documentIdParam = Number(searchParams.get('documentId'));
       setDocId(documentIdParam);
