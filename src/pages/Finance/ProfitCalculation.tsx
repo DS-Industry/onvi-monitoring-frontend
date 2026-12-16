@@ -19,10 +19,7 @@ import { ColumnsType } from 'antd/es/table';
 import { useSearchParams } from 'react-router-dom';
 import dayjs from 'dayjs';
 import { updateSearchParams } from '@/utils/searchParamsUtils';
-import {
-  peekRestoredFilter,
-  updateSearchParamsPersisted,
-} from '@/utils/filterStorage';
+import { updateSearchParamsPersisted } from '@/utils/filterStorage';
 import { DEFAULT_PAGE, DEFAULT_PAGE_SIZE, ALL_PAGE_SIZES } from '@/utils/constants';
 import { getCurrencyRender } from '@/utils/tableUnits';
 import GeneralFilters from '@/components/ui/Filter/GeneralFilters';
@@ -159,24 +156,6 @@ const ProfitCalculation: React.FC = () => {
     })) || [],
     [posData]
   );
-
-  const prevCityRef = useRef(
-    placementId ??
-      (Number(peekRestoredFilter('city', ['city', 'posId'], searchParams)) ||
-        undefined)
-  );
-  useEffect(() => {
-    if (prevCityRef.current !== placementId) {
-      const currentPosId = searchParams.get('posId');
-      if (currentPosId) {
-        updateSearchParamsPersisted(searchParams, setSearchParams, {
-          posId: undefined,
-          page: DEFAULT_PAGE,
-        });
-      }
-      prevCityRef.current = placementId;
-    }
-  }, [placementId, searchParams, setSearchParams]);
 
   const reportFilters = useMemo(
     () => ({

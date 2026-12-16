@@ -32,8 +32,10 @@ const CityFilter: React.FC<CityFilterProps> = ({
 
   const handleChange = (value: string | undefined) => {
     const update = persist ? updateSearchParamsPersisted : updateSearchParams;
+    // a POS belongs to one city: changing the city invalidates the POS
     update(searchParams, setSearchParams, {
       city: value,
+      posId: undefined,
       page: DEFAULT_PAGE,
     });
   };

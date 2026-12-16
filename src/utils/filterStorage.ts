@@ -136,17 +136,6 @@ export const updateSearchParamsPersisted = (
   persistFilterUpdates(updates);
 };
 
-/**
- * Value that `useRestoreFilters` is about to put into the URL on mount.
- * Lets "city changed -> clear pos" effects start from the restored city so
- * they do not treat the restore itself as a user change.
- */
-export const peekRestoredFilter = (
-  key: PersistedFilterKey,
-  keys: readonly PersistedFilterKey[],
-  searchParams: URLSearchParams
-): string | undefined => planFilterRestore(keys, searchParams)[key];
-
 const hasUrlValue = (searchParams: URLSearchParams, key: string) =>
   Boolean(searchParams.get(key));
 
