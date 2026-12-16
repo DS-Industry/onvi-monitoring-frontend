@@ -1,0 +1,12 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": ["APPLE_TEAM_ID.org.reactjs.native.example.Onvi"],
+        "components": [
+          { "/": "/wash/*", "comment": "QR оплаты на терминале самообслуживания" }
+        ]
+      }
+    ]
+  }
+}
