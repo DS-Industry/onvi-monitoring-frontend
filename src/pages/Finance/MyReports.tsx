@@ -101,6 +101,19 @@ const MyReports: React.FC = () => {
     void loadPosOptions();
   }, [user.organizationId]);
 
+  // This page lists only POSes that have a partner calculation. A POS from
+  // another page's filter (or the saved one) may not be among them and would
+  // be shown as a bare id: drop it from the URL (saved value stays for others).
+  useEffect(() => {
+    if (isPosFilterLoading || posFilterOptions.length === 0) return;
+    const current = searchParams.get('posId');
+    if (!current || posFilterOptions.some(o => o.value === current)) return;
+    updateSearchParams(searchParams, setSearchParams, {
+      posId: undefined,
+      page: DEFAULT_PAGE,
+    });
+  }, [isPosFilterLoading, posFilterOptions, searchParams, setSearchParams]);
+
   const reportFilters = useMemo(
     () => ({
       dateStart,
