@@ -5,6 +5,7 @@ import useSWR from 'swr';
 import GeneralFilters from '@/components/ui/Filter/GeneralFilters';
 import { DEFAULT_PAGE } from '@/utils/constants';
 import { updateSearchParams } from '@/utils/searchParamsUtils';
+import { updateSearchParamsPersisted } from '@/utils/filterStorage';
 import { getPoses } from '@/services/api/equipment';
 
 type Props = {
@@ -47,7 +48,11 @@ const PercentageFilters: React.FC<Props> = ({
   );
 
   return (
-    <GeneralFilters count={totalCount} display={['city']}>
+    <GeneralFilters
+      count={totalCount}
+      display={['city']}
+      persistKeys={['posId']}
+    >
       <div className="w-full sm:w-80">
         <label className="block mb-1 text-sm font-medium text-gray-700">
           {t('analysis.posId')}
@@ -68,7 +73,7 @@ const PercentageFilters: React.FC<Props> = ({
               .includes(input.toLowerCase())
           }
           onChange={value =>
-            updateSearchParams(searchParams, setSearchParams, {
+            updateSearchParamsPersisted(searchParams, setSearchParams, {
               posId: value,
               page: DEFAULT_PAGE,
             })

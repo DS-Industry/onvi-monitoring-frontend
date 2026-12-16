@@ -4,7 +4,8 @@ import { Select } from 'antd';
 import { useTranslation } from 'react-i18next';
 import useSWR from 'swr';
 import { getOrganization } from '@/services/api/organization/index.ts';
-import { getParam, updateSearchParams } from '@/utils/searchParamsUtils';
+import { getParam } from '@/utils/searchParamsUtils';
+import { updateSearchParamsPersisted } from '@/utils/filterStorage';
 import { DEFAULT_PAGE } from '@/utils/constants.ts';
 
 const OrganizationFilter: React.FC = () => {
@@ -26,7 +27,7 @@ const OrganizationFilter: React.FC = () => {
   );
 
   const handleChange = (val: string) => {
-    updateSearchParams(searchParams, setSearchParams, {
+    updateSearchParamsPersisted(searchParams, setSearchParams, {
       organizationId: val,
       page: DEFAULT_PAGE,
     });

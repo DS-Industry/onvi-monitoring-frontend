@@ -5,14 +5,18 @@ import useSWR from 'swr';
 import { Select } from 'antd';
 import { getPlacement } from '@/services/api/device';
 import { getParam, updateSearchParams } from '@/utils/searchParamsUtils';
+import { updateSearchParamsPersisted } from '@/utils/filterStorage';
 import { DEFAULT_PAGE } from '@/utils/constants';
 
 type CityFilterProps = {
   className?: string;
+  /** Remember the choice in this browser (default). Off for create flows. */
+  persist?: boolean;
 };
 
 const CityFilter: React.FC<CityFilterProps> = ({
   className = 'w-full sm:w-80',
+  persist = true,
 }) => {
   const { t } = useTranslation();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -27,7 +31,8 @@ const CityFilter: React.FC<CityFilterProps> = ({
     })) || [];
 
   const handleChange = (value: string | undefined) => {
-    updateSearchParams(searchParams, setSearchParams, {
+    const update = persist ? updateSearchParamsPersisted : updateSearchParams;
+    update(searchParams, setSearchParams, {
       city: value,
       page: DEFAULT_PAGE,
     });

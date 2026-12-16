@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Select, Collapse, Typography, Input } from 'antd';
@@ -8,8 +8,16 @@ import { DEFAULT_PAGE_SIZE, DEFAULT_PAGE } from '@/utils/constants.ts';
 import useSWR from 'swr';
 import { getPlacement } from '@/services/api/device';
 import { useUser } from '@/hooks/useUserStore';
+import { useRestoreFilters } from '@/hooks/useRestoreFilters';
+import {
+  clearSavedFilters,
+  updateSearchParamsPersisted,
+  type PersistedFilterKey,
+} from '@/utils/filterStorage';
 
 const Text = Typography.Text;
+
+const PERSISTED_KEYS: PersistedFilterKey[] = ['city', 'organizationId'];
 
 type Optional = {
   name: string;
@@ -28,7 +36,15 @@ const EmployeesFilter: React.FC<EmployeesFilterProps> = ({
   organizations,
 }) => {
   const { t } = useTranslation();
+  const { restoredAny } = useRestoreFilters(PERSISTED_KEYS);
   const [activeFilterKey, setActiveFilterKey] = useState<string[]>([]);
+
+  useEffect(() => {
+    if (!restoredAny) return;
+    setActiveFilterKey(prev =>
+      prev.includes('filter-1') ? prev : [...prev, 'filter-1']
+    );
+  }, [restoredAny]);
   const [searchParams, setSearchParams] = useSearchParams();
   const allCategoriesText = t('warehouse.all');
   const name = searchParams.get('name') || undefined;
@@ -52,6 +68,7 @@ const EmployeesFilter: React.FC<EmployeesFilterProps> = ({
   cities.unshift(citiesAllObj);
 
   const resetFilters = () => {
+    clearSavedFilters(PERSISTED_KEYS);
     updateSearchParams(searchParams, setSearchParams, {
       city: undefined,
       hrPositionId: undefined,
@@ -90,7 +107,7 @@ const EmployeesFilter: React.FC<EmployeesFilterProps> = ({
                       className="w-full"
                       value={getParam(searchParams, 'city', '*')}
                       onChange={(val: string) => {
-                        updateSearchParams(searchParams, setSearchParams, {
+                        updateSearchParamsPersisted(searchParams, setSearchParams, {
                           city: val,
                           page: DEFAULT_PAGE,
                         });
@@ -144,7 +161,7 @@ const EmployeesFilter: React.FC<EmployeesFilterProps> = ({
                         String(user.organizationId)
                       )}
                       onChange={(val: string) => {
-                        updateSearchParams(searchParams, setSearchParams, {
+                        updateSearchParamsPersisted(searchParams, setSearchParams, {
                           organizationId: val,
                           page: DEFAULT_PAGE,
                         });

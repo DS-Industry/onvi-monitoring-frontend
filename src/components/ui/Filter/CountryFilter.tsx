@@ -4,7 +4,8 @@ import { useTranslation } from 'react-i18next';
 import useSWR from 'swr';
 import { Select } from 'antd';
 import { getCountries } from '@/services/api/countries';
-import { getParam, updateSearchParams } from '@/utils/searchParamsUtils';
+import { getParam } from '@/utils/searchParamsUtils';
+import { updateSearchParamsPersisted } from '@/utils/filterStorage';
 import { DEFAULT_PAGE } from '@/utils/constants';
 
 type CountryFilterProps = {
@@ -33,7 +34,7 @@ const CountryFilter: React.FC<CountryFilterProps> = ({
     })) || [];
 
   const handleChange = (value: string | undefined) => {
-    updateSearchParams(searchParams, setSearchParams, {
+    updateSearchParamsPersisted(searchParams, setSearchParams, {
       countryId: value,
       cityIds: undefined,
       posIds: undefined,

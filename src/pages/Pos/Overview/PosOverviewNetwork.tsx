@@ -10,6 +10,8 @@ import {
 } from '@/services/api/pos/overview';
 import { useUser } from '@/hooks/useUserStore';
 import { updateSearchParams } from '@/utils/searchParamsUtils';
+import { readSavedFilter, type PersistedFilterKey } from '@/utils/filterStorage';
+import { useRestoreFilters } from '@/hooks/useRestoreFilters';
 import { formatNumber } from '@/utils/tableUnits';
 import { ALL_PAGE_SIZES, DEFAULT_PAGE } from '@/utils/constants';
 import CountryFilter from '@/components/ui/Filter/CountryFilter';
@@ -25,11 +27,14 @@ import {
 } from './hooks/useOverviewFilters';
 import { useCurrencyConversion } from './hooks/useCurrencyConversion';
 
+const NETWORK_PERSISTED_KEYS: PersistedFilterKey[] = ['countryId', 'cityIds'];
+
 const PosOverviewNetwork: React.FC = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const user = useUser();
   const [searchParams, setSearchParams] = useSearchParams();
+  useRestoreFilters(NETWORK_PERSISTED_KEYS);
   const filters = useOverviewNetworkFilters(user.organizationId);
   const conversion = useCurrencyConversion();
   const canFetch = filters.countryId != null;
@@ -46,6 +51,8 @@ const PosOverviewNetwork: React.FC = () => {
     if (!countries?.length) return;
     hasInitializedDefaultCountry.current = true;
     if (searchParams.get('countryId')) return;
+    // a remembered country is restored into the URL on mount; keep it
+    if (readSavedFilter('countryId')) return;
 
     const defaultCountry = countries.find(c => c.id === 1) ?? countries[0];
     if (defaultCountry) {

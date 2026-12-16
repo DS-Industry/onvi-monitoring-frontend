@@ -21,6 +21,7 @@ import {
 import { getPresignedDownloadUrl } from '@/services/api/s3';
 import { DEFAULT_PAGE, DEFAULT_PAGE_SIZE, ALL_PAGE_SIZES } from '@/utils/constants';
 import { updateSearchParams } from '@/utils/searchParamsUtils';
+import { updateSearchParamsPersisted } from '@/utils/filterStorage';
 import { getCurrencyRender } from '@/utils/tableUnits';
 
 interface MyReportItem {
@@ -266,6 +267,7 @@ const MyReports: React.FC = () => {
       <GeneralFilters
         count={totalCount}
         display={['dateTime', 'city']}
+        persistKeys={['posId']}
         autoSetDefaultDateRange={false}
       >
         <div className="w-full sm:w-80">
@@ -288,7 +290,7 @@ const MyReports: React.FC = () => {
                 .includes(input.toLowerCase())
             }
             onChange={value =>
-              updateSearchParams(searchParams, setSearchParams, {
+              updateSearchParamsPersisted(searchParams, setSearchParams, {
                 posId: value,
                 page: DEFAULT_PAGE,
               })
