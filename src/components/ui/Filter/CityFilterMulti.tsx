@@ -4,7 +4,8 @@ import { useTranslation } from 'react-i18next';
 import useSWR from 'swr';
 import { Select } from 'antd';
 import { getPlacement } from '@/services/api/device';
-import { getParam, parseIdsParam, updateSearchParams } from '@/utils/searchParamsUtils';
+import { getParam, parseIdsParam } from '@/utils/searchParamsUtils';
+import { updateSearchParamsPersisted } from '@/utils/filterStorage';
 import { DEFAULT_PAGE } from '@/utils/constants';
 
 type CityFilterMultiProps = {
@@ -69,7 +70,7 @@ const CityFilterMulti: React.FC<CityFilterMultiProps> = ({
       const currentPosIds = parseIdsParam(searchParams, 'posIds');
       if (currentCityIds.length === 0 && currentPosIds.length === 0) return;
 
-      updateSearchParams(searchParams, setSearchParams, {
+      updateSearchParamsPersisted(searchParams, setSearchParams, {
         cityIds: undefined,
         posIds: undefined,
       });
@@ -82,7 +83,7 @@ const CityFilterMulti: React.FC<CityFilterMultiProps> = ({
     const pruned = currentCityIds.filter(id => validCityIdSet.has(id));
     if (pruned.length === currentCityIds.length) return;
 
-    updateSearchParams(searchParams, setSearchParams, {
+    updateSearchParamsPersisted(searchParams, setSearchParams, {
       cityIds: pruned.length ? pruned : undefined,
       posIds: pruned.length ? undefined : undefined,
     });
@@ -98,7 +99,7 @@ const CityFilterMulti: React.FC<CityFilterMultiProps> = ({
   const handleChange = (values: string[]) => {
     const newCityIds = values.map(v => Number(v)).filter(id => !Number.isNaN(id));
 
-    updateSearchParams(searchParams, setSearchParams, {
+    updateSearchParamsPersisted(searchParams, setSearchParams, {
       cityIds: newCityIds.length ? newCityIds : undefined,
       page: DEFAULT_PAGE,
     });

@@ -7,6 +7,13 @@ import dayjs, { Dayjs } from 'dayjs';
 import { getParam, updateSearchParams } from '@/utils/searchParamsUtils';
 import { DEFAULT_PAGE_SIZE, DEFAULT_PAGE } from '@/utils/constants.ts';
 import PosFilter from '@/components/ui/Filter/PosFilter.tsx';
+import { useRestoreFilters } from '@/hooks/useRestoreFilters';
+import {
+  clearSavedFilters,
+  type PersistedFilterKey,
+} from '@/utils/filterStorage';
+
+const PERSISTED_KEYS: PersistedFilterKey[] = ['posId'];
 
 const Text = Typography.Text;
 
@@ -39,6 +46,14 @@ const SalaryCalculationFilter: React.FC<SalaryCalculationFilterProps> = ({
   const [activeFilterKey, setActiveFilterKey] = useState<string[]>([]);
 
   const [searchParams, setSearchParams] = useSearchParams();
+  const { restoredAny } = useRestoreFilters(PERSISTED_KEYS);
+
+  useEffect(() => {
+    if (!restoredAny) return;
+    setActiveFilterKey(prev =>
+      prev.includes('filter-1') ? prev : [...prev, 'filter-1']
+    );
+  }, [restoredAny]);
 
   const getInitialMonth = (): Dayjs | null => {
     const startParam = getParam(searchParams, 'startPaymentDate');
@@ -125,6 +140,7 @@ const SalaryCalculationFilter: React.FC<SalaryCalculationFilterProps> = ({
     const [start, end] = currentMonthPeriod();
     setSelectedMonth(start);
     setSelectedPeriod([start, end]);
+    clearSavedFilters(PERSISTED_KEYS);
     updateSearchParams(searchParams, setSearchParams, {
       startPaymentDate: start.format(periodFormat),
       endPaymentDate: end.format(periodFormat),

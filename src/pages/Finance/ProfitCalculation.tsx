@@ -19,6 +19,10 @@ import { ColumnsType } from 'antd/es/table';
 import { useSearchParams } from 'react-router-dom';
 import dayjs from 'dayjs';
 import { updateSearchParams } from '@/utils/searchParamsUtils';
+import {
+  peekRestoredFilter,
+  updateSearchParamsPersisted,
+} from '@/utils/filterStorage';
 import { DEFAULT_PAGE, DEFAULT_PAGE_SIZE, ALL_PAGE_SIZES } from '@/utils/constants';
 import { getCurrencyRender } from '@/utils/tableUnits';
 import GeneralFilters from '@/components/ui/Filter/GeneralFilters';
@@ -156,12 +160,16 @@ const ProfitCalculation: React.FC = () => {
     [posData]
   );
 
-  const prevCityRef = useRef(placementId);
+  const prevCityRef = useRef(
+    placementId ??
+      (Number(peekRestoredFilter('city', ['city', 'posId'], searchParams)) ||
+        undefined)
+  );
   useEffect(() => {
     if (prevCityRef.current !== placementId) {
       const currentPosId = searchParams.get('posId');
       if (currentPosId) {
-        updateSearchParams(searchParams, setSearchParams, {
+        updateSearchParamsPersisted(searchParams, setSearchParams, {
           posId: undefined,
           page: DEFAULT_PAGE,
         });
@@ -655,6 +663,7 @@ const ProfitCalculation: React.FC = () => {
       <GeneralFilters
         count={totalCount}
         display={['dateTime', 'city']}
+        persistKeys={['posId']}
         autoSetDefaultDateRange={false}
       >
         <div className="w-full sm:w-80">
@@ -677,7 +686,7 @@ const ProfitCalculation: React.FC = () => {
                 .includes(input.toLowerCase())
             }
             onChange={value =>
-              updateSearchParams(searchParams, setSearchParams, {
+              updateSearchParamsPersisted(searchParams, setSearchParams, {
                 posId: value,
                 page: DEFAULT_PAGE,
               })

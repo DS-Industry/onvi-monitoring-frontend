@@ -28,6 +28,10 @@ import hasPermission from '@/permissions/hasPermission.tsx';
 import ColumnSelector from '@/components/ui/Table/ColumnSelector';
 import { useColumnSelector } from '@/hooks/useTableColumnSelector';
 import { updateSearchParams } from '@/utils/searchParamsUtils';
+import {
+  peekRestoredFilter,
+  updateSearchParamsPersisted,
+} from '@/utils/filterStorage';
 import { DEFAULT_PAGE, DEFAULT_PAGE_SIZE, ALL_PAGE_SIZES } from '@/utils/constants';
 import { getCurrencyRender } from '@/utils/tableUnits';
 import {
@@ -264,12 +268,14 @@ const PercentageOfObjects: React.FC = () => {
     loadWorkerPartners();
   }, [user.organizationId]);
 
-  const prevCityRef = useRef(city);
+  const prevCityRef = useRef(
+    city ?? peekRestoredFilter('city', ['city', 'posId'], searchParams)
+  );
   useEffect(() => {
     if (prevCityRef.current !== city) {
       const currentPosId = searchParams.get('posId');
       if (currentPosId) {
-        updateSearchParams(searchParams, setSearchParams, {
+        updateSearchParamsPersisted(searchParams, setSearchParams, {
           posId: undefined,
           page: DEFAULT_PAGE,
         });

@@ -1,7 +1,8 @@
 import React, { useCallback, useEffect, useMemo, useRef } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { getParam, updateSearchParams } from '@/utils/searchParamsUtils';
+import { getParam } from '@/utils/searchParamsUtils';
+import { updateSearchParamsPersisted } from '@/utils/filterStorage';
 import { DEFAULT_PAGE } from '@/utils/constants';
 import { useUser } from '@/hooks/useUserStore.ts';
 import PosSearchSelect from './PosSearchSelect';
@@ -28,7 +29,7 @@ const PosFilter: React.FC = () => {
 
   useEffect(() => {
     if (getParam(searchParams, 'posId') && selectedPosId === undefined) {
-      updateSearchParams(searchParams, setSearchParams, {
+      updateSearchParamsPersisted(searchParams, setSearchParams, {
         posId: undefined,
         page: DEFAULT_PAGE,
       });
@@ -39,7 +40,7 @@ const PosFilter: React.FC = () => {
     if (prevPlacementIdRef.current === placementId) return;
     prevPlacementIdRef.current = placementId;
     if (!getParam(searchParams, 'posId')) return;
-    updateSearchParams(searchParams, setSearchParams, {
+    updateSearchParamsPersisted(searchParams, setSearchParams, {
       posId: undefined,
       page: DEFAULT_PAGE,
     });
@@ -47,7 +48,7 @@ const PosFilter: React.FC = () => {
 
   const handleChange = useCallback(
     (val: number | undefined) => {
-      updateSearchParams(searchParams, setSearchParams, {
+      updateSearchParamsPersisted(searchParams, setSearchParams, {
         posId: val ? String(val) : undefined,
         page: DEFAULT_PAGE,
       });
