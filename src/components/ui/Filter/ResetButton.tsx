@@ -30,7 +30,7 @@ const ResetButton: React.FC<ResetButtonProps> = ({
       posId: '*',
       deviceId: '',
       warehouseId: '',
-      orgId: '',
+      organizationId: '',
       search: '',
     });
   };

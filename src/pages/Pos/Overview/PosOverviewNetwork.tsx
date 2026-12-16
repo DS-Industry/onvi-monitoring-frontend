@@ -12,7 +12,7 @@ import { useUser } from '@/hooks/useUserStore';
 import { updateSearchParams } from '@/utils/searchParamsUtils';
 import { formatNumber } from '@/utils/tableUnits';
 import { ALL_PAGE_SIZES, DEFAULT_PAGE } from '@/utils/constants';
-import CountryFilterMulti from '@/components/ui/Filter/CountryFilterMulti';
+import CountryFilter from '@/components/ui/Filter/CountryFilter';
 import CityFilterMulti from '@/components/ui/Filter/CityFilterMulti';
 import SearchInputFilter from '@/components/ui/Filter/SearchInputFilter';
 import OverviewKpiCard from './components/OverviewKpiCard';
@@ -154,7 +154,7 @@ const PosOverviewNetwork: React.FC = () => {
             label={t('posOverview.region')}
             placeholder={t('posOverview.allRegions')}
           />
-          <CountryFilterMulti className="w-full sm:w-44" />
+          <CountryFilter className="w-full sm:w-44" />
         </div>
       </div>
 

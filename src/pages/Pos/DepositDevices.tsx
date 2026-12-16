@@ -20,7 +20,7 @@ import {
 
 // components
 import GeneralFilters from '@/components/ui/Filter/GeneralFilters';
-import CountryFilterMulti from '@/components/ui/Filter/CountryFilterMulti';
+import CountryFilter from '@/components/ui/Filter/CountryFilter';
 import CityFilterMulti from '@/components/ui/Filter/CityFilterMulti';
 import PosFilterMulti from '@/components/ui/Filter/PosFilterMulti';
 import ColumnSelector from '@/components/ui/Table/ColumnSelector';
@@ -435,7 +435,7 @@ const DepositDevices: React.FC = () => {
       </div>
 
       <GeneralFilters count={totalPosesCount} display={['dateTime']}>
-        <CountryFilterMulti />
+        <CountryFilter />
         <CityFilterMulti countryParamKey="countryId" />
         <PosFilterMulti />
       </GeneralFilters>

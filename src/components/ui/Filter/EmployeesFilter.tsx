@@ -53,7 +53,7 @@ const EmployeesFilter: React.FC<EmployeesFilterProps> = ({
 
   const resetFilters = () => {
     updateSearchParams(searchParams, setSearchParams, {
-      placementId: undefined,
+      city: undefined,
       hrPositionId: undefined,
       organizationId: undefined,
       name: undefined,
@@ -88,10 +88,10 @@ const EmployeesFilter: React.FC<EmployeesFilterProps> = ({
                     <Text>{t('pos.city')}</Text>
                     <Select
                       className="w-full"
-                      value={getParam(searchParams, 'placementId', '*')}
+                      value={getParam(searchParams, 'city', '*')}
                       onChange={(val: string) => {
                         updateSearchParams(searchParams, setSearchParams, {
-                          placementId: val,
+                          city: val,
                           page: DEFAULT_PAGE,
                         });
                       }}

@@ -27,7 +27,7 @@ const OrganizationFilter: React.FC = () => {
 
   const handleChange = (val: string) => {
     updateSearchParams(searchParams, setSearchParams, {
-      orgId: val,
+      organizationId: val,
       page: DEFAULT_PAGE,
     });
   };
@@ -50,7 +50,7 @@ const OrganizationFilter: React.FC = () => {
       <Select
         className="w-full sm:w-80"
         placeholder={t('filters.organization.placeholder')}
-        value={getParam(searchParams, 'orgId', '')}
+        value={getParam(searchParams, 'organizationId', '')}
         onChange={handleChange}
         loading={isLoading}
         options={organizations.map(item => ({

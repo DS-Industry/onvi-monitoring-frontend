@@ -7,11 +7,11 @@ import { getCountries } from '@/services/api/countries';
 import { getParam, updateSearchParams } from '@/utils/searchParamsUtils';
 import { DEFAULT_PAGE } from '@/utils/constants';
 
-type CountryFilterMultiProps = {
+type CountryFilterProps = {
   className?: string;
 };
 
-const CountryFilterMulti: React.FC<CountryFilterMultiProps> = ({
+const CountryFilter: React.FC<CountryFilterProps> = ({
   className = 'w-full sm:w-80',
 }) => {
   const { t } = useTranslation();
@@ -68,4 +68,4 @@ const CountryFilterMulti: React.FC<CountryFilterMultiProps> = ({
   );
 };
 
-export default CountryFilterMulti;
+export default CountryFilter;
