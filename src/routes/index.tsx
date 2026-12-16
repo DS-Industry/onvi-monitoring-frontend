@@ -62,7 +62,6 @@ const ChemicalConsumption = React.lazy(
   () => import('@/pages/Equipment/ChemicalConsumption')
 );
 const TechTasks = React.lazy(() => import('@/pages/Equipment/TechTasks/index'));
-const TechTaskItem = React.lazy(() => import('@/pages/Equipment/TechTaskItem'));
 const ConsumptionRate = React.lazy(
   () => import('@/pages/Equipment/ConsumptionRate')
 );
@@ -118,7 +117,6 @@ const Marketing = React.lazy(() => import('@/pages/Marketing/Marketing'));
 const ClientsProfile = React.lazy(
   () => import('@/pages/Marketing/ClientsProfile')
 );
-const NewSegment = React.lazy(() => import('@/pages/Marketing/NewSegment'));
 const MarketingTransactions = React.lazy(() => import('@/pages/Marketing/MarketingTransactions'));
 const Collection = React.lazy(() => import('@/pages/Finance/Collection'));
 const CollectionCreation = React.lazy(
@@ -1162,26 +1160,6 @@ const routes: RouteItem[] = [
         subMenu: false,
       },
       {
-        name: 'segments',
-        isVisible: false,
-        path: '/marketing/segments',
-        component: Default,
-        permissions: [{ action: 'manage', subject: 'LTYProgram' }],
-        isSidebar: false,
-        subNav: [],
-        subMenu: false,
-      },
-      {
-        name: 'createSeg',
-        isVisible: true,
-        path: '/marketing/segments/new',
-        component: NewSegment,
-        permissions: [{ action: 'manage', subject: 'LTYProgram' }],
-        isSidebar: false,
-        subNav: [],
-        subMenu: false,
-      },
-      {
         name: 'loyalty',
         isVisible: true,
         path: '/marketing/loyalty',
@@ -1303,20 +1281,6 @@ const routes: RouteItem[] = [
               { action: 'read', subject: 'TechTask' },
             ],
             isSidebar: true,
-          },
-          {
-            name: 'list',
-            isVisible: true,
-            path: '/equipment/technical/tasks/list/item',
-            component: TechTaskItem,
-            permissions: [
-              { action: 'manage', subject: 'TechTask' },
-              { action: 'create', subject: 'TechTask' },
-              { action: 'read', subject: 'TechTask' },
-              { action: 'update', subject: 'TechTask' },
-              { action: 'delete', subject: 'TechTask' },
-            ],
-            isSidebar: false,
           },
         ],
         subMenu: true,
