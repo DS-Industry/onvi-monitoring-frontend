@@ -19,6 +19,7 @@ import UserTypeFilter from './UserTypeFilter';
 import TagsFilter from './TagsFilter';
 import PaperTypeFilter from './PaperTypeFilter';
 import GroupFilter from './GroupFilter';
+import FinTabloSyncFilter from './FinTabloSyncFilter';
 import { DEFAULT_PAGE } from '@/utils/constants';
 
 type FilterType =
@@ -37,6 +38,7 @@ type FilterType =
   | 'tagIds'
   | 'paper'
   | 'group'
+  | 'fintabloSync'
   | 'none';
 
 type GeneralFiltersProps = {
@@ -133,6 +135,7 @@ const GeneralFilters: React.FC<GeneralFiltersProps> = ({
                 {shouldShow('tagIds') && <TagsFilter />}
                 {shouldShow('paper') && <PaperTypeFilter />}
                 {shouldShow('group') && <GroupFilter />}
+                {shouldShow('fintabloSync') && <FinTabloSyncFilter />}
                 {children}
               </div>
 

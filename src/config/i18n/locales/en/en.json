@@ -377,8 +377,10 @@
     "saveSuccess": "FinTablo settings saved",
     "open": "FinTablo",
     "syncColumn": "FinTablo",
+    "syncFilter": "FinTablo sync",
     "syncPending": "Pending",
     "syncSynced": "Synced",
+    "syncNotSynced": "Not synced",
     "syncFailed": "Error",
     "retry": "Retry"
   },
