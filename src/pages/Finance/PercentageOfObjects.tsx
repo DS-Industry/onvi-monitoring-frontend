@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect, useCallback, useRef } from 'react';
+import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   Table,
@@ -263,20 +263,6 @@ const PercentageOfObjects: React.FC = () => {
 
     loadWorkerPartners();
   }, [user.organizationId]);
-
-  const prevCityRef = useRef(city);
-  useEffect(() => {
-    if (prevCityRef.current !== city) {
-      const currentPosId = searchParams.get('posId');
-      if (currentPosId) {
-        updateSearchParams(searchParams, setSearchParams, {
-          posId: undefined,
-          page: DEFAULT_PAGE,
-        });
-      }
-      prevCityRef.current = city;
-    }
-  }, [city, searchParams, setSearchParams]);
 
   useEffect(() => {
     let cancelled = false;
