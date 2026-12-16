@@ -130,8 +130,10 @@ const validateRestored = async (
  * Puts remembered geography filters into the URL once, when the page mounts
  * (URL values win), then silently removes restored values that no longer
  * exist. Mount it in something that is always rendered (not inside a lazily
- * rendered collapse panel). `restoredAny` is true when at least one saved
- * filter was put into the URL, so the page can open its filter panel.
+ * rendered collapse panel). `restoredAny` is true when, at mount, at least one
+ * of the page's remembered filters is active (restored from storage or
+ * already in the URL, e.g. after a reload), so the page can open its filter
+ * panel.
  */
 export const useRestoreFilters = (
   keys: readonly PersistedFilterKey[]
@@ -154,6 +156,12 @@ export const useRestoreFilters = (
     if (restoreStarted.current) return;
     restoreStarted.current = true;
 
+    // filters already in the URL (page reload, shared link) count too: the
+    // restored values were written there earlier, so a reload finds nothing
+    // left to restore but the filters are still active
+    const hasUrlFilters = keysRef.current.some(key =>
+      Boolean(latestParams.current.get(key))
+    );
     const plan = planFilterRestore(keysRef.current, latestParams.current);
     const entries = Object.entries(plan);
 
@@ -170,7 +178,7 @@ export const useRestoreFilters = (
         { replace: true }
       );
     }
-    setRestoredAny(entries.length > 0);
+    setRestoredAny(entries.length > 0 || hasUrlFilters);
     setRestored(true);
   }, [setSearchParams]);
 

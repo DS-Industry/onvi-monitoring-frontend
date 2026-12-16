@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { getParam } from '@/utils/searchParamsUtils';
+import { getParam, updateSearchParams } from '@/utils/searchParamsUtils';
 import { updateSearchParamsPersisted } from '@/utils/filterStorage';
 import { DEFAULT_PAGE } from '@/utils/constants';
 import { useUser } from '@/hooks/useUserStore.ts';
@@ -27,9 +27,12 @@ const PosFilter: React.FC = () => {
   const user = useUser();
   const prevPlacementIdRef = useRef(placementId);
 
+  // The two effects below are automatic URL clean-ups, not a user choice:
+  // they must not touch the remembered value (a transient URL state such as a
+  // "*" link or history navigation would otherwise erase it for other pages).
   useEffect(() => {
     if (getParam(searchParams, 'posId') && selectedPosId === undefined) {
-      updateSearchParamsPersisted(searchParams, setSearchParams, {
+      updateSearchParams(searchParams, setSearchParams, {
         posId: undefined,
         page: DEFAULT_PAGE,
       });
@@ -40,7 +43,7 @@ const PosFilter: React.FC = () => {
     if (prevPlacementIdRef.current === placementId) return;
     prevPlacementIdRef.current = placementId;
     if (!getParam(searchParams, 'posId')) return;
-    updateSearchParamsPersisted(searchParams, setSearchParams, {
+    updateSearchParams(searchParams, setSearchParams, {
       posId: undefined,
       page: DEFAULT_PAGE,
     });

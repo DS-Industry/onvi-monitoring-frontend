@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useRef } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { parseIdsParam } from '@/utils/searchParamsUtils';
+import { parseIdsParam, updateSearchParams } from '@/utils/searchParamsUtils';
 import { updateSearchParamsPersisted } from '@/utils/filterStorage';
 import { DEFAULT_PAGE } from '@/utils/constants';
 import { useUser } from '@/hooks/useUserStore';
@@ -21,7 +21,8 @@ const PosFilterMulti: React.FC = () => {
     if (prevCityIdsKeyRef.current === cityIdsKey) return;
     prevCityIdsKeyRef.current = cityIdsKey;
     if (!parseIdsParam(searchParams, 'posIds').length) return;
-    updateSearchParamsPersisted(searchParams, setSearchParams, {
+    // automatic clean-up, not a user choice: keep the remembered value
+    updateSearchParams(searchParams, setSearchParams, {
       posIds: undefined,
       page: DEFAULT_PAGE,
     });
