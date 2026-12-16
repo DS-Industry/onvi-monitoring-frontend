@@ -4,7 +4,11 @@ import { useTranslation } from 'react-i18next';
 import useSWR from 'swr';
 import { Select } from 'antd';
 import { getPlacement } from '@/services/api/device';
-import { getParam, parseIdsParam } from '@/utils/searchParamsUtils';
+import {
+  getParam,
+  parseIdsParam,
+  updateSearchParams,
+} from '@/utils/searchParamsUtils';
 import { updateSearchParamsPersisted } from '@/utils/filterStorage';
 import { DEFAULT_PAGE } from '@/utils/constants';
 
@@ -62,6 +66,9 @@ const CityFilterMulti: React.FC<CityFilterMultiProps> = ({
     [cities]
   );
 
+  // Automatic clean-up of values that do not fit the chosen country. It is
+  // not a user choice, so it must not touch the remembered values: they may
+  // still be valid on pages that have no country filter.
   useEffect(() => {
     if (!requiresCountry) return;
 
@@ -70,7 +77,7 @@ const CityFilterMulti: React.FC<CityFilterMultiProps> = ({
       const currentPosIds = parseIdsParam(searchParams, 'posIds');
       if (currentCityIds.length === 0 && currentPosIds.length === 0) return;
 
-      updateSearchParamsPersisted(searchParams, setSearchParams, {
+      updateSearchParams(searchParams, setSearchParams, {
         cityIds: undefined,
         posIds: undefined,
       });
@@ -83,9 +90,10 @@ const CityFilterMulti: React.FC<CityFilterMultiProps> = ({
     const pruned = currentCityIds.filter(id => validCityIdSet.has(id));
     if (pruned.length === currentCityIds.length) return;
 
-    updateSearchParamsPersisted(searchParams, setSearchParams, {
+    // POS were chosen for the old city set, so they are dropped as well
+    updateSearchParams(searchParams, setSearchParams, {
       cityIds: pruned.length ? pruned : undefined,
-      posIds: pruned.length ? undefined : undefined,
+      posIds: undefined,
     });
   }, [
     requiresCountry,
@@ -99,8 +107,10 @@ const CityFilterMulti: React.FC<CityFilterMultiProps> = ({
   const handleChange = (values: string[]) => {
     const newCityIds = values.map(v => Number(v)).filter(id => !Number.isNaN(id));
 
+    // POS belong to the previous city set: forget them together with it
     updateSearchParamsPersisted(searchParams, setSearchParams, {
       cityIds: newCityIds.length ? newCityIds : undefined,
+      posIds: undefined,
       page: DEFAULT_PAGE,
     });
   };
