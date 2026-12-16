@@ -80,7 +80,7 @@
     "handlerFlowSteps": 0,
     "handlerFlow": [],
     "errorHandling": "client-side",
-    "logging": "datadog-browser"
+    "logging": "none"
   },
   "techStack": {
     "language": "TypeScript",

@@ -16,6 +16,7 @@ import { getPresignedUploadUrl, uploadFileToS3 } from '@/services/api/s3';
 import { useToast } from '@/hooks/useToast';
 import dayjs from 'dayjs';
 import { getAvatarColorClasses } from '@/utils/avatarColors';
+import { sanitizeHtml } from '@/utils/sanitizeHtml';
 
 interface TechTaskCommentsProps {
   techTaskId?: number;
@@ -210,7 +211,7 @@ const TechTaskComments = forwardRef<TechTaskCommentsRef, TechTaskCommentsProps>(
                       </span>
                     </div>
                     
-                    <div className="text-gray-700 mb-2" dangerouslySetInnerHTML={{ __html: comment.content }} />
+                    <div className="text-gray-700 mb-2" dangerouslySetInnerHTML={{ __html: sanitizeHtml(comment.content) }} />
                     
                     {comment.imageUrl && (
                       <div className="mt-2">

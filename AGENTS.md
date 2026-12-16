@@ -68,6 +68,6 @@ Project settings: `.cursor/config/project.json` (`{{CONFIG.section.key}}` placeh
 | `@accessibility-agent` | a11y |
 | `@testing-agent` / `@e2e-testing-agent` | Vitest / Playwright |
 | `@devops-ci-cd-agent` | GitHub Actions / deploy |
-| `@monitoring-agent` | Datadog RUM / logs |
+| `@monitoring-agent` | Monitoring / logs |
 | `@guardrail-agent` / `@security-audit-agent` | Secrets / auth review |
 | `@cursor-setup-agent` | Re-trim handbook components |
