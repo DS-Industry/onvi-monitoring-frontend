@@ -1,7 +1,6 @@
 import axios from 'axios';
 import useAuthStore from '@/config/store/authSlice';
 import i18n from '@/config/i18n';
-import { datadogLogs } from '@datadog/browser-logs';
 import {
   getApiErrorMessage,
   getFinTabloErrorMessage,
@@ -70,13 +69,7 @@ api.interceptors.request.use(
     }
     return config;
   },
-  error => {
-    datadogLogs.logger.error('Request setup error', {
-      error: error.message,
-      timestamp: new Date().toISOString(),
-    });
-    return Promise.reject(error);
-  }
+  error => Promise.reject(error)
 );
 
 const getTranslatedError = (code: number) => i18n.t(`errors.${String(code)}`);
@@ -89,20 +82,6 @@ api.interceptors.response.use(
     return response;
   },
   async error => {
-    const url = error.config?.url;
-    const method = error.config?.method;
-    const status = error.response?.status || 'No Response';
-    const code = error.response?.data?.code || null;
-
-    datadogLogs.logger.error('API Error', {
-      url,
-      method,
-      status,
-      code,
-      message: error.message,
-      timestamp: new Date().toISOString(),
-    });
-
     // Auth refresh must run even before toast is wired (App can call APIs
     // while PrivateRoute still shows a spinner and DashboardLayout has not mounted).
     if (error.response?.status === 401) {
@@ -124,11 +103,7 @@ api.interceptors.response.use(
         await refreshAccessToken();
         return api(originalRequest);
       } catch (refreshError) {
-        datadogLogs.logger.error('Token refresh failed', {
-          error: refreshError,
-          timestamp: new Date().toISOString(),
-        });
-
+        // Refresh failed, logout user
         await handleLogout();
         window.location.href = '/login';
         return Promise.reject(refreshError);

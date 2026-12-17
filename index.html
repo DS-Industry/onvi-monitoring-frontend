@@ -48,24 +48,12 @@
     </style>
   </head>
   <body>
-    <script>
-      // QR на терминале самообслуживания: /wash/… — страница «открыть приложение ONVI / скачать»
-      // (public/wash.html). nginx отдаёт её сам; здесь — запасной путь для хостингов без этого правила.
-      if (location.pathname.indexOf('/wash/') === 0) {
-        location.replace('/wash.html?from=' + encodeURIComponent(location.pathname + location.search));
-      }
-    </script>
+    <script src="/wash-redirect.js"></script>
     <div id="loading-screen">
       <div class="spinner"></div>
     </div>
     <div id="root" style="display: none"></div>
-    <script>
-      // Hide loading screen and show app after content is loaded
-      window.addEventListener('DOMContentLoaded', () => {
-        document.getElementById('loading-screen').style.display = 'none';
-        document.getElementById('root').style.display = 'block';
-      });
-    </script>
+    <script src="/loading-screen.js"></script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
