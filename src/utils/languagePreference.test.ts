@@ -48,16 +48,28 @@ describe('language storage', () => {
     expect(getStoredLanguage()).toBe('ru');
   });
 
-  it('should keep filters and table columns when clearing on logout', () => {
+  it('should keep table columns but forget filters when clearing on explicit logout', () => {
     localStorage.setItem('token', 'secret');
     localStorage.setItem('onvi:filter:city', '5');
+    localStorage.setItem('onvi:filter:posIds', '1,2');
     localStorage.setItem('visibleColumns-tech-tasks', '["a"]');
     localStorage.setItem('tech-tasks-columns-v2', '["b"]');
     clearLocalStoragePreservingPreferences();
     expect(localStorage.getItem('token')).toBeNull();
-    expect(localStorage.getItem('onvi:filter:city')).toBe('5');
+    expect(localStorage.getItem('onvi:filter:city')).toBeNull();
+    expect(localStorage.getItem('onvi:filter:posIds')).toBeNull();
     expect(localStorage.getItem('visibleColumns-tech-tasks')).toBe('["a"]');
     expect(localStorage.getItem('tech-tasks-columns-v2')).toBe('["b"]');
+  });
+
+  it('should keep filters too when keepFilters is set (forced sign-out)', () => {
+    localStorage.setItem('token', 'secret');
+    localStorage.setItem('onvi:filter:city', '5');
+    localStorage.setItem('visibleColumns-tech-tasks', '["a"]');
+    clearLocalStoragePreservingPreferences({ keepFilters: true });
+    expect(localStorage.getItem('token')).toBeNull();
+    expect(localStorage.getItem('onvi:filter:city')).toBe('5');
+    expect(localStorage.getItem('visibleColumns-tech-tasks')).toBe('["a"]');
   });
 
   it('should fall back to ru after clear when nothing was stored', () => {
