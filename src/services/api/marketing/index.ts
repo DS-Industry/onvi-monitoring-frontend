@@ -7,11 +7,9 @@ enum MARKETING {
   GET_LOYALTY = 'user/loyalty/client',
   GET_TAG = 'user/loyalty/tag',
   LOYALTY = 'user/loyalty',
-  LOYALTY_HUB_REQUESTS = 'user/loyalty/hub-requests',
   APPROVE_REQUEST = 'user/loyalty/requests/approve',
   REJECT_REQUEST = 'user/loyalty/requests/reject',
   PARTICIPANT_REQUEST = 'user/loyalty/participant-request',
-  PARTICIPANT_REQUESTS = 'user/loyalty/participant-requests',
   PUBLIC_PROGRAMS = 'user/loyalty/public-programs',
 }
 
@@ -1792,63 +1790,6 @@ export async function loyaltyProgramsConnection(
   return response.data;
 }
 
-// Loyalty Requests Types and Functions
-export enum LoyaltyRequestStatus {
-  PENDING = 'PENDING',
-  APPROVED = 'APPROVED',
-  REJECTED = 'REJECTED',
-}
-
-export enum LoyaltyRequestType {
-  BONUS_POINTS = 'BONUS_POINTS',
-  DISCOUNT = 'DISCOUNT',
-}
-
-export enum LTYProgramRequestStatus {
-  PENDING = 'PENDING',
-  APPROVED = 'APPROVED',
-  REJECTED = 'REJECTED',
-}
-
-export type LoyaltyRequest = {
-  id: number;
-  ltyProgramId: number;
-  ltyProgramName: string;
-  organizationId: number;
-  organizationName: string;
-  status: LTYProgramRequestStatus;
-  requestedAt: Date;
-  reviewedAt?: Date;
-  approvedAt?: Date;
-  reviewedBy?: number;
-  reviewerName?: string;
-  requestComment?: string;
-  responseComment?: string;
-  rejectionReason?: string;
-  createdAt: Date;
-  updatedAt: Date;
-};
-
-export type LoyaltyHubRequestsParams = {
-  page?: number;
-  size?: number;
-  status?: LoyaltyRequestStatus;
-  search?: string;
-  organizationId?: number;
-  dateFrom?: string;
-  dateTo?: string;
-};
-
-export type LoyaltyRequestsResponse = {
-  data: LoyaltyRequest[];
-  totalCount: number;
-  page: number;
-  size: number;
-  totalPages: number;
-  hasNext: boolean;
-  hasPrevious: boolean;
-};
-
 type LoyaltyProgramCreateBody = {
   name: string;
   ownerOrganizationId: number;
@@ -1926,38 +1867,6 @@ export type PosResponse = {
   };
 };
 
-export async function getLoyaltyHubRequests(
-  params: LoyaltyHubRequestsParams
-): Promise<LoyaltyRequestsResponse> {
-  const response: AxiosResponse<LoyaltyRequestsResponse> = await api.get(
-    MARKETING.LOYALTY_HUB_REQUESTS,
-    { params }
-  );
-  return response.data;
-}
-
-export async function approveLoyaltyHubRequest(
-  requestId: number,
-  comment?: string
-): Promise<{ status: 'SUCCESS' }> {
-  const response: AxiosResponse<{ status: 'SUCCESS' }> = await api.put(
-    `user/loyalty/programs/${requestId}/approve-hub`,
-    { comment }
-  );
-  return response.data;
-}
-
-export async function rejectLoyaltyHubRequest(
-  requestId: number,
-  comment?: string
-): Promise<{ status: 'SUCCESS' }> {
-  const response: AxiosResponse<{ status: 'SUCCESS' }> = await api.put(
-    `user/loyalty/programs/${requestId}/reject-hub`,
-    { comment }
-  );
-  return response.data;
-}
-
 // Participant Request Types and Functions
 export type LoyaltyProgramParticipantRequestDto = {
   ltyProgramId: number;
@@ -2012,82 +1921,11 @@ export async function getPublicLoyaltyPrograms(
   return response.data;
 }
 
-export type LoyaltyParticipantRequest = {
-  id: number;
-  ltyProgramId: number;
-  ltyProgramName: string;
-  organizationId: number;
-  organizationName: string;
-  status: LTYProgramRequestStatus;
-  requestComment?: string;
-  responseComment?: string;
-  createdAt: Date;
-  updatedAt: Date;
-};
-
-export type LoyaltyParticipantRequestsParams = {
-  page?: number;
-  size?: number;
-  status?: LTYProgramRequestStatus;
-  search?: string;
-  organizationId?: number;
-  ltyProgramId?: number;
-  dateFrom?: string;
-  dateTo?: string;
-};
-
-export type LoyaltyParticipantRequestsResponse = {
-  data: LoyaltyParticipantRequest[];
-  totalCount: number;
-  page: number;
-  size: number;
-};
-
-export async function getLoyaltyParticipantRequests(
-  params: LoyaltyParticipantRequestsParams
-): Promise<LoyaltyParticipantRequestsResponse> {
-  const response: AxiosResponse<LoyaltyParticipantRequestsResponse> =
-    await api.get(MARKETING.PARTICIPANT_REQUESTS, { params });
-  return response.data;
-}
-
-export async function approveLoyaltyParticipantRequest(
-  requestId: number,
-  comment?: string
-): Promise<{ status: 'SUCCESS' }> {
-  const response: AxiosResponse<{ status: 'SUCCESS' }> = await api.put(
-    `user/loyalty/programs/${requestId}/approve-participant`,
-    { comment }
-  );
-  return response.data;
-}
-
-export async function rejectLoyaltyParticipantRequest(
-  requestId: number,
-  comment?: string
-): Promise<{ status: 'SUCCESS' }> {
-  const response: AxiosResponse<{ status: 'SUCCESS' }> = await api.put(
-    `user/loyalty/programs/${requestId}/reject-participant`,
-    { comment }
-  );
-  return response.data;
-}
-
 export async function createNewLoyaltyProgram(
   request: LoyaltyProgramCreateBody
 ): Promise<LoyaltyProgramResponse> {
   const response: AxiosResponse<LoyaltyProgramResponse> = await api.post(
     'user/loyalty/program',
-    request
-  );
-  return response.data;
-}
-
-export async function patchBonusRedemption(
-  request: BonusRedemptionUpdate
-): Promise<LoyaltyProgramResponse> {
-  const response: AxiosResponse<LoyaltyProgramResponse> = await api.patch(
-    'user/loyalty/program/bonus-redemption-rules',
     request
   );
   return response.data;
@@ -2774,45 +2612,6 @@ export async function deletePromocode(
 ): Promise<{ status: 'SUCCESS' }> {
   const response: AxiosResponse<{ status: 'SUCCESS' }> = await api.delete(
     `user/loyalty/promocode/${id}`
-  );
-  return response.data;
-}
-
-export type ManualTransactionRequest = {
-  clientId?: number;
-  cardId?: number;
-  amount: number;
-  type: 'DEPOSIT' | 'WITHDRAWAL' | 'BONUS_ACCRUAL' | 'BONUS_WRITEOFF';
-  description?: string;
-  organizationId: number;
-  posId?: number;
-  promocodeId?: number;
-};
-
-export type ManualTransactionResponse = {
-  id: number;
-  transactionId: string;
-  clientId?: number;
-  cardId?: number;
-  amount: number;
-  type: string;
-  description?: string;
-  organizationId: number;
-  posId?: number;
-  promocodeId?: number;
-  createdAt: string;
-  createdBy: {
-    id: number;
-    name: string;
-  };
-};
-
-export async function createManualTransaction(
-  request: ManualTransactionRequest
-): Promise<ManualTransactionResponse> {
-  const response: AxiosResponse<ManualTransactionResponse> = await api.post(
-    'user/loyalty/manual-transaction',
-    request
   );
   return response.data;
 }

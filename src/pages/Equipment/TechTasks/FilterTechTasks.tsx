@@ -3,7 +3,12 @@ import { Button, Popover, Select, Checkbox, DatePicker } from 'antd';
 import { CarOutlined, CheckOutlined, FilterOutlined, ScheduleOutlined, UnorderedListOutlined, UserOutlined } from '@ant-design/icons';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router-dom';
-import { updateSearchParams } from '@/utils/searchParamsUtils';
+import {
+  POS_FILTER_KEYS,
+  updateSearchParamsPersisted,
+  type PersistedFilterKey,
+} from '@/utils/filterStorage';
+import { useRestoreFilters } from '@/hooks/useRestoreFilters';
 import { getTags, getPoses, StatusTechTask, getWorkers } from '@/services/api/equipment';
 import useSWR from 'swr';
 import dayjs from 'dayjs';
@@ -22,6 +27,8 @@ interface FilterValues {
 
 type FilterType = 'status' | 'assigned' | 'tags' | 'dateRange' | 'branch';
 
+const NO_FILTER_KEYS: readonly PersistedFilterKey[] = [];
+
 interface FilterTechTasksProps {
   display?: FilterType[];
 }
@@ -34,6 +41,9 @@ const FilterTechTasks: React.FC<FilterTechTasksProps> = ({
   const [isOpen, setIsOpen] = useState(false);
 
   const user = useUser()
+
+  // remembered branch (POS) is restored into the URL on mount
+  useRestoreFilters(display.includes('branch') ? POS_FILTER_KEYS : NO_FILTER_KEYS);
 
   const shouldShow = (filter: FilterType): boolean => {
     return display.includes(filter);
@@ -115,6 +125,15 @@ const FilterTechTasks: React.FC<FilterTechTasksProps> = ({
     };
   });
 
+  // `filters` is initialised once; keep the branch in step with the URL so a
+  // restored (or dropped) posId shows up in the popover
+  const posIdParam = searchParams.get('posId');
+  useEffect(() => {
+    if (!display.includes('branch')) return;
+    const branch = posIdParam || t('filters.filterTechTasks.all');
+    setFilters(prev => (prev.branch === branch ? prev : { ...prev, branch }));
+  }, [posIdParam]);
+
   const [tempFilters, setTempFilters] = useState<FilterValues>(filters);
 
   const defaultFilters: FilterValues = {
@@ -167,7 +186,8 @@ const FilterTechTasks: React.FC<FilterTechTasksProps> = ({
 
     updates.page = '1';
 
-    updateSearchParams(searchParams, setSearchParams, updates);
+    // only posId is remembered; other keys here are plain page filters
+    updateSearchParamsPersisted(searchParams, setSearchParams, updates);
   };
 
   useEffect(() => {

@@ -326,6 +326,7 @@ const IdlePaymentDevices: React.FC = () => {
 
       <GeneralFilters
         display={['dateTime', 'reset', 'count']}
+        persistKeys={['cityIds', 'posIds']}
         count={flatDevices.length}
       >
         <CityFilterMulti />

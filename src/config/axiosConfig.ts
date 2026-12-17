@@ -5,7 +5,7 @@ import {
   getApiErrorMessage,
   getFinTabloErrorMessage,
 } from '@/services/api/finance/fintablo-errors';
-import { clearLocalStoragePreservingLanguage } from '@/utils/languagePreference';
+import { clearLocalStoragePreservingPreferences } from '@/utils/languagePreference';
 let showToast: (
   message: string,
   type: 'success' | 'error' | 'info' | 'warning'
@@ -25,7 +25,8 @@ const handleLogout = async () => {
     console.error('Server logout failed:', error);
   }
 
-  clearLocalStoragePreservingLanguage();
+  // forced sign-out (expired session): do not take the user's filters away
+  clearLocalStoragePreservingPreferences({ keepFilters: true });
   sessionStorage.clear();
 
   const logout = useAuthStore.getState().logout;
@@ -36,6 +37,21 @@ const handleLogout = async () => {
 // gives up. Uploads get longer.
 const DEFAULT_TIMEOUT_MS = 30_000;
 const UPLOAD_TIMEOUT_MS = 120_000;
+
+/** One shared refresh so parallel 401s (e.g. Strict Mode) do not rotate the token twice. */
+let refreshPromise: Promise<void> | null = null;
+
+const refreshAccessToken = (): Promise<void> => {
+  if (!refreshPromise) {
+    refreshPromise = api
+      .post('/user/auth/refresh')
+      .then(() => undefined)
+      .finally(() => {
+        refreshPromise = null;
+      });
+  }
+  return refreshPromise;
+};
 
 const api = axios.create({
   baseURL: import.meta.env.VITE_API_URL,
@@ -66,11 +82,8 @@ api.interceptors.response.use(
     return response;
   },
   async error => {
-    if (!showToast) {
-      console.error('Toast function is not initialized.');
-      return Promise.reject(error);
-    }
-
+    // Auth refresh must run even before toast is wired (App can call APIs
+    // while PrivateRoute still shows a spinner and DashboardLayout has not mounted).
     if (error.response?.status === 401) {
       const originalRequest = error.config;
 
@@ -87,10 +100,7 @@ api.interceptors.response.use(
       originalRequest._retry = true;
 
       try {
-        // Attempt to refresh the token
-        await api.post('/user/auth/refresh');
-
-        // Retry the original request
+        await refreshAccessToken();
         return api(originalRequest);
       } catch (refreshError) {
         // Refresh failed, logout user
@@ -98,6 +108,11 @@ api.interceptors.response.use(
         window.location.href = '/login';
         return Promise.reject(refreshError);
       }
+    }
+
+    if (!showToast) {
+      console.error('Toast function is not initialized.');
+      return Promise.reject(error);
     }
 
     const endpoint = error.config?.url;

@@ -367,6 +367,11 @@ const Articles: React.FC = () => {
   const posIdParam = Number(searchParams.get('posId')) || undefined;
   const paperTypeIdParam = Number(searchParams.get('paperTypeId')) || undefined;
   const userIdParam = Number(searchParams.get('userId')) || undefined;
+  const fintabloSyncRaw = searchParams.get('fintabloSync');
+  const fintabloSyncParam =
+    fintabloSyncRaw === 'synced' || fintabloSyncRaw === 'not_synced'
+      ? fintabloSyncRaw
+      : undefined;
   const dateStartParam = searchParams.get('dateStart')
     ? dayjs(searchParams.get('dateStart')).toDate()
     : undefined;
@@ -389,6 +394,7 @@ const Articles: React.FC = () => {
       page: currentPage,
       size: pageSize,
       organizationId: user.organizationId,
+      fintabloSync: fintabloSyncParam,
     }),
     [
       groupParam,
@@ -400,6 +406,7 @@ const Articles: React.FC = () => {
       currentPage,
       pageSize,
       user.organizationId,
+      fintabloSyncParam,
     ]
   );
 
@@ -414,7 +421,7 @@ const Articles: React.FC = () => {
     setEditingKey('');
   };
 
-  const swrKeyManagerData = `get-manager-data-${filterParams.group}-${filterParams.posId}-${filterParams.paperTypeId}-${filterParams.userId}-${filterParams.dateStartEvent}-${filterParams.dateEndEvent}-${filterParams.page}-${filterParams.size}-${filterParams.organizationId}`;
+  const swrKeyManagerData = `get-manager-data-${filterParams.group}-${filterParams.posId}-${filterParams.paperTypeId}-${filterParams.userId}-${filterParams.dateStartEvent}-${filterParams.dateEndEvent}-${filterParams.page}-${filterParams.size}-${filterParams.organizationId}-${filterParams.fintabloSync}`;
   
   const { data: allManagersData, isLoading: loadingManagerData } = useSWR(
     swrKeyManagerData,
@@ -433,7 +440,7 @@ const Articles: React.FC = () => {
     }
   );
 
-  const swrKeyManagerPaperGraph = `get-manager-graph-data-${filterParams.group}-${filterParams.posId}-${filterParams.paperTypeId}-${filterParams.userId}-${filterParams.dateStartEvent}-${filterParams.dateEndEvent}-${filterParams.page}-${filterParams.size}`;
+  const swrKeyManagerPaperGraph = `get-manager-graph-data-${filterParams.group}-${filterParams.posId}-${filterParams.paperTypeId}-${filterParams.userId}-${filterParams.dateStartEvent}-${filterParams.dateEndEvent}-${filterParams.page}-${filterParams.size}-${filterParams.fintabloSync}`;
 
   const { data: allManagersGraphData, isLoading: loadingGraphData } = useSWR(
     swrKeyManagerPaperGraph,
@@ -1051,6 +1058,7 @@ const Articles: React.FC = () => {
             'group',
             'city',
             'pos',
+            'fintabloSync',
           ]}
         />
       </div>
