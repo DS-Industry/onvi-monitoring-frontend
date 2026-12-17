@@ -21,7 +21,7 @@ import { getDateRender, getStatusTagRender } from '@/utils/tableUnits';
 import OrganizationDrawer from './OrganizationDrawer';
 import FinTabloOrgModal from './FinTabloOrgModal';
 import { useUser } from '@/hooks/useUserStore';
-import { getOrganizationFinTablo } from '@/services/api/finance/fintablo';
+import { getOrganizationFinTabloStatuses } from '@/services/api/finance/fintablo';
 import useSubscriptionStore from '@/config/store/subscriptionSlice';
 import { canAccessTariff } from '@/subscription/tariffAccess';
 
@@ -115,8 +115,15 @@ const Organization: React.FC = () => {
     userPermissions
   );
 
+  // Only a cache key: statuses are refetched when the set of organizations
+  // changes. DELETED organizations are left out because the backend ability
+  // (and the statuses endpoint) exclude them anyway.
   const orgIds = useMemo(
-    () => (data ?? []).map(item => item.id).sort((a, b) => a - b),
+    () =>
+      (data ?? [])
+        .filter(item => item.organizationStatus !== 'DELETED')
+        .map(item => item.id)
+        .sort((a, b) => a - b),
     [data]
   );
 
@@ -124,19 +131,8 @@ const Organization: React.FC = () => {
     canUpdateOrg && hasManagerPaperTariff && orgIds.length
       ? ['org-fintablo-statuses', orgIds]
       : null,
-    async () => {
-      const entries = await Promise.all(
-        orgIds.map(async id => {
-          try {
-            const status = await getOrganizationFinTablo(id);
-            return [id, status.objectsEnabled] as const;
-          } catch {
-            return [id, false] as const;
-          }
-        })
-      );
-      return Object.fromEntries(entries) as Record<number, boolean>;
-    },
+    // One request for all organizations; a missing id means "not connected".
+    () => getOrganizationFinTabloStatuses(),
     { shouldRetryOnError: false }
   );
 
@@ -226,7 +222,7 @@ const Organization: React.FC = () => {
               />
             </Tooltip>
           )}
-          {canUpdateOrg && (
+          {canUpdateOrg && record.organizationStatus !== t(`tables.DELETED`) && (
             <Tooltip title={t('fintablo.open')}>
               <Button
                 type="text"
