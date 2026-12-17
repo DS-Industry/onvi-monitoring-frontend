@@ -26,7 +26,8 @@ const handleLogout = async () => {
     console.error('Server logout failed:', error);
   }
 
-  clearLocalStoragePreservingPreferences();
+  // forced sign-out (expired session): do not take the user's filters away
+  clearLocalStoragePreservingPreferences({ keepFilters: true });
   sessionStorage.clear();
 
   const logout = useAuthStore.getState().logout;
