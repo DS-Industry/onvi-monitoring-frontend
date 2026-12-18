@@ -113,17 +113,26 @@ const Timestamps: React.FC = () => {
           requiredPermissions={[{ action: 'create', subject: 'CashCollection' }, { action: 'manage', subject: 'CashCollection' }]}
           userPermissions={userPermissions}
         >
-          {allowed => allowed && (
-            <div className="flex justify-start">
-              <Button
-                title="Проинкассировал"
-                classname="border border-successFill rounded px-2 py-2 text-successFill hover:border-successFill/80 hover:text-successFill/80"
-                type="outline"
-                handleClick={() => handleBegin(record.deviceId)}
-                disabled={disabledButtons[record.deviceId]}
-              />
-            </div>
-          )}
+          {allowed => {
+            if (!allowed) return null;
+            const isDone =
+              !!disabledButtons[record.deviceId] || !!record.tookMoneyTime;
+            return (
+              <div className="flex justify-start">
+                <Button
+                  title={isDone ? 'Проинкассировал' : 'Проинкассировать'}
+                  classname={
+                    isDone
+                      ? '!border !border-successFill !bg-successFill/15 !text-successFill rounded px-2 py-2 cursor-not-allowed'
+                      : '!border !border-[#d9d9d9] !bg-background02 !text-text02 rounded px-2 py-2 hover:!border-text02 hover:!text-text01'
+                  }
+                  type="outline"
+                  handleClick={() => handleBegin(record.deviceId)}
+                  disabled={isDone}
+                />
+              </div>
+            );
+          }}
         </Can>
       ),
     },

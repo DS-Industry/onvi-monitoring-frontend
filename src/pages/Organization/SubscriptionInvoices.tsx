@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Table, Typography } from 'antd';
+import { Table, Tag, Typography } from 'antd';
 import { useTranslation } from 'react-i18next';
 import type { ColumnsType } from 'antd/es/table';
 import useSubscriptionStore from '@/config/store/subscriptionSlice';
@@ -9,6 +9,14 @@ import {
 } from '@/services/api/subscription';
 
 const { Text } = Typography;
+
+const INVOICE_STATUS_TAG: Record<string, string> = {
+  PAID: 'green',
+  DRAFT: 'orange',
+  SENT: 'orange',
+  PENDING: 'orange',
+  CANCELLED: 'red',
+};
 
 const SubscriptionInvoices: React.FC = () => {
   const { t } = useTranslation();
@@ -53,6 +61,13 @@ const SubscriptionInvoices: React.FC = () => {
     };
   }, [activeSubscription?.id]);
 
+  const renderStatus = (value: string) => {
+    const status = (value || '').toUpperCase();
+    const color = INVOICE_STATUS_TAG[status] ?? 'default';
+    const label = t(`subscriptions.${status}`, { defaultValue: value });
+    return <Tag color={color}>{label}</Tag>;
+  };
+
   if (!activeSubscription) {
     return (
       <Text type="secondary">
@@ -96,7 +111,7 @@ const SubscriptionInvoices: React.FC = () => {
       title: t('subscriptions.status'),
       dataIndex: 'status',
       key: 'status',
-      render: (value: string) => t(`subscriptions.${value}`),
+      render: renderStatus,
     },
     {
       title: t('subscriptions.invoiceLink'),
@@ -130,4 +145,3 @@ const SubscriptionInvoices: React.FC = () => {
 };
 
 export default SubscriptionInvoices;
-
