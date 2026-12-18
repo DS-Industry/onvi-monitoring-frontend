@@ -1,18 +1,13 @@
 import React, { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Row, Col, Card, Typography, Divider, List, Checkbox } from 'antd';
-import Button from '@/components/ui/Button/Button';
 import { UpOutlined, DownOutlined } from '@ant-design/icons';
 import useSubscriptionStore from '@/config/store/subscriptionSlice';
 import { calculateMonthlyAmountFromSubscription } from './subscriptionPricing';
 
 const { Title, Text } = Typography;
 
-type Props = {
-  setActiveTab: (tab: string) => void;
-};
-
-const CurrentTariff: React.FC<Props> = ({ setActiveTab }: Props) => {
+const CurrentTariff: React.FC = () => {
   const { t } = useTranslation();
   const activeSubscription = useSubscriptionStore(
     state => state.activeSubscription
@@ -84,10 +79,6 @@ const CurrentTariff: React.FC<Props> = ({ setActiveTab }: Props) => {
             <Title level={3}>
               {activeSubscription?.planName || t('subscriptions.base')}
             </Title>
-            <Button
-              title={t('subscriptions.change')}
-              handleClick={() => setActiveTab('change')}
-            />
           </Row>
           {formattedDate && (
             <Text type="secondary">
