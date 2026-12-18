@@ -1,8 +1,7 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import Notification from '@/components/ui/Notification';
 const CurrentTariff = React.lazy(() => import('./CurrentTariff'));
-const ChangeTariff = React.lazy(() => import('./ChangeTariff'));
 const SubscriptionInvoices = React.lazy(
   () => import('./SubscriptionInvoices')
 );
@@ -17,33 +16,20 @@ const Subscriptions: React.FC = () => {
     state => state.activeSubscription
   );
 
-  useEffect(() => {
-    if (!activeSubscription) {
-      setActiveTabKey('change');
-    }
-  }, [activeSubscription]);
-
-  const tabItems = [
-    ...(activeSubscription
-      ? [
-          {
-            key: 'current',
-            label: t('subscriptions.current'),
-            content: <CurrentTariff setActiveTab={setActiveTabKey} />,
-          },
-          {
-            key: 'invoices',
-            label: t('subscriptions.invoices') || 'Invoices',
-            content: <SubscriptionInvoices />,
-          },
-        ]
-      : []),
-    {
-      key: 'change',
-      label: t('subscriptions.change'),
-      content: <ChangeTariff />,
-    },
-  ];
+  const tabItems = activeSubscription
+    ? [
+        {
+          key: 'current',
+          label: t('subscriptions.current'),
+          content: <CurrentTariff />,
+        },
+        {
+          key: 'invoices',
+          label: t('subscriptions.invoices') || 'Invoices',
+          content: <SubscriptionInvoices />,
+        },
+      ]
+    : [];
 
   return (
     <>
@@ -62,15 +48,17 @@ const Subscriptions: React.FC = () => {
             onClose={() => setIsNotificationVisible(false)}
           />
         )}
-        <GenericTabs
-          tabs={tabItems}
-          defaultActiveKey={activeSubscription ? 'current' : 'change'}
-          activeKey={activeTabKey}
-          onChange={setActiveTabKey}
-          tabBarGutter={24}
-          tabBarStyle={{ marginBottom: 24 }}
-          type="line"
-        />
+        {tabItems.length > 0 && (
+          <GenericTabs
+            tabs={tabItems}
+            defaultActiveKey="current"
+            activeKey={activeTabKey}
+            onChange={setActiveTabKey}
+            tabBarGutter={24}
+            tabBarStyle={{ marginBottom: 24 }}
+            type="line"
+          />
+        )}
       </div>
     </>
   );
