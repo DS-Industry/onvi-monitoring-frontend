@@ -4,14 +4,15 @@ import { useTranslation } from 'react-i18next';
 import useSWR from 'swr';
 import { Select } from 'antd';
 import { getCountries } from '@/services/api/countries';
-import { getParam, updateSearchParams } from '@/utils/searchParamsUtils';
+import { getParam } from '@/utils/searchParamsUtils';
+import { updateSearchParamsPersisted } from '@/utils/filterStorage';
 import { DEFAULT_PAGE } from '@/utils/constants';
 
-type CountryFilterMultiProps = {
+type CountryFilterProps = {
   className?: string;
 };
 
-const CountryFilterMulti: React.FC<CountryFilterMultiProps> = ({
+const CountryFilter: React.FC<CountryFilterProps> = ({
   className = 'w-full sm:w-80',
 }) => {
   const { t } = useTranslation();
@@ -33,7 +34,7 @@ const CountryFilterMulti: React.FC<CountryFilterMultiProps> = ({
     })) || [];
 
   const handleChange = (value: string | undefined) => {
-    updateSearchParams(searchParams, setSearchParams, {
+    updateSearchParamsPersisted(searchParams, setSearchParams, {
       countryId: value,
       cityIds: undefined,
       posIds: undefined,
@@ -68,4 +69,4 @@ const CountryFilterMulti: React.FC<CountryFilterMultiProps> = ({
   );
 };
 
-export default CountryFilterMulti;
+export default CountryFilter;

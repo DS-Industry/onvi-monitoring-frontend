@@ -21,6 +21,7 @@ import {
 import { getPresignedDownloadUrl } from '@/services/api/s3';
 import { DEFAULT_PAGE, DEFAULT_PAGE_SIZE, ALL_PAGE_SIZES } from '@/utils/constants';
 import { updateSearchParams } from '@/utils/searchParamsUtils';
+import { updateSearchParamsPersisted } from '@/utils/filterStorage';
 import { getCurrencyRender } from '@/utils/tableUnits';
 
 interface MyReportItem {
@@ -99,6 +100,19 @@ const MyReports: React.FC = () => {
 
     void loadPosOptions();
   }, [user.organizationId]);
+
+  // This page lists only POSes that have a partner calculation. A POS from
+  // another page's filter (or the saved one) may not be among them and would
+  // be shown as a bare id: drop it from the URL (saved value stays for others).
+  useEffect(() => {
+    if (isPosFilterLoading || posFilterOptions.length === 0) return;
+    const current = searchParams.get('posId');
+    if (!current || posFilterOptions.some(o => o.value === current)) return;
+    updateSearchParams(searchParams, setSearchParams, {
+      posId: undefined,
+      page: DEFAULT_PAGE,
+    });
+  }, [isPosFilterLoading, posFilterOptions, searchParams, setSearchParams]);
 
   const reportFilters = useMemo(
     () => ({
@@ -266,6 +280,7 @@ const MyReports: React.FC = () => {
       <GeneralFilters
         count={totalCount}
         display={['dateTime', 'city']}
+        persistKeys={['posId']}
         autoSetDefaultDateRange={false}
       >
         <div className="w-full sm:w-80">
@@ -288,7 +303,7 @@ const MyReports: React.FC = () => {
                 .includes(input.toLowerCase())
             }
             onChange={value =>
-              updateSearchParams(searchParams, setSearchParams, {
+              updateSearchParamsPersisted(searchParams, setSearchParams, {
                 posId: value,
                 page: DEFAULT_PAGE,
               })

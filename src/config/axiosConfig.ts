@@ -6,7 +6,7 @@ import {
   getApiErrorMessage,
   getFinTabloErrorMessage,
 } from '@/services/api/finance/fintablo-errors';
-import { clearLocalStoragePreservingLanguage } from '@/utils/languagePreference';
+import { clearLocalStoragePreservingPreferences } from '@/utils/languagePreference';
 let showToast: (
   message: string,
   type: 'success' | 'error' | 'info' | 'warning'
@@ -26,7 +26,8 @@ const handleLogout = async () => {
     console.error('Server logout failed:', error);
   }
 
-  clearLocalStoragePreservingLanguage();
+  // forced sign-out (expired session): do not take the user's filters away
+  clearLocalStoragePreservingPreferences({ keepFilters: true });
   sessionStorage.clear();
 
   const logout = useAuthStore.getState().logout;

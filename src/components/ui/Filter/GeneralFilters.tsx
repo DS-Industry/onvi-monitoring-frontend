@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Collapse } from 'antd';
 import { useTranslation } from 'react-i18next';
 import SearchInputFilter from './SearchInputFilter';
@@ -21,6 +21,8 @@ import PaperTypeFilter from './PaperTypeFilter';
 import GroupFilter from './GroupFilter';
 import FinTabloSyncFilter from './FinTabloSyncFilter';
 import { DEFAULT_PAGE } from '@/utils/constants';
+import { useRestoreFilters } from '@/hooks/useRestoreFilters';
+import type { PersistedFilterKey } from '@/utils/filterStorage';
 
 type FilterType =
   | 'search'
@@ -41,10 +43,24 @@ type FilterType =
   | 'fintabloSync'
   | 'none';
 
+/** Geography filters rendered by the built-in controls. */
+const PERSISTED_KEYS_BY_FILTER: Partial<
+  Record<FilterType, PersistedFilterKey[]>
+> = {
+  city: ['city'],
+  organization: ['organizationId'],
+  pos: ['posId'],
+};
+
 type GeneralFiltersProps = {
   count?: number;
   display?: FilterType[];
   children?: React.ReactNode;
+  /**
+   * Extra geography keys rendered through `children` (e.g. cityIds, posIds);
+   * they are remembered, restored and forgotten on Reset like built-in ones.
+   */
+  persistKeys?: PersistedFilterKey[];
   onReset?: () => void;
   autoSetDefaultDateRange?: boolean;
 };
@@ -70,12 +86,36 @@ const GeneralFilters: React.FC<GeneralFiltersProps> = ({
     'none',
   ],
   children,
+  persistKeys,
   onReset,
   autoSetDefaultDateRange = true,
 }) => {
   const { t } = useTranslation();
+  const persistedKeysSignature = [
+    ...display.flatMap(filter => PERSISTED_KEYS_BY_FILTER[filter] ?? []),
+    ...(persistKeys ?? []),
+  ].join(',');
+  const persistedKeys = useMemo(
+    () =>
+      [
+        ...new Set(
+          persistedKeysSignature ? persistedKeysSignature.split(',') : []
+        ),
+      ] as PersistedFilterKey[],
+    [persistedKeysSignature]
+  );
+  // The collapse below renders its content lazily, so restore lives here.
+  const { restoredAny } = useRestoreFilters(persistedKeys);
   const contentRef = useRef<HTMLDivElement>(null);
   const [activeFilterKey, setActiveFilterKey] = useState<string[]>([]);
+
+  // show the user that saved filters were applied
+  useEffect(() => {
+    if (!restoredAny) return;
+    setActiveFilterKey(prev =>
+      prev.includes('filter-1') ? prev : [...prev, 'filter-1']
+    );
+  }, [restoredAny]);
 
   const shouldShow = (filter: FilterType) => display.includes(filter);
 
@@ -111,7 +151,7 @@ const GeneralFilters: React.FC<GeneralFiltersProps> = ({
           key: 'filter-1',
           label: (
             <span className="font-semibold text-base">
-              {activeFilterKey.includes('1')
+              {activeFilterKey.includes('filter-1')
                 ? t('routes.filter')
                 : t('routes.expand')}
             </span>
@@ -144,7 +184,7 @@ const GeneralFilters: React.FC<GeneralFiltersProps> = ({
               </div>
 
               <div className="flex flex-wrap items-center gap-4 mt-4">
-                {shouldShow('reset') && <ResetButton onReset={onReset} />}
+                {shouldShow('reset') && <ResetButton onReset={onReset} persistedKeys={persistedKeys} />}
                 {shouldShow('count') && count !== undefined && <FilterCount count={count} />}
               </div>
             </div>
