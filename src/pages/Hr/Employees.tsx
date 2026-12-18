@@ -65,7 +65,7 @@ const Employees: React.FC = () => {
 
   const { data: organizationData } = useSWR(
     [`get-organization`],
-    () => getOrganization({ placementId: city }),
+    () => getOrganization({ placementId: undefined }),
     {
       revalidateOnFocus: false,
       revalidateOnReconnect: false,
@@ -115,7 +115,7 @@ const Employees: React.FC = () => {
       label: item.props.name,
     })) || [];
 
-  const placementId = Number(searchParams.get('placementId')) || undefined;
+  const placementId = city;
   const hrPositionId = Number(searchParams.get('hrPositionId')) || undefined;
   const organizationId =
     Number(searchParams.get('organizationId')) || user.organizationId;

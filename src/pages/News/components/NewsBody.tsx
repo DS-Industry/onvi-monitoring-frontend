@@ -1,4 +1,5 @@
 import React from 'react';
+import { sanitizeHtml } from '@/utils/sanitizeHtml';
 
 interface NewsBodyProps {
   html: string;
@@ -55,7 +56,7 @@ const NewsBody: React.FC<NewsBodyProps> = ({ html }) => {
       <style>{newsBodyStyles}</style>
       <div
         className="news-body"
-        dangerouslySetInnerHTML={{ __html: html }}
+        dangerouslySetInnerHTML={{ __html: sanitizeHtml(html) }}
       />
     </>
   );

@@ -285,6 +285,7 @@ const EngineHours: React.FC = () => {
 
       <GeneralFilters
         display={['dateTime', 'reset', 'count']}
+        persistKeys={['cityIds', 'posIds']}
         count={tableData.length}
       >
         <CityFilterMulti />

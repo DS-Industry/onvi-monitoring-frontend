@@ -17,11 +17,12 @@ import {
   parseIdsParam,
   updateSearchParams,
 } from '@/utils/searchParamsUtils';
+import { readSavedFilter } from '@/utils/filterStorage';
 
 // components
 import GeneralFilters from '@/components/ui/Filter/GeneralFilters';
 import BackToStation from './components/BackToStation';
-import CountryFilterMulti from '@/components/ui/Filter/CountryFilterMulti';
+import CountryFilter from '@/components/ui/Filter/CountryFilter';
 import CityFilterMulti from '@/components/ui/Filter/CityFilterMulti';
 import PosFilterMulti from '@/components/ui/Filter/PosFilterMulti';
 import ColumnSelector from '@/components/ui/Table/ColumnSelector';
@@ -167,6 +168,8 @@ const DepositDevices: React.FC = () => {
 
     hasInitializedDefaultCountry.current = true;
     if (countryId != null) return;
+    // a remembered country is restored into the URL on mount; keep it
+    if (readSavedFilter('countryId')) return;
 
     const hasDefaultCountry = countries.some(item => item.id === 1);
     if (!hasDefaultCountry) return;
@@ -436,8 +439,12 @@ const DepositDevices: React.FC = () => {
         </span>
       </div>
 
-      <GeneralFilters count={totalPosesCount} display={['dateTime']}>
-        <CountryFilterMulti />
+      <GeneralFilters
+        count={totalPosesCount}
+        display={['dateTime']}
+        persistKeys={['countryId', 'cityIds', 'posIds']}
+      >
+        <CountryFilter />
         <CityFilterMulti countryParamKey="countryId" />
         <PosFilterMulti />
       </GeneralFilters>

@@ -11,9 +11,11 @@ import {
 } from '@/services/api/pos/overview';
 import { useUser } from '@/hooks/useUserStore';
 import { updateSearchParams } from '@/utils/searchParamsUtils';
+import { readSavedFilter, type PersistedFilterKey } from '@/utils/filterStorage';
+import { useRestoreFilters } from '@/hooks/useRestoreFilters';
 import { formatNumber } from '@/utils/tableUnits';
 import { ALL_PAGE_SIZES, DEFAULT_PAGE } from '@/utils/constants';
-import CountryFilterMulti from '@/components/ui/Filter/CountryFilterMulti';
+import CountryFilter from '@/components/ui/Filter/CountryFilter';
 import CityFilterMulti from '@/components/ui/Filter/CityFilterMulti';
 import SearchInputFilter from '@/components/ui/Filter/SearchInputFilter';
 import OverviewKpiCard from './components/OverviewKpiCard';
@@ -26,11 +28,14 @@ import {
 } from './hooks/useOverviewFilters';
 import { useCurrencyConversion } from './hooks/useCurrencyConversion';
 
+const NETWORK_PERSISTED_KEYS: PersistedFilterKey[] = ['countryId', 'cityIds'];
+
 const PosOverviewNetwork: React.FC = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const user = useUser();
   const [searchParams, setSearchParams] = useSearchParams();
+  const { restored: filtersRestored } = useRestoreFilters(NETWORK_PERSISTED_KEYS);
   const filters = useOverviewNetworkFilters(user.organizationId);
   const conversion = useCurrencyConversion();
   const canFetch = filters.countryId != null;
@@ -42,8 +47,10 @@ const PosOverviewNetwork: React.FC = () => {
   });
 
   // Both defaults go in one update: separate updates would each start from the
-  // same stale params and overwrite one another.
+  // same stale params and overwrite one another. For the same reason wait until
+  // remembered filters are restored into the URL, or the dates would wipe them.
   useEffect(() => {
+    if (!filtersRestored) return;
     const updates: Record<string, unknown> = {};
 
     if (!searchParams.get('dateStart') || !searchParams.get('dateEnd')) {
@@ -57,7 +64,12 @@ const PosOverviewNetwork: React.FC = () => {
     if (!hasInitializedDefaultCountry.current && countries?.length) {
       hasInitializedDefaultCountry.current = true;
       if (!searchParams.get('countryId')) {
-        const defaultCountry = countries.find(c => c.id === 1) ?? countries[0];
+        // A remembered country wins, also after the sidebar link clears the URL.
+        const savedCountryId = Number(readSavedFilter('countryId'));
+        const defaultCountry =
+          countries.find(c => c.id === savedCountryId) ??
+          countries.find(c => c.id === 1) ??
+          countries[0];
         updates.countryId = defaultCountry.id;
         updates.page = DEFAULT_PAGE;
       }
@@ -70,7 +82,7 @@ const PosOverviewNetwork: React.FC = () => {
         updates
       );
     }
-  }, [countries, searchParams, setSearchParams]);
+  }, [countries, filtersRestored, searchParams, setSearchParams]);
 
   const summaryKey = useMemo(
     () =>
@@ -147,7 +159,7 @@ const PosOverviewNetwork: React.FC = () => {
             label={t('posOverview.region')}
             placeholder={t('posOverview.allRegions')}
           />
-          <CountryFilterMulti className="w-full sm:w-44" />
+          <CountryFilter className="w-full sm:w-44" />
         </div>
       </div>
 
