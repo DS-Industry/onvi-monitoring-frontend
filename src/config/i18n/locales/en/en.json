@@ -2022,8 +2022,13 @@
     "selectFile": "Select file",
     "invoiceLink": "Invoice file",
     "openInvoice": "Open",
-    "PAID": "PAID",
-    "DRAFT": "Ready"
+    "PAID": "Paid",
+    "DRAFT": "Pending",
+    "SENT": "Pending",
+    "PENDING": "Pending",
+    "CANCELLED": "Cancelled",
+    "ACTIVE": "Active",
+    "OVERDUE": "Overdue"
   },
   "subscriptionRequests": {
     "ready": "Ready",
