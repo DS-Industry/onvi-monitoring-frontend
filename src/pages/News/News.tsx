@@ -1,22 +1,16 @@
 import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { ArrowLeftOutlined } from '@ant-design/icons';
 import useSWRInfinite from 'swr/infinite';
-import { Button, Card, Col, Row, Skeleton, Typography } from 'antd';
+import { Button, Col, Row, Skeleton, Typography } from 'antd';
 import { getPublishedNews } from '@/services/api/news';
 import NewsToastItem from './components/NewsToastItem';
 import Notification from '@ui/Notification';
-import FactoryLetterS from '@/assets/Factory Letter S.png';
-import Attention from '@/assets/Attention.png';
 
-const { Text, Title } = Typography;
+const { Text } = Typography;
 
 const PAGE_SIZE = 10;
-
-const cardBodyStyles = {
-  padding: 24,
-  backgroundColor: '#F8F8FA',
-  borderRadius: 18,
-};
 
 const NewsToastSkeleton: React.FC = () => (
   <div className="rounded-[18px] bg-background05 p-4">
@@ -27,6 +21,7 @@ const NewsToastSkeleton: React.FC = () => (
 
 const News: React.FC = () => {
   const { t } = useTranslation();
+  const navigate = useNavigate();
   const [notificationVisible, setNotificationVisible] = useState(true);
 
   const { data, isLoading, size, setSize, isValidating } = useSWRInfinite(
@@ -50,6 +45,17 @@ const News: React.FC = () => {
 
   return (
     <>
+      <div
+        className="flex text-primary02 mb-5 cursor-pointer ml-12 md:ml-0 w-fit"
+        onClick={() => navigate('/')}
+      >
+        <ArrowLeftOutlined />
+        <span className="ms-2">{t('login.back')}</span>
+      </div>
+      <div className="ml-12 md:ml-0 mb-5 text-xl sm:text-3xl font-normal text-text01">
+        {t('news.pageTitle')}
+      </div>
+
       {notificationVisible && (
         <Notification
           title={t('news.notification')}
@@ -59,52 +65,6 @@ const News: React.FC = () => {
       )}
 
       <Row gutter={[24, 24]}>
-        <Col xs={24} md={12}>
-          <Card
-            variant="borderless"
-            styles={{ body: cardBodyStyles }}
-            style={{ borderRadius: 18 }}
-          >
-            <Text type="secondary" strong>
-              {t('news.daysLeft')}
-            </Text>
-            <Title level={4} style={{ margin: '8px 0' }}>
-              {t('news.maximumTariff')}
-            </Title>
-            <div
-              style={{ display: 'flex', alignItems: 'center', marginTop: 8 }}
-            >
-              <Text>{t('news.upToDate')}</Text>
-              <div style={{ marginLeft: 'auto' }}>
-                <img src={FactoryLetterS} alt="" />
-              </div>
-            </div>
-          </Card>
-        </Col>
-
-        <Col xs={24} md={12}>
-          <Card
-            variant="borderless"
-            styles={{ body: cardBodyStyles }}
-            style={{ borderRadius: 18 }}
-          >
-            <Text type="secondary" strong>
-              {t('news.critical')}
-            </Text>
-            <Title level={4} style={{ margin: '8px 0' }}>
-              {t('news.chemistry')}
-            </Title>
-            <div
-              style={{ display: 'flex', alignItems: 'center', marginTop: 8 }}
-            >
-              <Text>{t('news.chemistryText')}</Text>
-              <div style={{ marginLeft: 'auto' }}>
-                <img src={Attention} alt="" className="h-20" />
-              </div>
-            </div>
-          </Card>
-        </Col>
-
         <Col xs={24}>
           <Row gutter={[24, 24]}>
             {isLoading && articles.length === 0

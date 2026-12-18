@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { PlusOutlined } from '@ant-design/icons';
-import { Spin, Upload } from 'antd';
+import { Image, Spin, Upload } from 'antd';
 import type { UploadFile, UploadProps } from 'antd/es/upload';
 import { AxiosError } from 'axios';
 import { useToast } from '@/components/context/useContext';
@@ -17,6 +17,7 @@ type BannerUploadCardProps = {
   field: BannerField;
   label: string;
   imageUrl?: string | null;
+  canEdit: boolean;
   onUploaded: () => void;
 };
 
@@ -25,6 +26,7 @@ const BannerUploadCard: React.FC<BannerUploadCardProps> = ({
   field,
   label,
   imageUrl,
+  canEdit,
   onUploaded,
 }) => {
   const { t } = useTranslation();
@@ -137,6 +139,19 @@ const BannerUploadCard: React.FC<BannerUploadCardProps> = ({
       return true;
     },
   };
+
+  if (!canEdit) {
+    return (
+      <div>
+        <div className="mb-2 text-sm text-text02">{label}</div>
+        {imageUrl ? (
+          <Image src={imageUrl} alt={label} width={102} />
+        ) : (
+          <span className="text-text02">—</span>
+        )}
+      </div>
+    );
+  }
 
   return (
     <div>

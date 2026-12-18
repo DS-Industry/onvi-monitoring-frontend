@@ -19,11 +19,8 @@ import BannerUploadCard from '../components/BannerUploadCard';
 import { formatFullMoney } from '../hooks/useOverviewFilters';
 import { useOverviewCurrency } from '../hooks/OverviewCurrencyContext';
 import { getGoalStatus } from '../utils/goalStatus';
-
-
-
-
-
+import { usePermissions } from '@/hooks/useAuthStore';
+import hasPermission from '@/permissions/hasPermission';
 
 type OverviewTabProps = {
   posId: number;
@@ -45,6 +42,11 @@ const OverviewTab: React.FC<OverviewTabProps> = ({
   const { t } = useTranslation();
   const { convert, displayCurrencySymbol } = useOverviewCurrency();
   const dateRange = { dateStart, dateEnd };
+  const userPermissions = usePermissions();
+  const canUpdatePos = hasPermission(
+    [{ action: 'update', subject: 'Pos' }],
+    userPermissions
+  );
 
   const { data: summary, isLoading: summaryLoading, error: summaryError } =
     useSWR(
@@ -152,6 +154,7 @@ const OverviewTab: React.FC<OverviewTabProps> = ({
               field="homeBannerUrl"
               label={t('posOverview.homeBanner')}
               imageUrl={homeBannerUrl}
+              canEdit={canUpdatePos}
               onUploaded={handleBannerUploaded}
             />
             <BannerUploadCard
@@ -159,6 +162,7 @@ const OverviewTab: React.FC<OverviewTabProps> = ({
               field="headerBannerUrl"
               label={t('posOverview.headerBanner')}
               imageUrl={headerBannerUrl}
+              canEdit={canUpdatePos}
               onUploaded={handleBannerUploaded}
             />
           </div>

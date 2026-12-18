@@ -1,7 +1,7 @@
 {
   "routes": {
     "newsDetail": "News",
-    "dashboard": "Dashboard",
+    "dashboard": "Overview",
     "administration": "Administration",
     "subscriptions": "Subscriptions",
     "subscriptionRequests": "Subscription Requests",
@@ -11,7 +11,6 @@
     "legalEntities": "Legal Entitites",
     "station": "Station",
     "objectManagement": "Object Management",
-    "deposits": "Washes overview",
     "depositsTable": "Deposits",
     "depositDevices": "Deposit Devices",
     "depositDevice": "Deposit Device",
@@ -254,9 +253,7 @@
     }
   },
   "dashboard": {
-    "news": "News",
     "indicators": "Indicators",
-    "rating": "Rating of Car Washes",
     "today": "Today",
     "week": "For a week",
     "month": "For a month"
@@ -270,12 +267,6 @@
     "loyaltyText": "Added a new section ONVIBusiness - loyalty. Have time to try",
     "notification": "Your News",
     "notificationText": "This section will display the main news and events of your car wash",
-    "daysLeft": "264 Days Left",
-    "maximumTariff": "You are using the «Maximum tariff»",
-    "upToDate": "Up-to-date information about your tariff is stored here.",
-    "critical": "Critical remainder",
-    "chemistry": "Chemistry",
-    "chemistryText": "Replenish chemical supplies at the site!",
     "empty": "No news yet",
     "emptyDescription": "Published platform news will appear here",
     "loadMore": "Load more",
@@ -2262,7 +2253,11 @@
     }
   },
   "posOverview": {
-    "networkTitle": "Washes overview",
+    "selectOrganization": "Select an organization to load data",
+    "subscriptionError": "Failed to check the subscription",
+    "noAccessTitle": "No access to the overview",
+    "noAccessDescription": "Contact your organization administrator to get access",
+    "networkTitle": "Overview",
     "stationTitle": "Overview {{name}}",
     "selectCountry": "Select a country to load data",
     "loadError": "Failed to load data",
@@ -3051,13 +3046,19 @@
     "noActivePlan": "No active plan",
     "selectPlanHint": "Select an available plan and continue",
     "upgradeButton": "Upgrade plan",
-    "dashboardButton": "Go to dashboard",
+    "dashboardButton": "Go to overview",
     "availablePlansTitle": "Available plans for this section",
     "availablePlansHint": "Your current plan is excluded from this list.",
     "contactSupport": "Contact support for plan upgrade",
     "requiredFeaturesTitle": "Required feature codes:",
     "manageSubscriptionLink": "Go to subscription management",
+    "connectTitle": "Connect a plan",
+    "connectDescription": "Connect a plan for your organization to see car wash data and use the sections.",
+    "inactiveDescription": "Data will be available once the subscription is renewed.",
+    "renewHint": "Contact support to renew the subscription",
+    "contactAdmin": "Contact your organization administrator",
     "reason": {
+      "missing_organization": "No organization has been created yet",
       "missing_subscription": "No active subscription found",
       "inactive_subscription": "Subscription is not active",
       "feature": "This feature is not included in your current plan",

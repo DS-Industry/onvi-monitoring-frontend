@@ -1,6 +1,7 @@
 import React, { useMemo } from 'react';
 import useSWR from 'swr';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
+import { RETURN_TO_PARAM } from '@/pages/Pos/returnTo';
 import { useTranslation } from 'react-i18next';
 import { Alert } from 'antd';
 import {
@@ -48,13 +49,16 @@ const PlanFactTab: React.FC<PlanFactTabProps> = ({
     { shouldRetryOnError: false, revalidateOnFocus: false }
   );
 
+  const location = useLocation();
+  const stationHref = `${location.pathname}${location.search}`;
   const fullTableHref = useMemo(() => {
     const params = new URLSearchParams();
     params.set('dateStart', dateStart);
     params.set('dateEnd', dateEnd);
     params.set('posId', String(posId));
+    params.set(RETURN_TO_PARAM, stationHref);
     return `/station/plan/act?${params.toString()}`;
-  }, [dateStart, dateEnd, posId]);
+  }, [dateStart, dateEnd, posId, stationHref]);
 
   const error = summaryError || progressError;
   const fulfillment =

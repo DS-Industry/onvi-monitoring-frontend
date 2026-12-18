@@ -9,6 +9,7 @@ import EquipmentIcon from '@icons/equipment-icon.svg?react';
 import WarehouseIcon from '@icons/warehouse-icon.svg?react';
 import React from 'react';
 import type { SubscriptionPlanCode } from '@/services/api/subscription';
+import { BASIC_AND_UP } from '@/subscription/tariffAccess';
 import Articles from '@/pages/Finance/Articles';
 import MonthlyExpanse from '@/pages/Finance/MonthlyExpanse';
 import MonthlyExpanseEdit from '@/pages/Finance/MonthlyExpanseEdit';
@@ -47,14 +48,17 @@ const ForgotPassword = React.lazy(
 const Deposit = React.lazy(() => import('@/pages/Pos/Deposit'));
 const Programs = React.lazy(() => import('@/pages/Pos/Programs'));
 const DepositDevices = React.lazy(() => import('@/pages/Pos/DepositDevices'));
-const PosOverviewNetwork = React.lazy(
-  () => import('@/pages/Pos/Overview/PosOverviewNetwork')
+const PosOverviewHome = React.lazy(
+  () => import('@/pages/Pos/Overview/PosOverviewHome')
+);
+const LegacyOverviewRedirect = React.lazy(
+  () => import('@/pages/Pos/Overview/LegacyOverviewRedirect')
 );
 const PosOverviewStation = React.lazy(
   () => import('@/pages/Pos/Overview/PosOverviewStation')
 );
-const Dashboard = React.lazy(() => import('@/pages/Dashboard/Dashboard'));
-const NewsDetail = React.lazy(() => import('@/pages/Dashboard/NewsDetail'));
+const News = React.lazy(() => import('@/pages/News/News'));
+const NewsDetail = React.lazy(() => import('@/pages/News/NewsDetail'));
 const EquipmentFailure = React.lazy(
   () => import('@/pages/Equipment/EquipmentFailure')
 );
@@ -176,12 +180,6 @@ const SubscriptionRequests = React.lazy(
 const Analysis = React.lazy(() => import('@/pages/Analysis/Analysis'));
 const Warehouse = React.lazy(() => import('@/pages/Warehouse/Warehouse'));
 
-const BASIC_AND_UP: SubscriptionPlanCode[] = [
-  'BASIC',
-  'SPACE',
-  'BUSINESS',
-  'CUSTOM',
-];
 const SPACE_AND_UP: SubscriptionPlanCode[] = ['SPACE', 'BUSINESS', 'CUSTOM'];
 const BUSINESS_AND_UP: SubscriptionPlanCode[] = ['BUSINESS', 'CUSTOM'];
 
@@ -191,10 +189,22 @@ const routes: RouteItem[] = [
     path: '/',
     subMenu: false,
     icon: ReviewIcon,
-    component: Dashboard,
+    component: PosOverviewHome,
     isSidebar: true,
+    // Access is checked inside the page: "/" is the fallback for every denied
+    // route, and the organization switcher must stay reachable without a plan.
     permissions: [],
     subNav: [
+      {
+        name: 'news',
+        isVisible: true,
+        path: '/news',
+        component: News,
+        permissions: [],
+        isSidebar: false,
+        subNav: [],
+        subMenu: false,
+      },
       {
         name: 'newsDetail',
         isVisible: true,
@@ -395,6 +405,13 @@ const routes: RouteItem[] = [
     isSidebar: true,
   },
   {
+    name: 'legacyOverview',
+    path: '/station/enrollments',
+    component: LegacyOverviewRedirect,
+    isSidebar: false,
+    permissions: [],
+  },
+  {
     name: 'station',
     path: '/station',
     subMenu: true,
@@ -409,21 +426,6 @@ const routes: RouteItem[] = [
     ],
     subNav: [
       {
-        name: 'deposits',
-        isVisible: false,
-        path: '/station/enrollments',
-        component: PosOverviewNetwork,
-        permissions: [
-          { action: 'manage', subject: 'Pos' },
-          { action: 'read', subject: 'Pos' },
-        ],
-        isSidebar: true,
-        isHr: false,
-        titleName: '',
-        subNav: [],
-        subMenu: false,
-      },
-      {
         name: 'depositsTable',
         isVisible: false,
         path: '/station/enrollments/table',
@@ -432,7 +434,7 @@ const routes: RouteItem[] = [
           { action: 'manage', subject: 'Pos' },
           { action: 'read', subject: 'Pos' },
         ],
-        isSidebar: true,
+        isSidebar: false,
         isHr: false,
         titleName: '',
         subNav: [],
@@ -480,7 +482,7 @@ const routes: RouteItem[] = [
           { action: 'manage', subject: 'Pos' },
           { action: 'read', subject: 'Pos' },
         ],
-        isSidebar: true,
+        isSidebar: false,
         isHr: false,
         titleName: '',
         subNav: [],
@@ -517,7 +519,7 @@ const routes: RouteItem[] = [
           { action: 'manage', subject: 'Pos' },
           { action: 'read', subject: 'Pos' },
         ],
-        isSidebar: true,
+        isSidebar: false,
         isHr: false,
         titleName: '',
         subNav: [],
@@ -525,7 +527,8 @@ const routes: RouteItem[] = [
       },
     ],
     component: Default,
-    isSidebar: true,
+    // Opened from a car wash on the overview page, not from the sidebar.
+    isSidebar: false,
     requiredPlanCodes: BASIC_AND_UP,
   },
   {

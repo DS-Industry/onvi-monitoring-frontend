@@ -3,6 +3,7 @@ import useSWR from 'swr';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Alert, Empty, Pagination, Spin } from 'antd';
+import dayjs from 'dayjs';
 import { getCountries } from '@/services/api/countries';
 import {
   getNetworkCards,
@@ -34,56 +35,54 @@ const PosOverviewNetwork: React.FC = () => {
   const navigate = useNavigate();
   const user = useUser();
   const [searchParams, setSearchParams] = useSearchParams();
-  useRestoreFilters(NETWORK_PERSISTED_KEYS);
+  const { restored: filtersRestored } = useRestoreFilters(NETWORK_PERSISTED_KEYS);
   const filters = useOverviewNetworkFilters(user.organizationId);
   const conversion = useCurrencyConversion();
   const canFetch = filters.countryId != null;
   const hasInitializedDefaultCountry = useRef(false);
-  const hasInitializedDates = useRef(false);
 
   const { data: countries } = useSWR(['get-countries'], () => getCountries(), {
     shouldRetryOnError: false,
     revalidateOnFocus: false,
   });
 
+  // Both defaults go in one update: separate updates would each start from the
+  // same stale params and overwrite one another. For the same reason wait until
+  // remembered filters are restored into the URL, or the dates would wipe them.
   useEffect(() => {
-    if (hasInitializedDefaultCountry.current) return;
-    if (!countries?.length) return;
-    hasInitializedDefaultCountry.current = true;
-    if (searchParams.get('countryId')) return;
-    // a remembered country is restored into the URL on mount; keep it
-    if (readSavedFilter('countryId')) return;
+    if (!filtersRestored) return;
+    const updates: Record<string, unknown> = {};
 
-    const defaultCountry = countries.find(c => c.id === 1) ?? countries[0];
-    if (defaultCountry) {
-      updateSearchParams(searchParams, setSearchParams, {
-        countryId: String(defaultCountry.id),
-        page: String(DEFAULT_PAGE),
-      });
+    if (!searchParams.get('dateStart') || !searchParams.get('dateEnd')) {
+      const today = dayjs();
+      updates.dateStart = today.startOf('day').format('YYYY-MM-DDTHH:mm');
+      updates.dateEnd = today.endOf('day').format('YYYY-MM-DDTHH:mm');
+      // Params were cleared, e.g. by the sidebar link: pick the country again.
+      hasInitializedDefaultCountry.current = false;
     }
-  }, [countries, searchParams, setSearchParams]);
 
-  useEffect(() => {
-    if (hasInitializedDates.current) return;
-    if (searchParams.get('dateStart') && searchParams.get('dateEnd')) {
-      hasInitializedDates.current = true;
-      return;
+    if (!hasInitializedDefaultCountry.current && countries?.length) {
+      hasInitializedDefaultCountry.current = true;
+      if (!searchParams.get('countryId')) {
+        // A remembered country wins, also after the sidebar link clears the URL.
+        const savedCountryId = Number(readSavedFilter('countryId'));
+        const defaultCountry =
+          countries.find(c => c.id === savedCountryId) ??
+          countries.find(c => c.id === 1) ??
+          countries[0];
+        updates.countryId = defaultCountry.id;
+        updates.page = DEFAULT_PAGE;
+      }
     }
-    hasInitializedDates.current = true;
 
-    const today = new Date();
-    const start = new Date(today);
-    start.setHours(0, 0, 0, 0);
-    const end = new Date(today);
-    end.setHours(23, 59, 0, 0);
-    const pad = (n: number) => String(n).padStart(2, '0');
-    const fmt = (d: Date) =>
-      `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
-    updateSearchParams(searchParams, setSearchParams, {
-      dateStart: fmt(start),
-      dateEnd: fmt(end),
-    });
-  }, [searchParams, setSearchParams]);
+    if (Object.keys(updates).length > 0) {
+      updateSearchParams(
+        searchParams,
+        params => setSearchParams(params, { replace: true }),
+        updates
+      );
+    }
+  }, [countries, filtersRestored, searchParams, setSearchParams]);
 
   const summaryKey = useMemo(
     () =>
@@ -139,6 +138,7 @@ const PosOverviewNetwork: React.FC = () => {
   const handleCardClick = (posId: number, name: string) => {
     const params = new URLSearchParams(searchParams);
     params.set('posName', name);
+    params.delete('tab');
     params.delete('page');
     params.delete('size');
     params.delete('search');
@@ -148,11 +148,9 @@ const PosOverviewNetwork: React.FC = () => {
   const error = summaryError || cardsError;
 
   return (
-    <div className="px-2 md:px-0">
-      <div className="mb-5 flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-        <h1 className="ml-12 md:ml-0 text-xl sm:text-3xl font-semibold text-text01 m-0">
-          {t('posOverview.networkTitle')}
-        </h1>
+    <>
+      <div className="mb-5 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+        <PeriodToggle />
         <div className="flex flex-wrap items-end gap-3">
           <SearchInputFilter className="w-full sm:w-48" />
           <CityFilterMulti
@@ -163,10 +161,6 @@ const PosOverviewNetwork: React.FC = () => {
           />
           <CountryFilter className="w-full sm:w-44" />
         </div>
-      </div>
-
-      <div className="mb-5">
-        <PeriodToggle />
       </div>
 
       <div className="mb-5">
@@ -222,7 +216,11 @@ const PosOverviewNetwork: React.FC = () => {
       </div>
 
       <Spin spinning={cardsLoading}>
-        {!cardsLoading && (!cards?.items || cards.items.length === 0) ? (
+        {/* An error or a missing country already has its own message above. */}
+        {!cardsLoading &&
+        !cardsError &&
+        canFetch &&
+        (!cards?.items || cards.items.length === 0) ? (
           <Empty description={t('table.noData')} className="py-12" />
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
@@ -266,7 +264,7 @@ const PosOverviewNetwork: React.FC = () => {
           />
         </div>
       ) : null}
-    </div>
+    </>
   );
 };
 

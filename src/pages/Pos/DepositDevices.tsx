@@ -21,6 +21,7 @@ import { readSavedFilter } from '@/utils/filterStorage';
 
 // components
 import GeneralFilters from '@/components/ui/Filter/GeneralFilters';
+import BackToStation from './components/BackToStation';
 import CountryFilter from '@/components/ui/Filter/CountryFilter';
 import CityFilterMulti from '@/components/ui/Filter/CityFilterMulti';
 import PosFilterMulti from '@/components/ui/Filter/PosFilterMulti';
@@ -431,6 +432,7 @@ const DepositDevices: React.FC = () => {
 
   return (
     <>
+      <BackToStation />
       <div className="ml-12 md:ml-0 flex items-center space-x-2 mb-5">
         <span className="text-xl sm:text-3xl font-normal text-text01">
           {t('routes.depositsTable')}
