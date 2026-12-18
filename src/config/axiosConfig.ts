@@ -1,7 +1,6 @@
 import axios from 'axios';
 import useAuthStore from '@/config/store/authSlice';
 import i18n from '@/config/i18n';
-import { datadogLogs } from '@datadog/browser-logs';
 import {
   getApiErrorMessage,
   getFinTabloErrorMessage,
@@ -54,13 +53,7 @@ api.interceptors.request.use(
     }
     return config;
   },
-  error => {
-    datadogLogs.logger.error('Request setup error', {
-      error: error.message,
-      timestamp: new Date().toISOString(),
-    });
-    return Promise.reject(error);
-  }
+  error => Promise.reject(error)
 );
 
 const getTranslatedError = (code: number) => i18n.t(`errors.${String(code)}`);
@@ -73,20 +66,6 @@ api.interceptors.response.use(
     return response;
   },
   async error => {
-    const url = error.config?.url;
-    const method = error.config?.method;
-    const status = error.response?.status || 'No Response';
-    const code = error.response?.data?.code || null;
-
-    datadogLogs.logger.error('API Error', {
-      url,
-      method,
-      status,
-      code,
-      message: error.message,
-      timestamp: new Date().toISOString(),
-    });
-
     if (!showToast) {
       console.error('Toast function is not initialized.');
       return Promise.reject(error);
@@ -115,11 +94,6 @@ api.interceptors.response.use(
         return api(originalRequest);
       } catch (refreshError) {
         // Refresh failed, logout user
-        datadogLogs.logger.error('Token refresh failed', {
-          error: refreshError,
-          timestamp: new Date().toISOString(),
-        });
-
         await handleLogout();
         window.location.href = '/login';
         return Promise.reject(refreshError);

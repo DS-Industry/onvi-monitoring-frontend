@@ -8,8 +8,9 @@ import 'react-loading-skeleton/dist/skeleton.css';
 import useAuthStore from './config/store/authSlice';
 import useUserStore from './config/store/userSlice';
 import useSubscriptionStore from './config/store/subscriptionSlice';
-import { ErrorBoundary } from '@datadog/browser-rum-react';
-import { datadogLogs } from '@datadog/browser-logs';
+import ErrorBoundary, {
+  type ErrorFallbackProps,
+} from './components/ErrorBoundary';
 import { useFirebaseMessaging } from './hooks/useFirebaseMessaging';
 import { requestFirebaseNotificationPermission } from './utils/requestPermission';
 import ChunkErrorBoundary from './components/ChunkErrorBoundary';
@@ -26,11 +27,6 @@ import enUS from 'antd/es/locale/en_US';
 import { useTranslation } from 'react-i18next';
 import { syncDayjsLocale } from '@/config/dayjs';
 import type { TariffRequirements } from '@/subscription/tariffAccess';
-
-type ErrorFallbackProps = {
-  error: Error;
-  resetError: () => void;
-};
 
 function ErrorFallback({ resetError, error }: ErrorFallbackProps) {
   return (
@@ -79,9 +75,6 @@ const App: React.FC = () => {
       const result = await requestFirebaseNotificationPermission();
       if (result) {
         localStorage.setItem('fcmToken', result);
-        datadogLogs.logger.info('FCM Token received', {
-          fcmToken: result,
-        });
         updateUser(); // Trigger only after token + permission
       }
     };
@@ -188,13 +181,6 @@ const App: React.FC = () => {
                           userPermissions={userPermissions}
                         >
                           {allowed => {
-                            if (!allowed) {
-                              datadogLogs.logger.warn('Permission denied', {
-                                route: route.path,
-                                userPermissions,
-                                required: route.permissions,
-                              });
-                            }
                             return allowed ? (
                               <TariffGuard
                                 routeName={route.name}
@@ -249,13 +235,6 @@ const App: React.FC = () => {
                             userPermissions={userPermissions}
                           >
                             {allowed => {
-                              if (!allowed) {
-                                datadogLogs.logger.warn('Permission denied', {
-                                  route: subRoute.path,
-                                  userPermissions,
-                                  required: subRoute.permissions,
-                                });
-                              }
                               return allowed ? (
                                 <TariffGuard
                                   routeName={subRoute.name}
@@ -326,16 +305,6 @@ const App: React.FC = () => {
                                   userPermissions={userPermissions}
                                 >
                                   {allowed => {
-                                    if (!allowed) {
-                                      datadogLogs.logger.warn(
-                                        'Permission denied',
-                                        {
-                                          route: subSubRoute.path,
-                                          userPermissions,
-                                          required: subSubRoute.permissions,
-                                        }
-                                      );
-                                    }
                                     return allowed ? (
                                       <TariffGuard
                                         routeName={subSubRoute.name}
@@ -363,14 +332,7 @@ const App: React.FC = () => {
               {/* Fallback route */}
               <Route
                 path="*"
-                element={
-                  <>
-                    {datadogLogs.logger.warn('Invalid route accessed', {
-                      pathname: window.location.hash,
-                    })}
-                    <Navigate to="/login" replace />
-                  </>
-                }
+                element={<Navigate to="/login" replace />}
               />
             </Routes>
           </BrowserRouter>

@@ -48,17 +48,12 @@
     </style>
   </head>
   <body>
+    <script src="/wash-redirect.js"></script>
     <div id="loading-screen">
       <div class="spinner"></div>
     </div>
     <div id="root" style="display: none"></div>
-    <script>
-      // Hide loading screen and show app after content is loaded
-      window.addEventListener('DOMContentLoaded', () => {
-        document.getElementById('loading-screen').style.display = 'none';
-        document.getElementById('root').style.display = 'block';
-      });
-    </script>
+    <script src="/loading-screen.js"></script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
