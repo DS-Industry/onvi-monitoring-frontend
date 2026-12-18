@@ -60,6 +60,7 @@ const App: React.FC = () => {
     state => state.setActiveSubscription
   );
   const setSubscriptionStatus = useSubscriptionStore(state => state.setStatus);
+  const subscriptionReloadKey = useSubscriptionStore(state => state.reloadKey);
 
   const { trigger: updateUser } = useSWRMutation(
     isAuthenticated ? 'user' : null,
@@ -128,6 +129,7 @@ const App: React.FC = () => {
     user?.organizationId,
     setActiveSubscription,
     setSubscriptionStatus,
+    subscriptionReloadKey,
   ]);
 
   const resolveRouteTariffRequirements = (

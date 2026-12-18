@@ -1,6 +1,7 @@
 import React, { useMemo } from 'react';
 import useSWR from 'swr';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams, useLocation } from 'react-router-dom';
+import { RETURN_TO_PARAM } from '@/pages/Pos/returnTo';
 import { useTranslation } from 'react-i18next';
 import { Alert, Empty, Pagination, Spin, Table } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
@@ -59,6 +60,8 @@ const DepositsTab: React.FC<DepositsTabProps> = ({
     });
   };
 
+  const location = useLocation();
+  const stationHref = `${location.pathname}${location.search}`;
   const fullTableHref = useMemo(() => {
     const params = new URLSearchParams();
     params.set('dateStart', dateStart);
@@ -70,8 +73,9 @@ const DepositsTab: React.FC<DepositsTabProps> = ({
       params.set('cityIds', networkFilters.placementIds.join(','));
     }
     params.set('posIds', String(posId));
+    params.set(RETURN_TO_PARAM, stationHref);
     return `/station/enrollments/table?${params.toString()}`;
-  }, [dateStart, dateEnd, networkFilters, posId]);
+  }, [dateStart, dateEnd, networkFilters, posId, stationHref]);
 
   const {
     data: summary,

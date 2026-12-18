@@ -3,8 +3,6 @@ import api from '@/config/axiosConfig';
 
 enum ORGANIZATION {
   GET_ORGANIZATIONS = 'user/organization/filter',
-  GET_RATING = 'user/organization/rating',
-  GET_STATISTIC = 'user/organization/statistics',
   UPDATE_ORGANIZATION = 'user/organization',
   GET_ORGANIZATION_DOC = 'user/organization/document',
   ACCEPT_OFFER = 'user/organization/accept-offer',
@@ -96,21 +94,6 @@ type OrganizationUpdateBody = {
   addressBank?: string;
   certificateNumber?: string;
   dateCertificate?: Date;
-};
-
-type Statistic = {
-  sum: number;
-  cars: number;
-};
-
-type RatingParams = {
-  dateStart: Date;
-  dateEnd: Date;
-};
-
-type Rating = {
-  posName: string;
-  sum: number;
 };
 
 type OrganizationDocResponse = {
@@ -221,16 +204,6 @@ type ContactResponse = {
   email: string;
 };
 
-type StatGraphRequest = {
-  dateStart: Date;
-  dateEnd: Date;
-};
-
-type StatGraphResponse = {
-  date: Date;
-  sum: number;
-};
-
 export interface getPosPermissionParams {
   organizationId?: number;
 }
@@ -252,18 +225,6 @@ export async function createUserOrganization(
     ORGANIZATION.UPDATE_ORGANIZATION,
     body
   );
-  return response.data;
-}
-
-export async function getRating(params: RatingParams): Promise<Rating[]> {
-  const url = ORGANIZATION.GET_RATING;
-  const response: AxiosResponse<Rating[]> = await api.get(url, { params });
-  return response.data;
-}
-
-export async function getStatistic(): Promise<Statistic> {
-  const url = ORGANIZATION.GET_STATISTIC;
-  const response: AxiosResponse<Statistic> = await api.get(url);
   return response.data;
 }
 
@@ -431,14 +392,4 @@ export async function acceptOrganizationOffer(
   organizationId: number
 ): Promise<void> {
   await api.patch(ORGANIZATION.ACCEPT_OFFER, { organizationId });
-}
-
-export async function getStatisticsGraph(
-  params: StatGraphRequest
-): Promise<StatGraphResponse[]> {
-  const url = ORGANIZATION.GET_STATISTIC + '-graf';
-  const response: AxiosResponse<StatGraphResponse[]> = await api.get(url, {
-    params,
-  });
-  return response.data;
 }
