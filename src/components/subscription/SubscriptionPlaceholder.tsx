@@ -21,13 +21,25 @@ import {
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import useSubscriptionStore from '@/config/store/subscriptionSlice';
-import type { TariffRequirements } from '@/subscription/tariffAccess';
+import useUserStore from '@/config/store/userSlice';
+import { usePermissions } from '@/hooks/useAuthStore';
+import {
+  useCanConnectPlan,
+  useOpenCreateOrganization,
+} from '@/hooks/useOpenCreateOrganization';
+import hasPermission from '@/permissions/hasPermission';
+import type {
+  TariffAccessResult,
+  TariffRequirements,
+} from '@/subscription/tariffAccess';
 import type { SubscriptionPlanCode } from '@/services/api/subscription';
 
 type SubscriptionPlaceholderProps = {
   routeName?: string;
   requirements?: TariffRequirements;
-  reason?: 'missing_subscription' | 'inactive_subscription' | 'feature' | 'plan';
+  reason?: TariffAccessResult['reason'] | 'missing_organization';
+  /** Off on the home page, where the button would lead to itself. */
+  showHomeButton?: boolean;
 };
 
 const PLAN_ORDER: SubscriptionPlanCode[] = ['BASIC', 'SPACE', 'BUSINESS', 'CUSTOM'];
@@ -75,12 +87,41 @@ const SubscriptionPlaceholder = ({
   routeName,
   requirements,
   reason,
+  showHomeButton = true,
 }: SubscriptionPlaceholderProps) => {
   const navigate = useNavigate();
   const { t } = useTranslation();
   const activeSubscription = useSubscriptionStore(
     state => state.activeSubscription
   );
+  const openCreateOrganization = useOpenCreateOrganization();
+  const canConnectPlan = useCanConnectPlan();
+  const permissions = usePermissions();
+  const organizationId = useUserStore(state => state.user?.organizationId);
+
+  // The subscriptions page itself needs an active plan, so without one the
+  // only working entry point is the organization/plan wizard.
+  const needsConnection =
+    reason === 'missing_subscription' || reason === 'missing_organization';
+  const isInactive = reason === 'inactive_subscription';
+  // The sidebar's connect button follows the same rule.
+  const canManagePlan = needsConnection
+    ? canConnectPlan
+    : !organizationId ||
+      hasPermission(
+        [
+          { action: 'create', subject: 'Organization' },
+          { action: 'update', subject: 'Organization' },
+        ],
+        permissions
+      );
+  const canUpgrade = canManagePlan && !needsConnection && !isInactive;
+  const hint = isInactive
+    ? t('subscriptionPlaceholder.renewHint')
+    : canManagePlan
+      ? t('subscriptionPlaceholder.selectPlanHint')
+      : t('subscriptionPlaceholder.contactAdmin');
+
   const currentPlanCode =
     activeSubscription?.planCode || normalizePlanCode(activeSubscription?.planName);
   const upgradePlans = getUpgradePlans(currentPlanCode, requirements);
@@ -92,7 +133,7 @@ const SubscriptionPlaceholder = ({
     : t('subscriptionPlaceholder.reason.fallback');
 
   return (
-    <div className="w-full p-6">
+    <div className="w-full sm:p-6">
       <Card style={{ borderRadius: 16 }}>
         <Row gutter={[32, 24]} align="middle">
           <Col xs={24} lg={13}>
@@ -107,14 +148,31 @@ const SubscriptionPlaceholder = ({
                   <Typography.Text type="secondary">
                     {moduleName}
                   </Typography.Text>
-                  <Typography.Title level={2} style={{ margin: 0 }}>
-                    {t('subscriptionPlaceholder.title')}
+                  {/* Wrap only between words: Typography breaks inside them on narrow screens. */}
+                  <Typography.Title
+                    level={2}
+                    className="!text-2xl sm:!text-3xl"
+                    style={{
+                      margin: 0,
+                      wordBreak: 'normal',
+                      overflowWrap: 'break-word',
+                    }}
+                  >
+                    {needsConnection
+                      ? t('subscriptionPlaceholder.connectTitle')
+                      : isInactive
+                        ? t('subscriptionPlaceholder.reason.inactive_subscription')
+                        : t('subscriptionPlaceholder.title')}
                   </Typography.Title>
                 </div>
               </Space>
 
               <Typography.Text type="secondary">
-                {t('subscriptionPlaceholder.description')}
+                {needsConnection
+                  ? t('subscriptionPlaceholder.connectDescription')
+                  : isInactive
+                    ? t('subscriptionPlaceholder.inactiveDescription')
+                    : t('subscriptionPlaceholder.description')}
               </Typography.Text>
 
               <List
@@ -125,7 +183,7 @@ const SubscriptionPlaceholder = ({
                     plan: activeSubscription?.planName || t('subscriptionPlaceholder.noActivePlan'),
                   }),
                   reasonText,
-                  t('subscriptionPlaceholder.selectPlanHint'),
+                  hint,
                 ]}
                 renderItem={item => (
                   <List.Item style={{ padding: '6px 0' }}>
@@ -140,21 +198,35 @@ const SubscriptionPlaceholder = ({
               <Divider style={{ margin: '8px 0 0' }} />
 
               <Space size="middle" wrap>
-                <Button
-                  type="primary"
-                  size="large"
-                  icon={<RocketOutlined />}
-                  onClick={() => navigate('/administration/subscriptions')}
-                >
-                  {t('subscriptionPlaceholder.upgradeButton')}
-                </Button>
-                <Button
-                  size="large"
-                  icon={<DashboardOutlined />}
-                  onClick={() => navigate('/')}
-                >
-                  {t('subscriptionPlaceholder.dashboardButton')}
-                </Button>
+                {needsConnection && canManagePlan && (
+                  <Button
+                    type="primary"
+                    size="large"
+                    icon={<RocketOutlined />}
+                    onClick={openCreateOrganization}
+                  >
+                    {t('routes.buyPlan')}
+                  </Button>
+                )}
+                {canUpgrade && (
+                  <Button
+                    type="primary"
+                    size="large"
+                    icon={<RocketOutlined />}
+                    onClick={() => navigate('/administration/subscriptions')}
+                  >
+                    {t('subscriptionPlaceholder.upgradeButton')}
+                  </Button>
+                )}
+                {showHomeButton && (
+                  <Button
+                    size="large"
+                    icon={<DashboardOutlined />}
+                    onClick={() => navigate('/')}
+                  >
+                    {t('subscriptionPlaceholder.dashboardButton')}
+                  </Button>
+                )}
               </Space>
             </Space>
           </Col>
@@ -216,14 +288,16 @@ const SubscriptionPlaceholder = ({
                   </>
                 )}
 
-                <Button
-                  type="link"
-                  icon={<ArrowRightOutlined />}
-                  onClick={() => navigate('/administration/subscriptions')}
-                  style={{ padding: 0 }}
-                >
-                  {t('subscriptionPlaceholder.manageSubscriptionLink')}
-                </Button>
+                {canUpgrade && (
+                  <Button
+                    type="link"
+                    icon={<ArrowRightOutlined />}
+                    onClick={() => navigate('/administration/subscriptions')}
+                    style={{ padding: 0 }}
+                  >
+                    {t('subscriptionPlaceholder.manageSubscriptionLink')}
+                  </Button>
+                )}
               </Space>
             </div>
           </Col>
