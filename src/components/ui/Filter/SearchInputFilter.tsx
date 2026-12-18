@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Input } from 'antd';
 import { useTranslation } from 'react-i18next';
@@ -16,6 +16,13 @@ const SearchInputFilter: React.FC<SearchInputFilterProps> = ({
 }) => {
   const { t } = useTranslation();
   const [searchParams, setSearchParams] = useSearchParams();
+  const urlSearch = searchParams.get('search') ?? '';
+  const [value, setValue] = useState(urlSearch);
+
+  // Keep the field in step with the URL when filters are reset or restored elsewhere.
+  useEffect(() => {
+    setValue(urlSearch);
+  }, [urlSearch]);
 
   const handleSearch = (val: string) => {
     updateSearchParams(searchParams, setSearchParams, {
@@ -32,6 +39,8 @@ const SearchInputFilter: React.FC<SearchInputFilterProps> = ({
       <Search
         placeholder={t('filters.search.placeholder')}
         className="w-full"
+        value={value}
+        onChange={e => setValue(e.target.value)}
         onSearch={handleSearch}
       />
     </div>
