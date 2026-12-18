@@ -197,6 +197,28 @@ export async function getOrganizationFinTablo(
   return sanitizeOrganizationFinTabloResponse(response.data);
 }
 
+export type OrganizationFinTabloStatus = {
+  organizationId: number;
+  objectsEnabled: boolean;
+};
+
+/**
+ * FinTablo on/off flag of every organization the user can update, in one
+ * request. Organizations without a FinTablo row are absent (= disabled).
+ */
+export async function getOrganizationFinTabloStatuses(): Promise<
+  Record<number, boolean>
+> {
+  const response: AxiosResponse<OrganizationFinTabloStatus[]> = await api.get(
+    `${FINTABLO_ORG}/statuses`
+  );
+  const statuses: Record<number, boolean> = {};
+  for (const item of response.data ?? []) {
+    statuses[item.organizationId] = item.objectsEnabled === true;
+  }
+  return statuses;
+}
+
 export async function updateOrganizationFinTablo(
   body: UpdateOrganizationFinTabloBody
 ): Promise<OrganizationFinTabloResponse> {

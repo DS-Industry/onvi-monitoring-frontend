@@ -9,6 +9,7 @@ import {
   buildUpdateOrganizationFinTabloBody,
   FINTABLO_PENDING_POLL_MS,
   getOrganizationFinTablo,
+  getOrganizationFinTabloStatuses,
   hasPendingFintabloSync,
   retryManagerPaperFinTablo,
   sanitizeManagerPaperFintabloFields,
@@ -328,3 +329,28 @@ describe('retryManagerPaperFinTablo', () => {
   });
 });
 
+describe('getOrganizationFinTabloStatuses', () => {
+  beforeEach(() => {
+    vi.mocked(api.get).mockReset();
+  });
+
+  it('should return a map by organization id when the endpoint returns rows', async () => {
+    vi.mocked(api.get).mockResolvedValue({
+      data: [
+        { organizationId: 1, objectsEnabled: true },
+        { organizationId: 2, objectsEnabled: false },
+      ],
+    });
+
+    const result = await getOrganizationFinTabloStatuses();
+
+    expect(api.get).toHaveBeenCalledWith('user/manager-paper/fintablo/statuses');
+    expect(result).toEqual({ 1: true, 2: false });
+  });
+
+  it('should return an empty map when the response has no rows', async () => {
+    vi.mocked(api.get).mockResolvedValue({ data: null });
+
+    await expect(getOrganizationFinTabloStatuses()).resolves.toEqual({});
+  });
+});
