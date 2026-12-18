@@ -468,11 +468,11 @@ const MonthlyExpanse: React.FC = () => {
         }
 
         if (record.status === ManagerReportPeriodStatus.SAVE && canEdit) {
-          menuItems.push({ key: 'send', label: t('actions.send') });
+          menuItems.push({ key: 'send', label: t('finance.send') });
         }
 
         if (record.status === ManagerReportPeriodStatus.SENT && canUpdate) {
-          menuItems.push({ key: 'return', label: t('actions.return') });
+          menuItems.push({ key: 'return', label: t('finance.return') });
         }
 
         if (menuItems.length === 0) return null; // User has no access

@@ -1,16 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import {
-  Table,
-  Switch,
-  Typography,
-  Space,
-  Modal,
-  Upload,
-  message,
-  Popconfirm,
-  Button,
-} from 'antd';
+import { Table, Switch, Typography, Space, Modal, Upload, message, Popconfirm, Button, Tag } from 'antd';
 import { DeleteOutlined, CheckOutlined } from '@ant-design/icons';
 import type { ColumnsType } from 'antd/es/table';
 import {
@@ -111,7 +101,21 @@ const ManageInvoices: React.FC = () => {
       title: t('subscriptions.status'),
       dataIndex: 'status',
       key: 'status',
-      render: (value: string) => t(`subscriptions.${value}`),
+      render: (value: string) => {
+        const status = (value || '').toUpperCase();
+        const colorMap: Record<string, string> = {
+          PAID: 'green',
+          DRAFT: 'orange',
+          SENT: 'orange',
+          PENDING: 'orange',
+          CANCELLED: 'red',
+        };
+        return (
+          <Tag color={colorMap[status] ?? 'default'}>
+            {t(`subscriptions.${status}`, { defaultValue: value })}
+          </Tag>
+        );
+      },
     },
     {
       title: t('subscriptions.invoiceLink'),
@@ -235,6 +239,12 @@ const ManageInvoices: React.FC = () => {
       title: t('subscriptionRequests.planCode'),
       dataIndex: 'planName',
       key: 'planName',
+      render: (_: string, record) => {
+        const code = record.planCode || record.planName;
+        return t(`subscriptionGate.planNames.${code}`, {
+          defaultValue: record.planName || code,
+        });
+      },
     },
     {
       title: t('subscriptionRequests.onviFeature'),
@@ -265,7 +275,23 @@ const ManageInvoices: React.FC = () => {
       dataIndex: 'status',
       key: 'status',
       width: 140,
-      render: (value: string) => value,
+      render: (value: string) => {
+        const status = (value || '').toUpperCase();
+        const colorMap: Record<string, string> = {
+          PAID: 'green',
+          ACTIVE: 'green',
+          DRAFT: 'orange',
+          SENT: 'orange',
+          PENDING: 'orange',
+          OVERDUE: 'red',
+          CANCELLED: 'red',
+        };
+        return (
+          <Tag color={colorMap[status] ?? 'default'}>
+            {t(`subscriptions.${status}`, { defaultValue: value })}
+          </Tag>
+        );
+      },
     },
     {
       title: t('subscriptions.actions'),
