@@ -52,7 +52,9 @@ const downloadReportFile = async (reportKey: string, userId: number) => {
     throw new Error('download failed');
   }
   const blob = await response.blob();
-  if (blob.type.includes('xml') || blob.type.includes('text')) {
+  const signature = new Uint8Array(await blob.slice(0, 2).arrayBuffer());
+  const isXlsx = signature[0] === 0x50 && signature[1] === 0x4b;
+  if (!isXlsx) {
     throw new Error('download failed');
   }
   const objectUrl = URL.createObjectURL(blob);
