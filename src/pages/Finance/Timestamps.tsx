@@ -18,6 +18,7 @@ import { useRestoreFilters } from '@/hooks/useRestoreFilters';
 import { useUser } from '@/hooks/useUserStore';
 import { Can } from '@/permissions/Can';
 import useAuthStore from '@/config/store/authSlice';
+import { sortTimestampDevices } from '@/utils/sortTimestampDevices';
 
 type TimestampResponse = {
   deviceId: number;
@@ -183,7 +184,7 @@ const Timestamps: React.FC = () => {
 
         <div className="mt-8">
           <Table
-            dataSource={timestampData?.sort((a, b) => a.deviceId - b.deviceId)}
+            dataSource={timestampData ? sortTimestampDevices(timestampData) : timestampData}
             columns={columnsTimestamp}
             rowKey="id"
             pagination={false}
