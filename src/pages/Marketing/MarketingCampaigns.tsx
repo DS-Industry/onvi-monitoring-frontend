@@ -168,7 +168,7 @@ const MarketingCampaigns: React.FC = () => {
   const promotions: CampaignRow[] =
     promotionsData?.data?.map(item => ({
       ...item,
-      status: t(`tables.${item.status}`),
+      status: t(`marketingCampaigns.statuses.${item.status}`),
       rawStatus: item.status,
     })) || [];
 
