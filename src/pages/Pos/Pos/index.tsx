@@ -1,10 +1,10 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import useSWR from 'swr';
 import { useTranslation } from 'react-i18next';
 import { getOrganization } from '@/services/api/organization';
 import { getPoses, getWorkers, PosResponse } from '@/services/api/equipment';
 import { getPlacement } from '@/services/api/device';
-import { Button, Table, Tooltip } from 'antd';
+import { Button, Popover, Table, Tooltip } from 'antd';
 import PosEditDrawer from './PosEditDrawer';
 import { Link, useSearchParams } from 'react-router-dom';
 import { getDateRender, getStatusTagRender } from '@/utils/tableUnits';
@@ -14,6 +14,48 @@ import { EditOutlined, PlusOutlined } from '@ant-design/icons';
 import { usePermissions } from '@/hooks/useAuthStore';
 import hasPermission from '@/permissions/hasPermission';
 import { useUser } from '@/hooks/useUserStore';
+
+type PosTableRow = PosResponse & {
+  organizationName: string;
+  status: string;
+  createdByName: string;
+  updatedByName: string;
+  city: string;
+  country: string;
+};
+
+const ADDRESS_COLUMN_WIDTH = 240;
+
+const formatCountryCity = (country?: string, city?: string) =>
+  [country, city]
+    .map(value => value?.trim())
+    .filter((value): value is string => !!value && value !== '-')
+    .join(', ');
+
+const AddressCell: React.FC<{ address: string }> = ({ address }) => {
+  const textRef = useRef<HTMLSpanElement>(null);
+  const [open, setOpen] = useState(false);
+
+  const isTruncated = () => {
+    const element = textRef.current;
+    return !!element && element.scrollWidth > element.clientWidth;
+  };
+
+  return (
+    <Popover
+      trigger="hover"
+      placement="bottomLeft"
+      mouseEnterDelay={0.15}
+      open={open}
+      onOpenChange={nextOpen => setOpen(nextOpen && isTruncated())}
+      content={<div className="max-w-xs text-sm text-text01">{address}</div>}
+    >
+      <span ref={textRef} className="block w-full min-w-0 truncate">
+        {address}
+      </span>
+    </Popover>
+  );
+};
 
 const Pos: React.FC = () => {
   const { t } = useTranslation();
@@ -119,7 +161,7 @@ const Pos: React.FC = () => {
   const dateRender = getDateRender();
   const statusRender = getStatusTagRender(t);
 
-  const columnsPos: ColumnsType<PosResponse> = [
+  const columnsPos: ColumnsType<PosTableRow> = [
     {
       title: t('table.columns.id'),
       dataIndex: 'id',
@@ -130,7 +172,8 @@ const Pos: React.FC = () => {
       dataIndex: 'name',
       key: 'name',
       render: (text, record) => {
-        return (
+        const locationLabel = formatCountryCity(record.country, record.city);
+        const nameLink = (
           <Link
             to={{
               pathname: '/administration/objectManagement/pos/tabs',
@@ -141,22 +184,34 @@ const Pos: React.FC = () => {
             {text}
           </Link>
         );
+
+        if (!locationLabel) {
+          return nameLink;
+        }
+
+        return (
+          <Popover
+            trigger="hover"
+            placement="bottomLeft"
+            mouseEnterDelay={0.15}
+            content={
+              <div className="text-sm text-text01">{locationLabel}</div>
+            }
+          >
+            {nameLink}
+          </Popover>
+        );
       },
-    },
-    {
-      title: t('pos.country'),
-      dataIndex: 'country',
-      key: 'country',
-    },
-    {
-      title: t('pos.city'),
-      dataIndex: 'city',
-      key: 'city',
     },
     {
       title: t('pos.address'),
       dataIndex: 'address',
       key: 'address',
+      width: ADDRESS_COLUMN_WIDTH,
+      onCell: () => ({
+        style: { maxWidth: ADDRESS_COLUMN_WIDTH, overflow: 'hidden' },
+      }),
+      render: (address: string) => <AddressCell address={address || '—'} />,
     },
     {
       title: t('warehouse.organization'),
@@ -198,7 +253,7 @@ const Pos: React.FC = () => {
       title: '',
       dataIndex: 'actions',
       key: 'actions',
-      render: (_: unknown, record: PosResponse) => (
+      render: (_: unknown, record: PosTableRow) => (
         <Tooltip title={t('actions.edit')}>
           <Button
             type="text"
