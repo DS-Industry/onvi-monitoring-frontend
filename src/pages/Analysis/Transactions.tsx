@@ -3,6 +3,8 @@ import {
   getAllReports,
   getTransactions,
 } from '@/services/api/reports';
+import { getPoses } from '@/services/api/equipment';
+import { getPlacement } from '@/services/api/device';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import useSWR, { mutate } from 'swr';
@@ -19,6 +21,28 @@ import {
 } from '@/utils/constants';
 import { updateSearchParams } from '@/utils/searchParamsUtils';
 import { debounce } from 'lodash';
+
+const POS_PARAM_KEYS = ['posId', 'carWashPosId'] as const;
+
+const toPositiveId = (value: unknown): number | undefined => {
+  if (typeof value === 'number' && Number.isInteger(value) && value > 0) {
+    return value;
+  }
+  if (typeof value === 'string' && /^\d+$/.test(value)) {
+    const id = Number(value);
+    return id > 0 ? id : undefined;
+  }
+  return undefined;
+};
+
+const readApplyParams = (
+  value: unknown
+): Record<string, unknown> | undefined => {
+  if (value == null || typeof value !== 'object' || Array.isArray(value)) {
+    return undefined;
+  }
+  return value as Record<string, unknown>;
+};
 
 const Transactions: React.FC = () => {
   const { t } = useTranslation();
@@ -90,6 +114,51 @@ const Transactions: React.FC = () => {
     }
   );
 
+  const posIds = useMemo(() => {
+    const ids = new Set<number>();
+    for (const item of transactionData?.transactions || []) {
+      const params = readApplyParams(item.applyParams);
+      if (!params) continue;
+      for (const key of POS_PARAM_KEYS) {
+        const id = toPositiveId(params[key]);
+        if (id) ids.add(id);
+      }
+    }
+    return [...ids].sort((a, b) => a - b);
+  }, [transactionData?.transactions]);
+
+  const { data: placementData } = useSWR(['get-placement'], () => getPlacement(), {
+    revalidateOnFocus: false,
+    revalidateOnReconnect: false,
+    shouldRetryOnError: false,
+  });
+
+  const { data: posLookup } = useSWR(
+    posIds.length ? ['get-pos-by-ids', posIds.join(',')] : null,
+    () => getPoses({ posIds }),
+    {
+      revalidateOnFocus: false,
+      revalidateOnReconnect: false,
+      shouldRetryOnError: false,
+    }
+  );
+
+  const placementNameById = useMemo(() => {
+    const map = new Map<number, string>();
+    for (const item of placementData || []) {
+      if (item.region) map.set(item.id, item.region);
+    }
+    return map;
+  }, [placementData]);
+
+  const posNameById = useMemo(() => {
+    const map = new Map<number, string>();
+    for (const item of posLookup || []) {
+      if (item.name) map.set(item.id, item.name);
+    }
+    return map;
+  }, [posLookup]);
+
   const transactions = useMemo(() => {
     return (
       transactionData?.transactions.map(item => ({
@@ -135,10 +204,17 @@ const Transactions: React.FC = () => {
       )
       .map(([k, v]) => {
         const label = t(`analysis.applyParams.${k}`, { defaultValue: k });
-        const shown =
-          v !== null && typeof v === 'object'
-            ? JSON.stringify(v)
-            : String(v);
+        const id = toPositiveId(v);
+        let shown: string;
+        if (k === 'placementId' && id) {
+          shown = placementNameById.get(id) || String(v);
+        } else if ((k === 'posId' || k === 'carWashPosId') && id) {
+          shown = posNameById.get(id) || String(v);
+        } else if (v !== null && typeof v === 'object') {
+          shown = JSON.stringify(v);
+        } else {
+          shown = String(v);
+        }
         return `${label}: ${shown}`;
       });
     return lines.length === 0 ? '—' : lines.join('\n');
