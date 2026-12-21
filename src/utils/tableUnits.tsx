@@ -315,15 +315,15 @@ export const formatPhoneByCountry = (digits: string, countryCode: string) => {
 };
 
 export function getStatusColor(t: TFunction, status: string): string {
-  const greenStatuses = [t('tables.ACTIVE')];
+  const greenStatuses = [t('tables.ACTIVE'), t('marketingCampaigns.statuses.ACTIVE')];
 
-  const redStatuses = [t('tables.DRAFT')];
+  const redStatuses = [t('tables.DRAFT'), t('marketingCampaigns.statuses.DRAFT')];
 
-  const orangeStatuses = [t('tables.COMPLETED')];
+  const orangeStatuses = [t('tables.COMPLETED'), t('marketingCampaigns.statuses.COMPLETED')];
 
-  const blueStatuses = [t('tables.CANCELLED')];
+  const blueStatuses = [t('tables.CANCELLED'), t('marketingCampaigns.statuses.CANCELLED')];
 
-  const goldStatuses = [t('tables.PAUSED')];
+  const goldStatuses = [t('tables.PAUSED'), t('marketingCampaigns.statuses.PAUSED')];
 
   if (greenStatuses.includes(status)) return 'green';
   if (redStatuses.includes(status)) return 'red';

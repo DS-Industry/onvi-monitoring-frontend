@@ -2882,6 +2882,13 @@
     },
     "stepProgress": "Шаг {{current}} из {{total}}",
     "searchPlaceholder": "Поиск кампаний...",
+    "statuses": {
+      "DRAFT": "Черновик",
+      "ACTIVE": "Действующая",
+      "PAUSED": "Приостановлена",
+      "COMPLETED": "Завершена",
+      "CANCELLED": "Отменена"
+    },
     "view": "Вид:",
     "tableName": "Название",
     "terms": "Условия и призы",
