@@ -3,6 +3,8 @@ import {
   getAllReports,
   getTransactions,
 } from '@/services/api/reports';
+import { getPoses } from '@/services/api/equipment';
+import { getPlacement } from '@/services/api/device';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import useSWR, { mutate } from 'swr';
@@ -20,6 +22,28 @@ import {
 import { updateSearchParams } from '@/utils/searchParamsUtils';
 import { debounce } from 'lodash';
 
+const POS_PARAM_KEYS = ['posId', 'carWashPosId'] as const;
+
+const toPositiveId = (value: unknown): number | undefined => {
+  if (typeof value === 'number' && Number.isInteger(value) && value > 0) {
+    return value;
+  }
+  if (typeof value === 'string' && /^\d+$/.test(value)) {
+    const id = Number(value);
+    return id > 0 ? id : undefined;
+  }
+  return undefined;
+};
+
+const readApplyParams = (
+  value: unknown
+): Record<string, unknown> | undefined => {
+  if (value == null || typeof value !== 'object' || Array.isArray(value)) {
+    return undefined;
+  }
+  return value as Record<string, unknown>;
+};
+
 const Transactions: React.FC = () => {
   const { t } = useTranslation();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -27,6 +51,8 @@ const Transactions: React.FC = () => {
   const [deletingTransactionId, setDeletingTransactionId] = useState<
     number | null
   >(null);
+  const [selectedRowKeys, setSelectedRowKeys] = useState<React.Key[]>([]);
+  const [deletingSelected, setDeletingSelected] = useState(false);
   const name = searchParams.get('name') || undefined;
 
   const currentPage = Number(searchParams.get('page') || DEFAULT_PAGE);
@@ -38,6 +64,7 @@ const Transactions: React.FC = () => {
 
   const debouncedSearch = useCallback(
     debounce((value: string) => {
+      setSelectedRowKeys([]);
       updateSearchParams(searchParams, setSearchParams, {
         name: value || undefined,
         page: '1',
@@ -90,6 +117,51 @@ const Transactions: React.FC = () => {
     }
   );
 
+  const posIds = useMemo(() => {
+    const ids = new Set<number>();
+    for (const item of transactionData?.transactions || []) {
+      const params = readApplyParams(item.applyParams);
+      if (!params) continue;
+      for (const key of POS_PARAM_KEYS) {
+        const id = toPositiveId(params[key]);
+        if (id) ids.add(id);
+      }
+    }
+    return [...ids].sort((a, b) => a - b);
+  }, [transactionData?.transactions]);
+
+  const { data: placementData } = useSWR(['get-placement'], () => getPlacement(), {
+    revalidateOnFocus: false,
+    revalidateOnReconnect: false,
+    shouldRetryOnError: false,
+  });
+
+  const { data: posLookup } = useSWR(
+    posIds.length ? ['get-pos-by-ids', posIds.join(',')] : null,
+    () => getPoses({ posIds }),
+    {
+      revalidateOnFocus: false,
+      revalidateOnReconnect: false,
+      shouldRetryOnError: false,
+    }
+  );
+
+  const placementNameById = useMemo(() => {
+    const map = new Map<number, string>();
+    for (const item of placementData || []) {
+      if (item.region) map.set(item.id, item.region);
+    }
+    return map;
+  }, [placementData]);
+
+  const posNameById = useMemo(() => {
+    const map = new Map<number, string>();
+    for (const item of posLookup || []) {
+      if (item.name) map.set(item.id, item.name);
+    }
+    return map;
+  }, [posLookup]);
+
   const transactions = useMemo(() => {
     return (
       transactionData?.transactions.map(item => ({
@@ -109,14 +181,56 @@ const Transactions: React.FC = () => {
     window.open(downloadUrl, '_blank');
   };
 
+  const selectedTransactions = useMemo(
+    () => transactions.filter(item => selectedRowKeys.includes(item.id)),
+    [transactions, selectedRowKeys]
+  );
+
+  const downloadableSelected = useMemo(
+    () =>
+      selectedTransactions.filter(
+        item => item.status === t('analysis.DONE') && item.reportKey
+      ),
+    [selectedTransactions, t]
+  );
+
+  const handleDownloadSelected = () => {
+    downloadableSelected.forEach(item => {
+      if (item.reportKey) {
+        handleDownload(item.reportKey, item.userId);
+      }
+    });
+  };
+
   const handleDeleteTransaction = async (transactionId: number) => {
     setDeletingTransactionId(transactionId);
     try {
       await deleteTransaction(transactionId);
+      setSelectedRowKeys(keys => keys.filter(key => key !== transactionId));
       await mutate(swrKey);
     } finally {
       setDeletingTransactionId(null);
     }
+  };
+
+  const handleDeleteSelected = async () => {
+    const ids = selectedRowKeys.map(key => Number(key));
+    if (ids.length === 0) return;
+    setDeletingSelected(true);
+    try {
+      await Promise.all(ids.map(id => deleteTransaction(id)));
+      setSelectedRowKeys([]);
+      await mutate(swrKey);
+    } finally {
+      setDeletingSelected(false);
+    }
+  };
+
+  const rowSelection = {
+    selectedRowKeys,
+    onChange: (newSelectedRowKeys: React.Key[]) => {
+      setSelectedRowKeys(newSelectedRowKeys);
+    },
   };
 
   const statusRender = getStatusTagRender(t);
@@ -135,10 +249,17 @@ const Transactions: React.FC = () => {
       )
       .map(([k, v]) => {
         const label = t(`analysis.applyParams.${k}`, { defaultValue: k });
-        const shown =
-          v !== null && typeof v === 'object'
-            ? JSON.stringify(v)
-            : String(v);
+        const id = toPositiveId(v);
+        let shown: string;
+        if (k === 'placementId' && id) {
+          shown = placementNameById.get(id) || String(v);
+        } else if ((k === 'posId' || k === 'carWashPosId') && id) {
+          shown = posNameById.get(id) || String(v);
+        } else if (v !== null && typeof v === 'object') {
+          shown = JSON.stringify(v);
+        } else {
+          shown = String(v);
+        }
         return `${label}: ${shown}`;
       });
     return lines.length === 0 ? '—' : lines.join('\n');
@@ -251,8 +372,35 @@ const Transactions: React.FC = () => {
             >
               {t('constants.refresh')}
             </Button>
+            <Button
+              icon={<DownloadOutlined />}
+              disabled={downloadableSelected.length === 0}
+              onClick={handleDownloadSelected}
+            >
+              {t('analysis.downloadSelected')} ({downloadableSelected.length})
+            </Button>
+            <Popconfirm
+              title={t('techTasks.confirmDelete')}
+              onConfirm={handleDeleteSelected}
+              disabled={selectedRowKeys.length === 0}
+              okText={t('common.delete')}
+              okType="danger"
+              cancelText={t('common.cancel')}
+            >
+              <Button
+                danger
+                icon={<DeleteOutlined />}
+                disabled={selectedRowKeys.length === 0}
+                loading={deletingSelected}
+              >
+                {t('finance.del')} ({selectedRowKeys.length})
+              </Button>
+            </Popconfirm>
           </div>
           <Table
+            className="analysis-reports-table"
+            rowKey="id"
+            rowSelection={rowSelection}
             dataSource={transactions}
             columns={columnsTransactions}
             loading={loadingTransactions}
@@ -263,11 +411,13 @@ const Transactions: React.FC = () => {
               pageSizeOptions: ALL_PAGE_SIZES,
               showTotal: (total, range) =>
                 `${range[0]}–${range[1]} из ${total} операций`,
-              onChange: (page, size) =>
+              onChange: (page, size) => {
+                setSelectedRowKeys([]);
                 updateSearchParams(searchParams, setSearchParams, {
                   page: String(page),
                   size: String(size),
-                }),
+                });
+              },
             }}
           />
         </div>

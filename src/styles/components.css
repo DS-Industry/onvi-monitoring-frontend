@@ -1,5 +1,11 @@
 /* src/styles/components.css */
 
+/* Selected report rows: keep the saturated hover, but softer than the default blue. */
+.analysis-reports-table .ant-table-tbody > tr.ant-table-row-selected:hover > td,
+.analysis-reports-table .ant-table-tbody > tr.ant-table-row-selected > td.ant-table-cell-row-hover {
+  background: #d6ecff !important;
+}
+
 .btn-primary {
   @apply bg-primary02 hover:bg-primary02_Hover text-text04 flex items-center;
   @apply px-6 py-5;

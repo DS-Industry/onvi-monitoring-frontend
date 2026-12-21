@@ -1840,8 +1840,12 @@
       "yearMonth": "Billing month",
       "posId": "Car wash (POS)",
       "downtimeType": "Device type",
-      "minDowntimeHours": "Minimum downtime, h"
-    }
+      "minDowntimeHours": "Minimum downtime, h",
+      "atMoment": "As of (MSK)",
+      "loyaltyProgramId": "Loyalty Program",
+      "market": "Market"
+    },
+    "downloadSelected": "Download selected"
   },
   "roles": {
     "access": "Access rights management",
