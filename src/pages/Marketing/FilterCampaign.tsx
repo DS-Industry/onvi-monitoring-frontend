@@ -20,7 +20,7 @@ interface FilterCampaignProps {
 }
 
 const FilterCampaign: React.FC<FilterCampaignProps> = ({
-  display = ['status'],
+  display = ['status'], 
   triggerClassName,
 }) => {
   const { t } = useTranslation();
