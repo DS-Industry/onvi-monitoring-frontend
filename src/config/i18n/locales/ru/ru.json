@@ -1832,7 +1832,10 @@
       "yearMonth": "Расчетный месяц",
       "posId": "Автомойка (POS)",
       "downtimeType": "Тип устройства",
-      "minDowntimeHours": "Минимальный простой, ч"
+      "minDowntimeHours": "Минимальный простой, ч",
+      "atMoment": "На момент (МСК)",
+      "loyaltyProgramId": "Программа лояльности",
+      "market": "Рынок"
     }
   },
   "roles": {
