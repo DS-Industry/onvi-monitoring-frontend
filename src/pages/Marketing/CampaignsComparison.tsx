@@ -68,7 +68,7 @@ const CampaignsComparison: React.FC<CampaignsComparisonProps> = ({
       dataIndex: 'status',
       key: 'status',
       render: (status: string) => {
-        const label = t(`tables.${status}`);
+        const label = t(`marketingCampaigns.statuses.${status}`);
         return (
           <Tag bordered color={getStatusColor(t, label)} className="m-0 px-2 text-sm leading-[18px]">
             {label}

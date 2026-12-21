@@ -2882,6 +2882,13 @@
     },
     "stepProgress": "Step {{current}} of {{total}}",
     "searchPlaceholder": "Search campaigns...",
+    "statuses": {
+      "DRAFT": "Draft",
+      "ACTIVE": "Active",
+      "PAUSED": "Paused",
+      "COMPLETED": "Completed",
+      "CANCELLED": "Cancelled"
+    },
     "view": "View:",
     "tableName": "Name",
     "terms": "Terms and conditions and prizes",

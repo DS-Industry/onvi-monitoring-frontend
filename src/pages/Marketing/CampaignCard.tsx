@@ -1,5 +1,5 @@
 import React from 'react';
-import { Card, Typography } from 'antd';
+import { Card, Tag, Typography } from 'antd';
 import {
   UserOutlined,
   EditOutlined,
@@ -9,7 +9,7 @@ import {
 import dayjs from 'dayjs';
 import { useTranslation } from 'react-i18next';
 import { MarketingCampaignResponse } from '@/services/api/marketing';
-import { getStatusTagRender } from '@/utils/tableUnits';
+import { getStatusColor } from '@/utils/tableUnits';
 
 const { Text } = Typography;
 
@@ -26,8 +26,6 @@ const CampaignCard: React.FC<CampaignCardProps> = ({
 }) => {
   const { t } = useTranslation();
 
-  const tagRender = getStatusTagRender(t);
-
   return (
     <Card
       hoverable
@@ -40,7 +38,9 @@ const CampaignCard: React.FC<CampaignCardProps> = ({
       loading={loading}
     >
       <div className="flex justify-between items-start mb-3">
-        {tagRender(campaign.status)}
+        <Tag bordered color={getStatusColor(t, campaign.status)} className="m-0 px-2 text-sm leading-[18px]">
+          {campaign.status}
+        </Tag>
       </div>
 
       <div className="text-sm font-semibold">{campaign.name}</div>

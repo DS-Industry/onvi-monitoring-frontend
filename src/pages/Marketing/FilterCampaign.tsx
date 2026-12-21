@@ -34,23 +34,23 @@ const FilterCampaign: React.FC<FilterCampaignProps> = ({
   const statusOptions = [
     {
       value: MarketingCampaignStatus.DRAFT,
-      label: t(`tables.${MarketingCampaignStatus.DRAFT}`),
+      label: t(`marketingCampaigns.statuses.${MarketingCampaignStatus.DRAFT}`),
     },
     {
       value: MarketingCampaignStatus.ACTIVE,
-      label: t(`tables.${MarketingCampaignStatus.ACTIVE}`),
+      label: t(`marketingCampaigns.statuses.${MarketingCampaignStatus.ACTIVE}`),
     },
     {
       value: MarketingCampaignStatus.PAUSED,
-      label: t(`tables.${MarketingCampaignStatus.PAUSED}`),
+      label: t(`marketingCampaigns.statuses.${MarketingCampaignStatus.PAUSED}`),
     },
     {
       value: MarketingCampaignStatus.COMPLETED,
-      label: t(`tables.${MarketingCampaignStatus.COMPLETED}`),
+      label: t(`marketingCampaigns.statuses.${MarketingCampaignStatus.COMPLETED}`),
     },
     {
       value: MarketingCampaignStatus.CANCELLED,
-      label: t(`tables.${MarketingCampaignStatus.CANCELLED}`),
+      label: t(`marketingCampaigns.statuses.${MarketingCampaignStatus.CANCELLED}`),
     },
   ];
 
