@@ -10,7 +10,11 @@ import { useToast } from '@/components/context/useContext';
 import { Table } from 'antd';
 import dayjs from 'dayjs';
 import { useSearchParams } from 'react-router-dom';
-import { updateSearchParams } from '@/utils/searchParamsUtils';
+import {
+  POS_FILTER_KEYS,
+  updateSearchParamsPersisted,
+} from '@/utils/filterStorage';
+import { useRestoreFilters } from '@/hooks/useRestoreFilters';
 import { useUser } from '@/hooks/useUserStore';
 import { Can } from '@/permissions/Can';
 import useAuthStore from '@/config/store/authSlice';
@@ -29,6 +33,7 @@ type TimestampBody = {
 const Timestamps: React.FC = () => {
   const { t } = useTranslation();
   const [searchParams, setSearchParams] = useSearchParams();
+  useRestoreFilters(POS_FILTER_KEYS);
   const posId = searchParams.get('posId');
   const [disabledButtons, setDisabledButtons] = useState<{
     [key: number]: boolean;
@@ -169,7 +174,7 @@ const Timestamps: React.FC = () => {
           classname="w-64"
           value={Number(posId)}
           onChange={value =>
-            updateSearchParams(searchParams, setSearchParams, {
+            updateSearchParamsPersisted(searchParams, setSearchParams, {
               posId: value,
             })
           }

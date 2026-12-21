@@ -12,6 +12,11 @@ import 'react-big-calendar/lib/addons/dragAndDrop/styles.css';
 import 'react-big-calendar/lib/css/react-big-calendar.css';
 import ShiftCreateModal from '@/pages/Finance/ShiftManagement/ShiftCreateModal.tsx';
 import { updateSearchParams } from '@/utils/searchParamsUtils';
+import {
+  POS_FILTER_KEYS,
+  updateSearchParamsPersisted,
+} from '@/utils/filterStorage';
+import { useRestoreFilters } from '@/hooks/useRestoreFilters';
 
 import { Button, message, Select } from 'antd';
 import { PlusOutlined } from '@ant-design/icons';
@@ -52,6 +57,7 @@ const Timesheet: React.FC = () => {
   const navigate = useNavigate();
 
   const [searchParams, setSearchParams] = useSearchParams();
+  useRestoreFilters(POS_FILTER_KEYS);
 
   const defaultStartDate = dayjs().startOf('month').format('YYYY-MM-DD HH:mm'); // "2025-07-01 00:00"
   const defaultEndDate = dayjs().endOf('month').format('YYYY-MM-DD HH:mm'); // "2025-07-31 23:59"
@@ -216,7 +222,7 @@ const Timesheet: React.FC = () => {
             options={poses}
             value={posId}
             onChange={value => {
-              updateSearchParams(searchParams, setSearchParams, {
+              updateSearchParamsPersisted(searchParams, setSearchParams, {
                 posId: value,
               });
             }}

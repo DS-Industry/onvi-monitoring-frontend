@@ -14,7 +14,8 @@ import { useSearchParams } from 'react-router-dom';
 import GeneralFilters from '@/components/ui/Filter/GeneralFilters';
 import Input from '@/components/ui/Input/Input';
 import { Table, Button, Select, Spin } from 'antd';
-import { getParam, updateSearchParams } from '@/utils/searchParamsUtils';
+import { getParam } from '@/utils/searchParamsUtils';
+import { updateSearchParamsPersisted } from '@/utils/filterStorage';
 import { DEFAULT_PAGE } from '@/utils/constants';
 import { getPlacement } from '@/services/api/device';
 import { useUser } from '@/hooks/useUserStore';
@@ -207,7 +208,11 @@ const ConsumptionRate: React.FC = () => {
           </span>
         </div>
       </div>
-      <GeneralFilters count={tableData?.length || 0} display={['count']}>
+      <GeneralFilters
+        count={tableData?.length || 0}
+        display={['count']}
+        persistKeys={['city', 'posId']}
+      >
         <div className="w-full sm:w-80">
           <label className="block mb-1 text-sm font-medium text-gray-700">
             {t('pos.city')}
@@ -219,7 +224,7 @@ const ConsumptionRate: React.FC = () => {
             placeholder={t('chemical.select')}
             value={getParam(searchParams, 'city', '') || null}
             onChange={(value: string | undefined) => {
-              updateSearchParams(searchParams, setSearchParams, {
+              updateSearchParamsPersisted(searchParams, setSearchParams, {
                 city: value,
                 page: DEFAULT_PAGE,
               });
@@ -244,7 +249,7 @@ const ConsumptionRate: React.FC = () => {
             placeholder={t('chemical.select')}
             value={getParam(searchParams, 'posId') || null}
             onChange={(value: string | undefined) => {
-              updateSearchParams(searchParams, setSearchParams, {
+              updateSearchParamsPersisted(searchParams, setSearchParams, {
                 posId: value,
                 page: DEFAULT_PAGE,
               });

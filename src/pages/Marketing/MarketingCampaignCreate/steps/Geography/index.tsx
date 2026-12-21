@@ -325,7 +325,7 @@ const Geography: React.FC = () => {
               <label className="block text-sm font-medium text-gray-700 mb-1">
             {t('marketingCampaigns.displayingOnvi')}:
           </label>
-              <CityFilter className="w-full sm:w-64" />
+              <CityFilter className="w-full sm:w-64" persist={false} />
             </div>
           }
         />
@@ -380,7 +380,7 @@ const Geography: React.FC = () => {
               <label className="block text-sm font-medium text-gray-700 mb-1">
                 {t('marketingCampaigns.displayingOnvi')}:
               </label>
-              <CityFilter className="w-full" />
+              <CityFilter className="w-full" persist={false} />
             </div>
             <GeographyList
               participants={participantsData}
