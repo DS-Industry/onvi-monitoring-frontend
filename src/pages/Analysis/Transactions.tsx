@@ -5,6 +5,7 @@ import {
 } from '@/services/api/reports';
 import { getPoses } from '@/services/api/equipment';
 import { getPlacement } from '@/services/api/device';
+import { useToast } from '@/components/context/useContext';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import useSWR, { mutate } from 'swr';
@@ -44,8 +45,31 @@ const readApplyParams = (
   return value as Record<string, unknown>;
 };
 
+const downloadReportFile = async (reportKey: string, userId: number) => {
+  const downloadUrl = `${import.meta.env.VITE_S3_CLOUD}/report/${userId}/${reportKey}`;
+  const response = await fetch(downloadUrl);
+  if (!response.ok) {
+    throw new Error('download failed');
+  }
+  const blob = await response.blob();
+  if (blob.type.includes('xml') || blob.type.includes('text')) {
+    throw new Error('download failed');
+  }
+  const objectUrl = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = objectUrl;
+  link.download = reportKey.endsWith('.xlsx') ? reportKey : `${reportKey}.xlsx`;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
+};
+
+const wait = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
+
 const Transactions: React.FC = () => {
   const { t } = useTranslation();
+  const { showToast } = useToast();
   const [searchParams, setSearchParams] = useSearchParams();
   const [searchValue, setSearchValue] = useState('');
   const [deletingTransactionId, setDeletingTransactionId] = useState<
@@ -53,6 +77,7 @@ const Transactions: React.FC = () => {
   >(null);
   const [selectedRowKeys, setSelectedRowKeys] = useState<React.Key[]>([]);
   const [deletingSelected, setDeletingSelected] = useState(false);
+  const [downloadingSelected, setDownloadingSelected] = useState(false);
   const name = searchParams.get('name') || undefined;
 
   const currentPage = Number(searchParams.get('page') || DEFAULT_PAGE);
@@ -194,12 +219,28 @@ const Transactions: React.FC = () => {
     [selectedTransactions, t]
   );
 
-  const handleDownloadSelected = () => {
-    downloadableSelected.forEach(item => {
-      if (item.reportKey) {
-        handleDownload(item.reportKey, item.userId);
+  const handleDownloadSelected = async () => {
+    if (downloadableSelected.length === 0) return;
+    setDownloadingSelected(true);
+    let failed = 0;
+    try {
+      for (const [index, item] of downloadableSelected.entries()) {
+        if (!item.reportKey) continue;
+        try {
+          await downloadReportFile(item.reportKey, item.userId);
+        } catch {
+          failed += 1;
+        }
+        if (index < downloadableSelected.length - 1) {
+          await wait(300);
+        }
       }
-    });
+      if (failed > 0) {
+        showToast(t('analysis.ERROR'), 'error');
+      }
+    } finally {
+      setDownloadingSelected(false);
+    }
   };
 
   const handleDeleteTransaction = async (transactionId: number) => {
@@ -375,6 +416,7 @@ const Transactions: React.FC = () => {
             <Button
               icon={<DownloadOutlined />}
               disabled={downloadableSelected.length === 0}
+              loading={downloadingSelected}
               onClick={handleDownloadSelected}
             >
               {t('analysis.downloadSelected')} ({downloadableSelected.length})
