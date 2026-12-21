@@ -51,6 +51,8 @@ const Transactions: React.FC = () => {
   const [deletingTransactionId, setDeletingTransactionId] = useState<
     number | null
   >(null);
+  const [selectedRowKeys, setSelectedRowKeys] = useState<React.Key[]>([]);
+  const [deletingSelected, setDeletingSelected] = useState(false);
   const name = searchParams.get('name') || undefined;
 
   const currentPage = Number(searchParams.get('page') || DEFAULT_PAGE);
@@ -62,6 +64,7 @@ const Transactions: React.FC = () => {
 
   const debouncedSearch = useCallback(
     debounce((value: string) => {
+      setSelectedRowKeys([]);
       updateSearchParams(searchParams, setSearchParams, {
         name: value || undefined,
         page: '1',
@@ -178,14 +181,56 @@ const Transactions: React.FC = () => {
     window.open(downloadUrl, '_blank');
   };
 
+  const selectedTransactions = useMemo(
+    () => transactions.filter(item => selectedRowKeys.includes(item.id)),
+    [transactions, selectedRowKeys]
+  );
+
+  const downloadableSelected = useMemo(
+    () =>
+      selectedTransactions.filter(
+        item => item.status === t('analysis.DONE') && item.reportKey
+      ),
+    [selectedTransactions, t]
+  );
+
+  const handleDownloadSelected = () => {
+    downloadableSelected.forEach(item => {
+      if (item.reportKey) {
+        handleDownload(item.reportKey, item.userId);
+      }
+    });
+  };
+
   const handleDeleteTransaction = async (transactionId: number) => {
     setDeletingTransactionId(transactionId);
     try {
       await deleteTransaction(transactionId);
+      setSelectedRowKeys(keys => keys.filter(key => key !== transactionId));
       await mutate(swrKey);
     } finally {
       setDeletingTransactionId(null);
     }
+  };
+
+  const handleDeleteSelected = async () => {
+    const ids = selectedRowKeys.map(key => Number(key));
+    if (ids.length === 0) return;
+    setDeletingSelected(true);
+    try {
+      await Promise.all(ids.map(id => deleteTransaction(id)));
+      setSelectedRowKeys([]);
+      await mutate(swrKey);
+    } finally {
+      setDeletingSelected(false);
+    }
+  };
+
+  const rowSelection = {
+    selectedRowKeys,
+    onChange: (newSelectedRowKeys: React.Key[]) => {
+      setSelectedRowKeys(newSelectedRowKeys);
+    },
   };
 
   const statusRender = getStatusTagRender(t);
@@ -327,8 +372,35 @@ const Transactions: React.FC = () => {
             >
               {t('constants.refresh')}
             </Button>
+            <Button
+              icon={<DownloadOutlined />}
+              disabled={downloadableSelected.length === 0}
+              onClick={handleDownloadSelected}
+            >
+              {t('analysis.downloadSelected')} ({downloadableSelected.length})
+            </Button>
+            <Popconfirm
+              title={t('techTasks.confirmDelete')}
+              onConfirm={handleDeleteSelected}
+              disabled={selectedRowKeys.length === 0}
+              okText={t('common.delete')}
+              okType="danger"
+              cancelText={t('common.cancel')}
+            >
+              <Button
+                danger
+                icon={<DeleteOutlined />}
+                disabled={selectedRowKeys.length === 0}
+                loading={deletingSelected}
+              >
+                {t('finance.del')} ({selectedRowKeys.length})
+              </Button>
+            </Popconfirm>
           </div>
           <Table
+            className="analysis-reports-table"
+            rowKey="id"
+            rowSelection={rowSelection}
             dataSource={transactions}
             columns={columnsTransactions}
             loading={loadingTransactions}
@@ -339,11 +411,13 @@ const Transactions: React.FC = () => {
               pageSizeOptions: ALL_PAGE_SIZES,
               showTotal: (total, range) =>
                 `${range[0]}–${range[1]} из ${total} операций`,
-              onChange: (page, size) =>
+              onChange: (page, size) => {
+                setSelectedRowKeys([]);
                 updateSearchParams(searchParams, setSearchParams, {
                   page: String(page),
                   size: String(size),
-                }),
+                });
+              },
             }}
           />
         </div>

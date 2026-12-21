@@ -1835,7 +1835,8 @@
       "atMoment": "As of (MSK)",
       "loyaltyProgramId": "Loyalty Program",
       "market": "Market"
-    }
+    },
+    "downloadSelected": "Download selected"
   },
   "roles": {
     "access": "Access rights management",
