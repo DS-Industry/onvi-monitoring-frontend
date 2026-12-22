@@ -42,15 +42,7 @@ const Timesheet: React.FC = () => {
     month: t('calendar.MONTH'),
     week: t('calendar.WEEK'),
     day: t('calendar.DAY'),
-    agenda: t('calendar.AGENDA'),
-    date: t('calendar.DATE', 'Date'),
-    time: t('calendar.TIME', 'Time'),
-    event: t('calendar.EVENT', 'Event'),
     showMore: (total: number) => `+ ${t('calendar.MORE', { count: total })}`,
-    noEventsInRange: t(
-      'calendar.NO_EVENTS',
-      'There are no events in this range'
-    ),
     work_week: t('calendar.WORK_WEEK', 'Work week'),
   };
 
@@ -279,6 +271,7 @@ const Timesheet: React.FC = () => {
             messages={messages}
             culture={currentLanguage}
             style={{ height: '100vh' }}
+            views={['month', 'week', 'day']}
             defaultView="month"
             onSelectEvent={handleSelectEvent}
             onSelectSlot={handleSelectSlot}
