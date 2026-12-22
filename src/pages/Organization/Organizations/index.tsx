@@ -71,7 +71,11 @@ const Organization: React.FC = () => {
           legalOptions.find(leg => leg.value === item.organizationType)?.name ||
           '-',
       }))
-      .sort((a, b) => a.id - b.id) || [];
+      .sort((a, b) =>
+        (a.name || '').localeCompare(b.name || '', 'ru', {
+          sensitivity: 'base',
+        })
+      ) || [];
 
   const [orgToEdit, setOrgToEdit] = useState<OrganizationType | null>(null);
   const [orgDocuments, setOrgDocuments] =

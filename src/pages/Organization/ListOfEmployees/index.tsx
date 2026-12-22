@@ -29,6 +29,23 @@ import { useUser } from '@/hooks/useUserStore';
 import GeneralFilters from '@/components/ui/Filter/GeneralFilters';
 import { getRoles } from '@/services/api/organization';
 
+const LATIN_NAME = /^[A-Za-z]/;
+
+function compareEmployeeNames(left: string, right: string): number {
+  const leftName = left.trim();
+  const rightName = right.trim();
+  const leftLatin = LATIN_NAME.test(leftName);
+  const rightLatin = LATIN_NAME.test(rightName);
+
+  if (leftLatin !== rightLatin) {
+    return leftLatin ? -1 : 1;
+  }
+
+  return leftName.localeCompare(rightName, leftLatin ? 'en' : 'ru', {
+    sensitivity: 'base',
+  });
+}
+
 const ListOfEmployees: React.FC = () => {
   const { t } = useTranslation();
   const [isModalOpenUpdate, setIsModalOpenUpdate] = useState(false);
@@ -98,7 +115,8 @@ const ListOfEmployees: React.FC = () => {
       createdAt: item.createAt
         ? new Date(item.createAt).toLocaleDateString('ru-RU')
         : 'N/A',
-    })) || [];
+    }))
+      .sort((a, b) => compareEmployeeNames(a.name, b.name)) || [];
 
   const handleUpdate = (rowId: number) => {
     setWorkerId(rowId);
@@ -266,7 +284,7 @@ const ListOfEmployees: React.FC = () => {
             pageSizeOptions: ALL_PAGE_SIZES,
             showSizeChanger: true,
             showTotal: (total, range) =>
-              `${range[0]}–${range[1]} из ${total} операций`,
+              `${range[0]}–${range[1]} из ${total} пользователей`,
             onChange: (page, size) =>
               updateSearchParams(searchParams, setSearchParams, {
                 page: String(page),
