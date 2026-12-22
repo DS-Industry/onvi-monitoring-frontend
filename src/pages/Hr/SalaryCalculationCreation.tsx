@@ -349,6 +349,8 @@ const SalaryCalculationCreation: React.FC = () => {
     {
       title: '',
       key: 'check',
+      width: 48,
+      fixed: 'left',
       render: (_, record) => (
         <input
           type="checkbox"
@@ -364,16 +366,22 @@ const SalaryCalculationCreation: React.FC = () => {
       title: t('hr.full'),
       dataIndex: 'name',
       key: 'name',
+      width: 220,
+      fixed: 'left',
     },
     {
       title: t('roles.position'),
       key: 'hrPosition',
+      width: 180,
+      fixed: 'left',
       render: (_, record) =>
         positions.find(pos => pos.value === record.hrPositionId)?.name || '',
     },
     {
       title: t('table.headers.monthCalculation'),
       key: 'billingMonth',
+      width: 140,
+      fixed: 'left',
       render: (_, record) =>
         record.billingMonth ? dayjs(record.billingMonth).format('MM.YYYY') : '',
     },
