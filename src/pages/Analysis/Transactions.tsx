@@ -21,6 +21,7 @@ import {
   DEFAULT_PAGE_SIZE,
 } from '@/utils/constants';
 import { updateSearchParams } from '@/utils/searchParamsUtils';
+import { createStoredZip } from '@/utils/storedZip';
 import { debounce } from 'lodash';
 
 const POS_PARAM_KEYS = ['posId', 'carWashPosId'] as const;
@@ -45,29 +46,34 @@ const readApplyParams = (
   return value as Record<string, unknown>;
 };
 
-const downloadReportFile = async (reportKey: string, userId: number) => {
+const reportFileName = (reportKey: string) =>
+  reportKey.endsWith('.xlsx') ? reportKey : `${reportKey}.xlsx`;
+
+const fetchReportBytes = async (reportKey: string, userId: number) => {
   const downloadUrl = `${import.meta.env.VITE_S3_CLOUD}/report/${userId}/${reportKey}`;
   const response = await fetch(downloadUrl);
   if (!response.ok) {
     throw new Error('download failed');
   }
-  const blob = await response.blob();
-  const signature = new Uint8Array(await blob.slice(0, 2).arrayBuffer());
-  const isXlsx = signature[0] === 0x50 && signature[1] === 0x4b;
-  if (!isXlsx) {
+  const bytes = new Uint8Array(await response.arrayBuffer());
+  if (bytes[0] !== 0x50 || bytes[1] !== 0x4b) {
     throw new Error('download failed');
   }
-  const objectUrl = URL.createObjectURL(blob);
+  return bytes;
+};
+
+const saveBytes = (bytes: Uint8Array, filename: string, mime: string) => {
+  const copy = new Uint8Array(bytes.byteLength);
+  copy.set(bytes);
+  const objectUrl = URL.createObjectURL(new Blob([copy.buffer], { type: mime }));
   const link = document.createElement('a');
   link.href = objectUrl;
-  link.download = reportKey.endsWith('.xlsx') ? reportKey : `${reportKey}.xlsx`;
+  link.download = filename;
   document.body.appendChild(link);
   link.click();
   link.remove();
   window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
 };
-
-const wait = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 
 const Transactions: React.FC = () => {
   const { t } = useTranslation();
@@ -224,20 +230,28 @@ const Transactions: React.FC = () => {
   const handleDownloadSelected = async () => {
     if (downloadableSelected.length === 0) return;
     setDownloadingSelected(true);
+    const downloaded: { name: string; data: Uint8Array }[] = [];
     let failed = 0;
     try {
-      for (const [index, item] of downloadableSelected.entries()) {
+      for (const item of downloadableSelected) {
         if (!item.reportKey) continue;
         try {
-          await downloadReportFile(item.reportKey, item.userId);
+          const data = await fetchReportBytes(item.reportKey, item.userId);
+          downloaded.push({ name: reportFileName(item.reportKey), data });
         } catch {
           failed += 1;
         }
-        if (index < downloadableSelected.length - 1) {
-          await wait(300);
-        }
       }
-      if (failed > 0) {
+      if (downloaded.length === 1) {
+        saveBytes(
+          downloaded[0].data,
+          downloaded[0].name,
+          'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+        );
+      } else if (downloaded.length > 1) {
+        saveBytes(createStoredZip(downloaded), 'reports.zip', 'application/zip');
+      }
+      if (failed > 0 || downloaded.length === 0) {
         showToast(t('analysis.ERROR'), 'error');
       }
     } finally {
