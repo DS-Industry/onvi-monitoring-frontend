@@ -87,6 +87,7 @@ const Transactions: React.FC = () => {
   const [deletingSelected, setDeletingSelected] = useState(false);
   const [downloadingSelected, setDownloadingSelected] = useState(false);
   const name = searchParams.get('name') || undefined;
+  const hasSearch = Boolean(name);
 
   const currentPage = Number(searchParams.get('page') || DEFAULT_PAGE);
   const pageSize = Number(searchParams.get('size') || DEFAULT_PAGE_SIZE);
@@ -131,17 +132,24 @@ const Transactions: React.FC = () => {
   }, [filter?.reports]);
 
   const swrKey = useMemo(
-    () => ['get-transactions', currentPage, pageSize],
-    [currentPage, pageSize]
+    () =>
+      hasSearch
+        ? ['get-transactions', 'all']
+        : ['get-transactions', currentPage, pageSize],
+    [hasSearch, currentPage, pageSize]
   );
 
   const { data: transactionData, isLoading: loadingTransactions } = useSWR(
     swrKey,
     () =>
-      getTransactions({
-        page: currentPage,
-        size: pageSize,
-      }),
+      getTransactions(
+        hasSearch
+          ? {}
+          : {
+              page: currentPage,
+              size: pageSize,
+            }
+      ),
     {
       revalidateOnFocus: false,
       revalidateOnReconnect: false,
@@ -195,7 +203,7 @@ const Transactions: React.FC = () => {
     return map;
   }, [posLookup]);
 
-  const transactions = useMemo(() => {
+  const mappedTransactions = useMemo(() => {
     return (
       transactionData?.transactions.map(item => ({
         ...item,
@@ -204,10 +212,26 @@ const Transactions: React.FC = () => {
           allReports.find(rep => rep.value === item.reportTemplateId)?.name ||
           '',
       })) || []
-    ).filter(item =>
-      item.reportTemplateId.toLowerCase().includes((name || '').toLowerCase())
     );
-  }, [allReports, t, transactionData?.transactions, name]);
+  }, [allReports, t, transactionData?.transactions]);
+
+  const filteredTransactions = useMemo(() => {
+    if (!name) return mappedTransactions;
+    const query = name.toLowerCase();
+    return mappedTransactions.filter(item =>
+      item.reportTemplateId.toLowerCase().includes(query)
+    );
+  }, [mappedTransactions, name]);
+
+  const transactions = useMemo(() => {
+    if (!hasSearch) return filteredTransactions;
+    const start = (currentPage - 1) * pageSize;
+    return filteredTransactions.slice(start, start + pageSize);
+  }, [filteredTransactions, hasSearch, currentPage, pageSize]);
+
+  const totalCount = hasSearch
+    ? filteredTransactions.length
+    : (transactionData?.count ?? 0);
 
   const handleDownload = (reportKey: string, id: number) => {
     const downloadUrl = `${import.meta.env.VITE_S3_CLOUD}/report/${id}/${reportKey}`;
@@ -465,7 +489,7 @@ const Transactions: React.FC = () => {
             pagination={{
               current: currentPage,
               pageSize: pageSize,
-              total: transactionData?.count,
+              total: totalCount,
               pageSizeOptions: ALL_PAGE_SIZES,
               showTotal: (total, range) =>
                 `${range[0]}–${range[1]} из ${total} операций`,
