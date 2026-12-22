@@ -757,6 +757,9 @@ const Articles: React.FC = () => {
       dataIndex: 'fintabloSyncStatus',
       width: '12%',
       editable: false,
+      onCell: () => ({
+        style: { overflow: 'hidden' },
+      }),
       render: (_: unknown, record: DataType) => (
         <Can
           requiredPermissions={[
@@ -788,7 +791,7 @@ const Articles: React.FC = () => {
     {
       title: t('marketing.operations'),
       dataIndex: 'operation',
-      width: '25%',
+      width: '30%',
       render: (_: unknown, record: DataType) => {
         const editable = isEditing(record);
         const isPaperTypeRestricted = isRestrictedPaperTypeId(
@@ -814,13 +817,13 @@ const Articles: React.FC = () => {
                   {editable ? (
                     <span className="flex space-x-4">
                       <AntDButton type="primary" onClick={cancel}>
-                        Отмена
+                        {t('actions.cancel')}
                       </AntDButton>
                       <AntDButton
                         onClick={() => save(record.key)}
                         loading={updatingManager}
                       >
-                        Сохранять
+                        {t('actions.save')}
                       </AntDButton>
                     </span>
                   ) : (
@@ -828,7 +831,7 @@ const Articles: React.FC = () => {
                       disabled={editingKey !== ''}
                       onClick={() => edit(record)}
                     >
-                      Редактировать
+                      {t('actions.edit')}
                     </Typography.Link>
                   )}
                 </div>

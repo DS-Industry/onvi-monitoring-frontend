@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Button, Tag } from 'antd';
+import { useRef, useState } from 'react';
+import { Button, Popover, Tag } from 'antd';
 import { useTranslation } from 'react-i18next';
 import {
   isFintabloSyncStatus,
@@ -7,6 +7,7 @@ import {
   shouldShowFintabloRetry,
   type FintabloSyncStatus,
 } from '@/services/api/finance/fintablo';
+import { resolveFintabloLastError } from './fintabloLastError';
 
 const STATUS_COLOR: Record<FintabloSyncStatus, string> = {
   pending: 'processing',
@@ -26,6 +27,34 @@ const STATUS_LABEL: Record<FintabloSyncStatus, string> = {
   pending: 'fintablo.syncPending',
   synced: 'fintablo.syncSynced',
   failed: 'fintablo.syncFailed',
+};
+
+const TruncatedErrorText = ({ text }: { text: string }) => {
+  const textRef = useRef<HTMLSpanElement>(null);
+  const [open, setOpen] = useState(false);
+
+  const isTruncated = () => {
+    const element = textRef.current;
+    return !!element && element.scrollWidth > element.clientWidth;
+  };
+
+  return (
+    <Popover
+      trigger="hover"
+      placement="bottomLeft"
+      mouseEnterDelay={0.15}
+      open={open}
+      onOpenChange={nextOpen => setOpen(nextOpen && isTruncated())}
+      content={<div className="max-w-xs text-sm text-text01">{text}</div>}
+    >
+      <span
+        ref={textRef}
+        className="block w-full min-w-0 self-stretch truncate text-xs text-text01"
+      >
+        {text}
+      </span>
+    </Popover>
+  );
 };
 
 const FinTabloSyncCell = ({
@@ -54,13 +83,27 @@ const FinTabloSyncCell = ({
     }
   };
 
+  const errorView = fintabloLastError
+    ? resolveFintabloLastError(fintabloLastError)
+    : null;
+  const errorText = errorView
+    ? errorView.kind === 'text'
+      ? errorView.text
+      : t(
+          errorView.key,
+          errorView.status ? { status: errorView.status } : undefined
+        )
+    : null;
+
   return (
-    <div className="flex flex-col items-start gap-1">
+    <div className="flex w-full min-w-0 flex-col items-start gap-1">
       <Tag color={STATUS_COLOR[fintabloSyncStatus]}>
         {t(STATUS_LABEL[fintabloSyncStatus])}
       </Tag>
-      {fintabloSyncStatus === 'failed' && fintabloLastError ? (
-        <span className="text-xs text-text01 break-all">{fintabloLastError}</span>
+      {fintabloSyncStatus === 'failed' && errorText ? (
+        <div className="w-full min-w-0 self-stretch">
+          <TruncatedErrorText text={errorText} />
+        </div>
       ) : null}
       {shouldShowFintabloRetry(fintabloSyncStatus, canRetry) ? (
         <Button
