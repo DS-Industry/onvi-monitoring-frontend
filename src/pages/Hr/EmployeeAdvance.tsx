@@ -223,12 +223,20 @@ const EmployeeAdvance: React.FC = () => {
     })) || [];
 
   const { data: countData } = useSWR(
-    ['get-payments-count', startPaymentDate, endPaymentDate, workerId],
+    [
+      'get-payments-count',
+      startPaymentDate,
+      endPaymentDate,
+      workerId,
+      posId,
+      user.organizationId,
+    ],
     () =>
       getPrepaymentsCount({
         startPaymentDate: startPaymentDate,
         endPaymentDate: endPaymentDate,
         hrWorkerId: workerId,
+        posId: posId,
         organizationId: user.organizationId,
       }),
     {
@@ -297,14 +305,18 @@ const EmployeeAdvance: React.FC = () => {
             startPaymentDate,
             endPaymentDate,
             workerId,
+            posId,
             currentPage,
             pageSize,
+            user.organizationId,
           ]);
           mutate([
             'get-payments-count',
             startPaymentDate,
             endPaymentDate,
             workerId,
+            posId,
+            user.organizationId,
           ]);
           newData.splice(index, 1, updatedItem);
           setData(newData);
@@ -346,14 +358,18 @@ const EmployeeAdvance: React.FC = () => {
               startPaymentDate,
               endPaymentDate,
               workerId,
+              posId,
               currentPage,
               pageSize,
+              user.organizationId,
             ]);
             mutate([
               'get-payments-count',
               startPaymentDate,
               endPaymentDate,
               workerId,
+              posId,
+              user.organizationId,
             ]);
             setSelectedRowKeys([]);
             if (selectedRowKeys.includes(editingKey)) {

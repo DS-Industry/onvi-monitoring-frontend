@@ -59,6 +59,7 @@ const ListOfEmployees: React.FC = () => {
   const name = searchParams.get('search') || undefined;
   const currentPage = Number(searchParams.get('page') || DEFAULT_PAGE);
   const pageSize = Number(searchParams.get('size') || DEFAULT_PAGE_SIZE);
+  const hasActiveFilters = Boolean(roleId || status || name);
 
   const { data: workerData, isLoading: loadingWorkers } = useSWR(
     user.organizationId
@@ -99,6 +100,35 @@ const ListOfEmployees: React.FC = () => {
       shouldRetryOnError: false,
     }
   );
+
+  // worker-count ignores role/status/search, so filtered total comes from the full filtered list.
+  const { data: filteredWorkers } = useSWR(
+    user.organizationId && hasActiveFilters
+      ? [
+          'get-workers-filtered-count',
+          user.organizationId,
+          roleId,
+          status,
+          name,
+        ]
+      : null,
+    () =>
+      getWorkers(Number(user.organizationId!)!, {
+        roleId: roleId,
+        status: status as StatusWorkers,
+        name: name,
+      }),
+    {
+      revalidateOnFocus: false,
+      revalidateOnReconnect: false,
+      keepPreviousData: true,
+      shouldRetryOnError: false,
+    }
+  );
+
+  const totalWorkers = hasActiveFilters
+    ? (filteredWorkers?.length ?? 0)
+    : (workerCount?.count ?? 0);
 
   const { data: rolesData } = useSWR([`get-role`], () => getRoles(), {
     revalidateOnFocus: false,
@@ -218,7 +248,7 @@ const ListOfEmployees: React.FC = () => {
           showEmp={true}
         />
         <GeneralFilters
-          count={workerCount?.count || 0}
+          count={totalWorkers}
           display={['count', 'search']}
         >
           <div>
@@ -237,6 +267,7 @@ const ListOfEmployees: React.FC = () => {
               onChange={value => {
                 updateSearchParams(searchParams, setSearchParams, {
                   roleId: value,
+                  page: DEFAULT_PAGE,
                 });
               }}
             />
@@ -262,6 +293,7 @@ const ListOfEmployees: React.FC = () => {
               onChange={value => {
                 updateSearchParams(searchParams, setSearchParams, {
                   status: value,
+                  page: DEFAULT_PAGE,
                 });
               }}
             />
@@ -280,7 +312,7 @@ const ListOfEmployees: React.FC = () => {
           pagination={{
             current: currentPage,
             pageSize: pageSize,
-            total: workerCount?.count,
+            total: totalWorkers,
             pageSizeOptions: ALL_PAGE_SIZES,
             showSizeChanger: true,
             showTotal: (total, range) =>
