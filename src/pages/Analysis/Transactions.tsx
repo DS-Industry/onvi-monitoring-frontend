@@ -5,6 +5,7 @@ import {
 } from '@/services/api/reports';
 import { getPoses } from '@/services/api/equipment';
 import { getPlacement } from '@/services/api/device';
+import { useToast } from '@/components/context/useContext';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import useSWR, { mutate } from 'swr';
@@ -20,6 +21,7 @@ import {
   DEFAULT_PAGE_SIZE,
 } from '@/utils/constants';
 import { updateSearchParams } from '@/utils/searchParamsUtils';
+import { createStoredZip } from '@/utils/storedZip';
 import { debounce } from 'lodash';
 
 const POS_PARAM_KEYS = ['posId', 'carWashPosId'] as const;
@@ -44,8 +46,38 @@ const readApplyParams = (
   return value as Record<string, unknown>;
 };
 
+const reportFileName = (reportKey: string) =>
+  reportKey.endsWith('.xlsx') ? reportKey : `${reportKey}.xlsx`;
+
+const fetchReportBytes = async (reportKey: string, userId: number) => {
+  const downloadUrl = `${import.meta.env.VITE_S3_CLOUD}/report/${userId}/${reportKey}`;
+  const response = await fetch(downloadUrl);
+  if (!response.ok) {
+    throw new Error('download failed');
+  }
+  const bytes = new Uint8Array(await response.arrayBuffer());
+  if (bytes[0] !== 0x50 || bytes[1] !== 0x4b) {
+    throw new Error('download failed');
+  }
+  return bytes;
+};
+
+const saveBytes = (bytes: Uint8Array, filename: string, mime: string) => {
+  const copy = new Uint8Array(bytes.byteLength);
+  copy.set(bytes);
+  const objectUrl = URL.createObjectURL(new Blob([copy.buffer], { type: mime }));
+  const link = document.createElement('a');
+  link.href = objectUrl;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
+};
+
 const Transactions: React.FC = () => {
   const { t } = useTranslation();
+  const { showToast } = useToast();
   const [searchParams, setSearchParams] = useSearchParams();
   const [searchValue, setSearchValue] = useState('');
   const [deletingTransactionId, setDeletingTransactionId] = useState<
@@ -53,6 +85,7 @@ const Transactions: React.FC = () => {
   >(null);
   const [selectedRowKeys, setSelectedRowKeys] = useState<React.Key[]>([]);
   const [deletingSelected, setDeletingSelected] = useState(false);
+  const [downloadingSelected, setDownloadingSelected] = useState(false);
   const name = searchParams.get('name') || undefined;
 
   const currentPage = Number(searchParams.get('page') || DEFAULT_PAGE);
@@ -194,12 +227,36 @@ const Transactions: React.FC = () => {
     [selectedTransactions, t]
   );
 
-  const handleDownloadSelected = () => {
-    downloadableSelected.forEach(item => {
-      if (item.reportKey) {
-        handleDownload(item.reportKey, item.userId);
+  const handleDownloadSelected = async () => {
+    if (downloadableSelected.length === 0) return;
+    setDownloadingSelected(true);
+    const downloaded: { name: string; data: Uint8Array }[] = [];
+    let failed = 0;
+    try {
+      for (const item of downloadableSelected) {
+        if (!item.reportKey) continue;
+        try {
+          const data = await fetchReportBytes(item.reportKey, item.userId);
+          downloaded.push({ name: reportFileName(item.reportKey), data });
+        } catch {
+          failed += 1;
+        }
       }
-    });
+      if (downloaded.length === 1) {
+        saveBytes(
+          downloaded[0].data,
+          downloaded[0].name,
+          'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+        );
+      } else if (downloaded.length > 1) {
+        saveBytes(createStoredZip(downloaded), 'reports.zip', 'application/zip');
+      }
+      if (failed > 0 || downloaded.length === 0) {
+        showToast(t('analysis.ERROR'), 'error');
+      }
+    } finally {
+      setDownloadingSelected(false);
+    }
   };
 
   const handleDeleteTransaction = async (transactionId: number) => {
@@ -375,6 +432,7 @@ const Transactions: React.FC = () => {
             <Button
               icon={<DownloadOutlined />}
               disabled={downloadableSelected.length === 0}
+              loading={downloadingSelected}
               onClick={handleDownloadSelected}
             >
               {t('analysis.downloadSelected')} ({downloadableSelected.length})
