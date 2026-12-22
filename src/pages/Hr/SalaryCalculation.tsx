@@ -89,6 +89,7 @@ const EditableCell: React.FC<React.PropsWithChildren<EditableCellProps>> = ({
   dataIndex,
   inputType,
   children,
+  style,
   ...restProps
 }) => {
   const form = Form.useFormInstance();
@@ -121,7 +122,12 @@ const EditableCell: React.FC<React.PropsWithChildren<EditableCellProps>> = ({
   return (
     <td
       {...restProps}
-      style={{ paddingLeft: '9px', paddingTop: '10px', paddingBottom: '10px' }}
+      style={{
+        ...style,
+        paddingLeft: '9px',
+        paddingTop: '10px',
+        paddingBottom: '10px',
+      }}
     >
       {editing ? (
         <Form.Item name={dataIndex} style={{ margin: 0 }}>
@@ -424,6 +430,7 @@ const SalaryCalculation: React.FC = () => {
     onChange: (newSelectedRowKeys: React.Key[]) => {
       setSelectedRowKeys(newSelectedRowKeys);
     },
+    fixed: true,
   };
 
   const columnsSalaryCalculation = [
@@ -431,12 +438,16 @@ const SalaryCalculation: React.FC = () => {
       title: t('hr.full'),
       dataIndex: 'name',
       key: 'name',
+      width: 220,
+      fixed: 'left' as const,
       editable: false,
     },
     {
       title: t('roles.position'),
       dataIndex: 'hrPosition',
       key: 'hrPosition',
+      width: 180,
+      fixed: 'left' as const,
       render: (value: string) => value || '-',
       editable: false,
     },
@@ -444,6 +455,8 @@ const SalaryCalculation: React.FC = () => {
       title: t('table.headers.monthCalculation'),
       dataIndex: 'billingMonth',
       key: 'billingMonth',
+      width: 140,
+      fixed: 'left' as const,
       render: (_: unknown, record: DataType) =>
         record.billingMonth ? dayjs(record.billingMonth).format('MM.YYYY') : '',
       editable: false,
