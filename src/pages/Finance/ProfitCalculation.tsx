@@ -348,9 +348,9 @@ const ProfitCalculation: React.FC = () => {
 
   const columns: ColumnsType<ProfitItem> = [
     { title: t('finance.id'), dataIndex: 'id', key: 'id', sorter: (a, b) => a.id - b.id },
-    { title: t('finance.month'), dataIndex: 'month', key: 'month' },
-    { title: t('finance.city'), dataIndex: 'city', key: 'city' },
-    { title: t('finance.carWash'), dataIndex: 'carWashName', key: 'carWashName' },
+    { title: t('finance.month'), dataIndex: 'month', key: 'month', render: (value: string) => value || '—' },
+    { title: t('finance.city'), dataIndex: 'city', key: 'city', render: (value: string) => value || '—' },
+    { title: t('finance.carWash'), dataIndex: 'carWashName', key: 'carWashName', render: (value: string) => value || '—' },
     {
       title: t('finance.revenue'),
       dataIndex: 'revenue',
@@ -430,7 +430,7 @@ const ProfitCalculation: React.FC = () => {
             {file.name}
           </button>
         ) : (
-          '-'
+          '—'
         ),
     },
     ...(canEditReports
