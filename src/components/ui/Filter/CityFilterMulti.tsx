@@ -120,7 +120,7 @@ const CityFilterMulti: React.FC<CityFilterMultiProps> = ({
   return (
     <div className={className}>
       <label className="block mb-1 text-sm font-medium text-gray-700">
-        {label ?? t('pos.city')}
+        {label ?? t('filters.city.label')}
       </label>
       <Select
         mode="multiple"

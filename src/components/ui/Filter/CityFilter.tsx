@@ -43,7 +43,7 @@ const CityFilter: React.FC<CityFilterProps> = ({
   return (
     <div className="w-full sm:w-80">
       <label className="block mb-1 text-sm font-medium text-gray-700">
-        {t('pos.city')}
+        {t('filters.city.label')}
       </label>
       <Select
         showSearch

@@ -102,7 +102,7 @@ const EmployeesFilter: React.FC<EmployeesFilterProps> = ({
               <div className="mt-4">
                 <div className="flex flex-col sm:flex-row sm:flex-wrap gap-4">
                   <div className="flex flex-col w-full sm:w-80">
-                    <Text>{t('pos.city')}</Text>
+                    <Text>{t('filters.city.label')}</Text>
                     <Select
                       className="w-full"
                       value={getParam(searchParams, 'city', '*')}

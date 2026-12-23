@@ -215,13 +215,13 @@ const ConsumptionRate: React.FC = () => {
       >
         <div className="w-full sm:w-80">
           <label className="block mb-1 text-sm font-medium text-gray-700">
-            {t('pos.city')}
+            {t('filters.city.label')}
           </label>
           <Select
             showSearch
             allowClear={false}
             className="w-full"
-            placeholder={t('chemical.select')}
+            placeholder={t('filters.city.placeholder')}
             value={getParam(searchParams, 'city', '') || null}
             onChange={(value: string | undefined) => {
               updateSearchParamsPersisted(searchParams, setSearchParams, {
