@@ -33,7 +33,7 @@ const FilterLoyalty: React.FC<FilterLoyaltyProps> = ({
   };
 
   const statusOptions = [
-    { label: t('tables.ACTIVE'), value: LoyaltyProgramStatus.ACTIVE },
+    { label: t('marketingLoyalty.statuses.ACTIVE'), value: LoyaltyProgramStatus.ACTIVE },
     { label: t('tables.PAUSE'), value: LoyaltyProgramStatus.PAUSE },
   ];
 

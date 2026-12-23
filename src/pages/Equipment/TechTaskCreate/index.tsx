@@ -85,8 +85,10 @@ const TechTaskCreate: React.FC = () => {
         item.status === 'ACTIVE'
           ? t(`tables.In Progress`)
           : item.status === 'FINISHED'
-            ? t(`tables.Done`)
-            : t(`tables.${item.status}`),
+            ? t('techTasks.statuses.FINISHED')
+            : t(`techTasks.statuses.${item.status}`, {
+                defaultValue: t(`tables.${item.status}`),
+              }),
     })) || [];
 
   const renderStatus = getStatusTagRender(t);

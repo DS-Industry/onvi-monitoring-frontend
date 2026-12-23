@@ -107,7 +107,9 @@ const MarketingLoyalty: React.FC = () => {
   const loyaltyPrograms =
     loyaltyProgramsData?.data?.map(item => ({
       ...item.props,
-      status: t(`tables.${item.props.status}`) as LoyaltyProgramStatus,
+      status: (item.props.status === LoyaltyProgramStatus.ACTIVE
+        ? t('marketingLoyalty.statuses.ACTIVE')
+        : t(`tables.${item.props.status}`)) as LoyaltyProgramStatus,
     })) || [];
 
   const statusRender = getStatusTagRender(t);

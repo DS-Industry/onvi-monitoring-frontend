@@ -113,7 +113,9 @@ const TechTasks: React.FC = () => {
       data?.techTaskReadAll?.map(item => ({
         ...item,
         type: t(`tables.${item.type}`),
-        status: t(`tables.${item.status}`),
+        status: t(`techTasks.statuses.${item.status}`, {
+          defaultValue: t(`tables.${item.status}`),
+        }),
       })) || [],
     [data, t]
   );
