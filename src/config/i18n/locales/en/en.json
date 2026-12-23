@@ -326,6 +326,10 @@
     "save": "Save",
     "name": "Name",
     "status": "Status",
+    "statuses": {
+      "ACTIVE": "ACTIVE",
+      "DELETED": "DELETED"
+    },
     "type": "Type",
     "createdAt": "Created at",
     "ownerId": "Owner ID",
@@ -2646,7 +2650,14 @@
     "paused": "Paused",
     "returned": "Returned",
     "finished": "Finished",
-    "overdue": "Overdue", 
+    "overdue": "Overdue",
+    "statuses": {
+      "ACTIVE": "ACTIVE",
+      "FINISHED": "FINISHED",
+      "OVERDUE": "OVERDUE",
+      "RETURNED": "RETURNED",
+      "PAUSE": "PAUSE"
+    },
     "templateCompletion": "Template Completion",
     "noTemplates": "No templates available",
     "complete": "Complete",
@@ -2816,6 +2827,9 @@
     "selected": "Selected bonuses",
     "createNew": "Create a new one",
     "moreDetails": "More details",
+    "statuses": {
+      "ACTIVE": "ACTIVE"
+    },
     "branches": "Branches",
     "numberOfBranches": "Number of branches",
     "numberOfClients": "Number of clients",

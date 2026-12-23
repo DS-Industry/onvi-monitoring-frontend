@@ -177,6 +177,7 @@ export function getStatusTagRender(t: TFunction) {
   return (status: string): React.ReactNode => {
     const greenStatuses = [
       t('tables.FINISHED'),
+      t('techTasks.statuses.FINISHED'),
       t('tables.SENT'),
       t('tables.In Progress'),
       t('analysis.PROGRESS'),
@@ -185,6 +186,7 @@ export function getStatusTagRender(t: TFunction) {
 
     const redStatuses = [
       t('tables.OVERDUE'),
+      t('techTasks.statuses.OVERDUE'),
       t('tables.INACTIVE'),
       t('tables.Done'),
       t('tables.PAUSE'),
@@ -193,10 +195,14 @@ export function getStatusTagRender(t: TFunction) {
       t('tables.BLOCKED'),
       t('tables.DRAFT'),
       t('tables.DELETED'),
+      t('organizations.statuses.DELETED'),
     ];
 
     const orangeStatuses = [
       t('tables.ACTIVE'),
+      t('organizations.statuses.ACTIVE'),
+      t('marketingLoyalty.statuses.ACTIVE'),
+      t('techTasks.statuses.ACTIVE'),
       t('tables.SAVE'),
       t('tables.SAVED'),
       t('tables.VERIFICATE'),
