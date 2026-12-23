@@ -363,8 +363,11 @@ const Articles: React.FC = () => {
   const user = useUser();
   const userPermissions = usePermissions();
 
+  const groupRaw = searchParams.get('group');
   const groupParam =
-    (searchParams.get('group') as ManagerPaperGroup) || undefined;
+    groupRaw && groupRaw !== '*'
+      ? (groupRaw as ManagerPaperGroup)
+      : undefined;
   const posIdParam = Number(searchParams.get('posId')) || undefined;
   const paperTypeIdParam = Number(searchParams.get('paperTypeId')) || undefined;
   const userIdParam = Number(searchParams.get('userId')) || undefined;

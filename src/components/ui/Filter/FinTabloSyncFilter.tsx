@@ -9,9 +9,11 @@ const FinTabloSyncFilter: React.FC = () => {
   const { t } = useTranslation();
   const [searchParams, setSearchParams] = useSearchParams();
 
-  const handleChange = (val: string) => {
+  const fintabloSync = getParam(searchParams, 'fintabloSync', '*');
+
+  const handleChange = (val: string | undefined) => {
     updateSearchParams(searchParams, setSearchParams, {
-      fintabloSync: val === '*' ? '' : val,
+      fintabloSync: !val || val === '*' ? undefined : val,
       page: DEFAULT_PAGE,
     });
   };
@@ -29,9 +31,9 @@ const FinTabloSyncFilter: React.FC = () => {
       </label>
       <Select
         showSearch
-        allowClear={false}
+        allowClear={fintabloSync !== '*'}
         placeholder={t('fintablo.syncFilter')}
-        value={getParam(searchParams, 'fintabloSync', '*')}
+        value={fintabloSync}
         onChange={handleChange}
         className="w-full"
         options={options}

@@ -63,6 +63,8 @@ type GeneralFiltersProps = {
   persistKeys?: PersistedFilterKey[];
   onReset?: () => void;
   autoSetDefaultDateRange?: boolean;
+  employeeAllowClear?: boolean;
+  dateAllowClear?: boolean;
 };
 
 const GeneralFilters: React.FC<GeneralFiltersProps> = ({
@@ -89,6 +91,8 @@ const GeneralFilters: React.FC<GeneralFiltersProps> = ({
   persistKeys,
   onReset,
   autoSetDefaultDateRange = true,
+  employeeAllowClear = true,
+  dateAllowClear = true,
 }) => {
   const { t } = useTranslation();
   const persistedKeysSignature = [
@@ -169,7 +173,9 @@ const GeneralFilters: React.FC<GeneralFiltersProps> = ({
                 {shouldShow('pos') && <PosFilter />}
                 {shouldShow('device') && <DeviceFilter />}
                 {shouldShow('warehouse') && <WarehouseFilter />}
-                {shouldShow('employee') && <EmployeeFilter />}
+                {shouldShow('employee') && (
+                  <EmployeeFilter allowClear={employeeAllowClear} />
+                )}
                 {shouldShow('phone') && <PhoneFilter />}
                 {shouldShow('userType') && <UserTypeFilter />}
                 {shouldShow('tagIds') && <TagsFilter />}
@@ -180,7 +186,9 @@ const GeneralFilters: React.FC<GeneralFiltersProps> = ({
               </div>
 
               <div className="flex flex-wrap">
-                {shouldShow('dateTime') && <DateTimeFilter />}
+                {shouldShow('dateTime') && (
+                  <DateTimeFilter allowClear={dateAllowClear} />
+                )}
               </div>
 
               <div className="flex flex-wrap items-center gap-4 mt-4">

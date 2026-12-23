@@ -195,7 +195,7 @@ const OverheadCosts: React.FC = () => {
           </label>
           <Select
             showSearch
-            allowClear={false}
+            allowClear
             placeholder={t('warehouse.notSel')}
             className="w-full sm:w-80"
             options={categories.map(item => ({
