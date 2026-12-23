@@ -311,6 +311,10 @@
     "save": "Сохранить",
     "name": "Наименование",
     "status": "Статус",
+    "statuses": {
+      "ACTIVE": "Действующая",
+      "DELETED": "Удалена"
+    },
     "type": "Тип",
     "createdAt": "Создана",
     "ownerId": "ID владельца",
@@ -722,8 +726,8 @@
     "actions": "Действия",
     "reportFailure": "Заявить о поломке",
     "status": "Статус",
-    "new": "Новый",
-    "resolved": "Решен",
+    "new": "Новая",
+    "resolved": "Исправлена",
     "paymentDevice": "Платежное устройство",
     "idlePeriod": "Период простоя"
   },
@@ -2663,6 +2667,13 @@
     "returned": "Возвращена",
     "finished": "Завершена",
     "overdue": "Просрочена",
+    "statuses": {
+      "ACTIVE": "Действующая",
+      "FINISHED": "Выполнена",
+      "OVERDUE": "Просрочена",
+      "RETURNED": "Возвращена",
+      "PAUSE": "Приостановлена"
+    },
     "templateCompletion": "Заполнение шаблонов",
     "noTemplates": "Шаблоны недоступны",
     "complete": "Завершить",
@@ -2832,6 +2843,9 @@
     "selected": "Выбранные бонусы",
     "createNew": "Создай новый",
     "moreDetails": "Подробнее",
+    "statuses": {
+      "ACTIVE": "Действующая"
+    },
     "branches": "Филиалов",
     "numberOfBranches": "Количество филиалов",
     "numberOfClients": "Количество клиентов",

@@ -68,7 +68,12 @@ const Organization: React.FC = () => {
           const fullName = `${owner?.name || ''} ${owner?.surname || ''}`.trim();
           return fullName || '—';
         })(),
-        organizationStatus: t(`tables.${item.organizationStatus}`),
+        organizationStatus: t(
+          `organizations.statuses.${item.organizationStatus}`,
+          {
+            defaultValue: t(`tables.${item.organizationStatus}`),
+          }
+        ),
         organizationType:
           legalOptions.find(leg => leg.value === item.organizationType)?.name ||
           '—',
@@ -218,7 +223,8 @@ const Organization: React.FC = () => {
       key: 'actions',
       render: (_: unknown, record: OrganizationType) => (
         <div className="flex items-center">
-          {allowed && record.organizationStatus === t(`tables.ACTIVE`) && (
+          {allowed &&
+            record.organizationStatus === t('organizations.statuses.ACTIVE') && (
             <Tooltip title={t('actions.edit')}>
               <Button
                 type="text"
@@ -230,7 +236,8 @@ const Organization: React.FC = () => {
               />
             </Tooltip>
           )}
-          {canUpdateOrg && record.organizationStatus !== t(`tables.DELETED`) && (
+          {canUpdateOrg &&
+            record.organizationStatus !== t('organizations.statuses.DELETED') && (
             <Tooltip title={t('fintablo.open')}>
               <Button
                 type="text"
