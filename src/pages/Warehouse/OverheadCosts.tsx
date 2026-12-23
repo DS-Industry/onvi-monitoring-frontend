@@ -1,5 +1,6 @@
 import React, { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
+import { formatPaginationTotal } from '@/utils/paginationTotal';
 import useSWR from 'swr';
 import {
   getAllStockLevels,
@@ -238,7 +239,7 @@ const OverheadCosts: React.FC = () => {
             pageSizeOptions: ALL_PAGE_SIZES,
             showSizeChanger: true,
             showTotal: (total, range) =>
-              `${range[0]}-${range[1]} of ${total} items`,
+              formatPaginationTotal(t, total, range, 'leftovers'),
             onChange: (page, size) => {
               updateSearchParams(searchParams, setSearchParams, {
                 page: String(page),
