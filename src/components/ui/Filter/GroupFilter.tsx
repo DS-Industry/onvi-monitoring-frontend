@@ -9,9 +9,11 @@ const GroupFilter: React.FC = () => {
   const { t } = useTranslation();
   const [searchParams, setSearchParams] = useSearchParams();
 
-  const handleChange = (val: string) => {
+  const group = getParam(searchParams, 'group', '*');
+
+  const handleChange = (val: string | undefined) => {
     updateSearchParams(searchParams, setSearchParams, {
-      group: val,
+      group: !val || val === '*' ? undefined : val,
       page: DEFAULT_PAGE,
     });
   };
@@ -31,9 +33,9 @@ const GroupFilter: React.FC = () => {
       </label>
       <Select
         showSearch
-        allowClear={false}
+        allowClear={group !== '*'}
         placeholder={t('finance.group')}
-        value={getParam(searchParams, 'group', '*')}
+        value={group}
         onChange={handleChange}
         className="w-full"
         options={groupsData}

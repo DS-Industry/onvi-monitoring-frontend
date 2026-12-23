@@ -6,7 +6,11 @@ import dayjs, { Dayjs } from 'dayjs';
 import { getParam, updateSearchParams } from '@/utils/searchParamsUtils';
 import { DEFAULT_PAGE } from '@/utils/constants.ts';
 
-const DateTimeFilter: React.FC = () => {
+type DateTimeFilterProps = {
+  allowClear?: boolean;
+};
+
+const DateTimeFilter: React.FC<DateTimeFilterProps> = ({ allowClear = true }) => {
   const { t } = useTranslation();
   const [searchParams, setSearchParams] = useSearchParams();
 
@@ -93,12 +97,14 @@ const DateTimeFilter: React.FC = () => {
       <Space size="middle" direction="horizontal" className='flex flex-wrap'>
         <div className="flex flex-row gap-1">
           <DatePicker
+            allowClear={allowClear}
             value={startDate}
             format="YYYY-MM-DD"
             onChange={handleStartDateChange}
             placeholder={t('filters.dateTime.startDate')}
           />
           <TimePicker
+            allowClear={allowClear}
             value={startDate}
             format="HH:mm"
             onChange={handleStartTimeChange}
@@ -108,12 +114,14 @@ const DateTimeFilter: React.FC = () => {
 
         <div className="flex flex-row gap-1">
           <DatePicker
+            allowClear={allowClear}
             value={endDate}
             format="YYYY-MM-DD"
             onChange={handleEndDateChange}
             placeholder={t('filters.dateTime.endDate')}
           />
           <TimePicker
+            allowClear={allowClear}
             value={endDate}
             format="HH:mm"
             onChange={handleEndTimeChange}

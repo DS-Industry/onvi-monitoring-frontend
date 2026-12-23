@@ -33,9 +33,11 @@ const PaperTypeFilter: React.FC = () => {
     type: item.props.type,
   })) || []).sort((a, b) => a.name.localeCompare(b.name));
 
-  const handleChange = (val: string) => {
+  const paperTypeId = getParam(searchParams, 'paperTypeId', '*');
+
+  const handleChange = (val: string | undefined) => {
     updateSearchParams(searchParams, setSearchParams, {
-      paperTypeId: val === '*' ? undefined : val, 
+      paperTypeId: !val || val === '*' ? undefined : val,
       page: DEFAULT_PAGE,
     });
   };
@@ -55,9 +57,9 @@ const PaperTypeFilter: React.FC = () => {
       </label>
       <Select
         showSearch
-        allowClear={false}
+        allowClear={paperTypeId !== '*'}
         placeholder={t('finance.article')}
-        value={getParam(searchParams, "paperTypeId", "*")} 
+        value={paperTypeId}
         onChange={handleChange}
         loading={isLoading}
         className="w-full"
