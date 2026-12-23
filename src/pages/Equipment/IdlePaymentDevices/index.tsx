@@ -66,7 +66,13 @@ const IdlePaymentDevices: React.FC = () => {
   const dateEnd = searchParams.get('dateEnd') || dayjs().endOf('day').format('YYYY-MM-DDTHH:mm');
   const cityIds = useMemo(() => parseIdsParam(searchParams, 'cityIds'), [searchParams.get('cityIds')]);
   const posIds = useMemo(() => parseIdsParam(searchParams, 'posIds'), [searchParams.get('posIds')]);
-  const downtimeTypeParam = searchParams.get('downtimeType') as DowntimeType | null;
+  const downtimeTypeParam = searchParams.get('downtimeType');
+  const downtimeType =
+    downtimeTypeParam && downtimeTypeParam !== 'all'
+      ? (downtimeTypeParam as DowntimeType)
+      : downtimeTypeParam === 'all'
+        ? undefined
+        : DowntimeType.COIN;
   const currentPage = Number(searchParams.get('page') || DEFAULT_PAGE);
   const pageSize = Number(searchParams.get('size') || DEFAULT_PAGE_SIZE);
 
@@ -76,7 +82,8 @@ const IdlePaymentDevices: React.FC = () => {
   const [columnSortOrder, setColumnSortOrder] = useState<SortOrder>(null);
 
   useEffect(() => {
-    if (!searchParams.get('downtimeType')) {
+    const currentType = searchParams.get('downtimeType');
+    if (!currentType) {
       updateSearchParams(searchParams, setSearchParams, {
         downtimeType: DowntimeType.COIN,
         page: String(DEFAULT_PAGE),
@@ -89,12 +96,12 @@ const IdlePaymentDevices: React.FC = () => {
       dateStart,
       dateEnd,
       organizationId: user.organizationId,
-      downtimeType: downtimeTypeParam || DowntimeType.COIN,
+      downtimeType,
     };
     if (cityIds.length) params.placementIds = cityIds;
     if (posIds.length) params.posIds = posIds;
     return params;
-  }, [dateStart, dateEnd, cityIds, posIds, downtimeTypeParam, user.organizationId]);
+  }, [dateStart, dateEnd, cityIds, posIds, downtimeType, user.organizationId]);
 
   const { data: response, isLoading } = useSWR(
     ['idle-payment-devices', queryParams],
@@ -117,19 +124,18 @@ const IdlePaymentDevices: React.FC = () => {
     return result;
   }, [response]);
 
-  const handleDowntimeTypeChange = (value: DowntimeType) => {
+  const handleDowntimeTypeChange = (value: DowntimeType | undefined) => {
     // «Пост» has no child-channel sort — hide filter and clear its state.
     if (value === DowntimeType.DEVICE) {
       setChildHoursSort('none');
     }
     updateSearchParams(searchParams, setSearchParams, {
-      downtimeType: value,
+      downtimeType: value ?? 'all',
       page: String(DEFAULT_PAGE),
     });
   };
 
-  const showChildHoursSort =
-    (downtimeTypeParam || DowntimeType.COIN) !== DowntimeType.DEVICE;
+  const showChildHoursSort = downtimeType !== DowntimeType.DEVICE;
 
   const handlePageChange = (page: number, size: number) => {
     updateSearchParams(searchParams, setSearchParams, {
@@ -167,8 +173,8 @@ const IdlePaymentDevices: React.FC = () => {
     setExpandedRowKeys(expandableDeviceIds);
   };
 
-  const handleChildHoursSortChange = (value: ChildHoursSort) => {
-    setChildHoursSort(value);
+  const handleChildHoursSortChange = (value: ChildHoursSort | undefined) => {
+    setChildHoursSort(value ?? 'none');
     setColumnSortOrder(null);
   };
 
@@ -337,9 +343,10 @@ const IdlePaymentDevices: React.FC = () => {
               {t('downtime.downtimeType')}
             </label>
             <Select
+              allowClear
               placeholder={t('constants.all')}
               className="w-full"
-              value={downtimeTypeParam || DowntimeType.COIN}
+              value={downtimeType}
               onChange={handleDowntimeTypeChange}
               options={[
                 { label: t('downtime.coin'), value: DowntimeType.COIN },
@@ -356,6 +363,7 @@ const IdlePaymentDevices: React.FC = () => {
               </label>
               <Select
                 className="w-full"
+                allowClear={childHoursSort !== 'none'}
                 value={childHoursSort}
                 onChange={handleChildHoursSortChange}
                 options={[

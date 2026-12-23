@@ -574,6 +574,8 @@ const MonthlyExpanse: React.FC = () => {
         <GeneralFilters
           count={managerPeriods.length}
           display={['dateTime', 'employee', 'count']}
+          employeeAllowClear={false}
+          dateAllowClear={false}
         />
 
         <div className="mt-5">

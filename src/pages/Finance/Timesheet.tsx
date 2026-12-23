@@ -155,8 +155,8 @@ const Timesheet: React.FC = () => {
 
   // Transform shifts data to calendar events
   const calendarEvents = useMemo(() => {
-    // If shiftsData is the direct array:
-    if (!shiftsData || !Array.isArray(shiftsData) || !employees) {
+    // SWR keepPreviousData leaves the last POS shifts after the filter is cleared.
+    if (!posId || !shiftsData || !Array.isArray(shiftsData) || !employees) {
       return [];
     }
 
@@ -184,7 +184,7 @@ const Timesheet: React.FC = () => {
         },
       };
     });
-  }, [shiftsData, poses, employees]);
+  }, [posId, shiftsData, poses, employees]);
 
   const handleSelectEvent = (event: (typeof calendarEvents)[0]) => {
     if (event.resource?.type === TypeWorkDay.WORKING) {
@@ -210,7 +210,8 @@ const Timesheet: React.FC = () => {
           <label className="text-sm text-text02">{t('analysis.posId')}</label>
           <Select
             className="w-full sm:w-80"
-            placeholder="Выберите объект"
+            allowClear
+            placeholder={t('filters.pos.placeholder')}
             options={poses}
             value={posId}
             onChange={value => {
