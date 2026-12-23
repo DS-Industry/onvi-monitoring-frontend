@@ -448,7 +448,7 @@ const SalaryCalculation: React.FC = () => {
       key: 'hrPosition',
       width: 180,
       fixed: 'left' as const,
-      render: (value: string) => value || '-',
+      render: (value: string) => value || '—',
       editable: false,
     },
     {
@@ -458,7 +458,7 @@ const SalaryCalculation: React.FC = () => {
       width: 140,
       fixed: 'left' as const,
       render: (_: unknown, record: DataType) =>
-        record.billingMonth ? dayjs(record.billingMonth).format('MM.YYYY') : '',
+        record.billingMonth ? dayjs(record.billingMonth).format('MM.YYYY') : '—',
       editable: false,
     },
     {
@@ -486,6 +486,8 @@ const SalaryCalculation: React.FC = () => {
       title: t('hr.numberOfShiftsWorked'),
       dataIndex: 'numberOfShiftsWorked',
       key: 'numberOfShiftsWorked',
+      render: (value: number | null | undefined) =>
+        value == null ? '—' : value,
       editable: false,
     },
     {
@@ -544,6 +546,7 @@ const SalaryCalculation: React.FC = () => {
       title: t('equipment.comment'),
       dataIndex: 'comment',
       key: 'comment',
+      render: (value: string | null | undefined) => value || '—',
       editable: true,
     },
     {

@@ -114,40 +114,46 @@ const CorporateClients: React.FC = () => {
         title: t('corporateClients.name'),
         dataIndex: 'name',
         key: 'name',
-        render: (text: string, record: CorporateClientResponse) => (
-          <Link
-            to={{
-              pathname: '/marketing/corporate-clients/profile',
-              search: `?clientId=${record.id}`,
-            }}
-            className="text-blue-500 hover:text-blue-700 font-semibold"
-          >
-            {text}
-          </Link>
-        ),
+        render: (text: string, record: CorporateClientResponse) =>
+          text ? (
+            <Link
+              to={{
+                pathname: '/marketing/corporate-clients/profile',
+                search: `?clientId=${record.id}`,
+              }}
+              className="text-blue-500 hover:text-blue-700 font-semibold"
+            >
+              {text}
+            </Link>
+          ) : (
+            '—'
+          ),
       },
       {
         title: t('corporateClients.inn'),
         dataIndex: 'inn',
         key: 'inn',
+        render: (value: string) => value || '—',
       },
       {
         title: t('corporateClients.address'),
         dataIndex: 'address',
         key: 'address',
         ellipsis: true,
+        render: (value: string) => value || '—',
       },
       {
         title: t('corporateClients.ownerPhone'),
         dataIndex: 'ownerPhone',
         key: 'ownerPhone',
+        render: (value: string) => value || '—',
       },
       {
         title: t('corporateClients.dateRegistered'),
         dataIndex: 'dateRegistered',
         key: 'dateRegistered',
         render: (date: string) => {
-          if (!date) return '-';
+          if (!date) return '—';
           return new Date(date).toLocaleDateString();
         },
       },
@@ -162,17 +168,21 @@ const CorporateClients: React.FC = () => {
         key: 'actions',
         render: (_: any, record: CorporateClientResponse) => (
           <Can requiredPermissions={[{ action: 'delete', subject: 'LTYProgram' }]} userPermissions={userPermissions}>
-            {allowed => allowed && (
-              <Button
-                type="link"
-                onClick={() => {
-                  setSelectedClient(record);
-                  setDrawerOpen(true);
-                }}
-              >
-                {t('actions.edit')}
-              </Button>
-            )}
+            {allowed =>
+              allowed ? (
+                <Button
+                  type="link"
+                  onClick={() => {
+                    setSelectedClient(record);
+                    setDrawerOpen(true);
+                  }}
+                >
+                  {t('actions.edit')}
+                </Button>
+              ) : (
+                '—'
+              )
+            }
           </Can>
         ),
       }

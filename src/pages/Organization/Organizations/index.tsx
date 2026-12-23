@@ -63,9 +63,11 @@ const Organization: React.FC = () => {
     data
       ?.map(item => ({
         ...item,
-        ownerName:
-          `${workersData?.find(work => work.id === item.ownerId)?.name || '-'} ${workersData?.find(work => work.id === item.ownerId)?.surname || ''}` ||
-          '-',
+        ownerName: (() => {
+          const owner = workersData?.find(work => work.id === item.ownerId);
+          const fullName = `${owner?.name || ''} ${owner?.surname || ''}`.trim();
+          return fullName || '—';
+        })(),
         organizationStatus: t(
           `organizations.statuses.${item.organizationStatus}`,
           {
@@ -74,7 +76,7 @@ const Organization: React.FC = () => {
         ),
         organizationType:
           legalOptions.find(leg => leg.value === item.organizationType)?.name ||
-          '-',
+          '—',
       }))
       .sort((a, b) =>
         (a.name || '').localeCompare(b.name || '', 'ru', {
@@ -160,11 +162,13 @@ const Organization: React.FC = () => {
       title: t('table.columns.address'),
       dataIndex: 'address',
       key: 'address',
+      render: (value: string) => value || '—',
     },
     {
       title: t('table.columns.name'),
       dataIndex: 'name',
       key: 'name',
+      render: (value: string) => value || '—',
     },
     {
       title: t('table.columns.status'),

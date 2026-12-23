@@ -302,7 +302,7 @@ const ChemicalConsumption: React.FC = () => {
       return {
         category: t(`chemicalNames.${code}`, name),
         fact: row[`${name}, ${suffixMap.fact}`] || 0,
-        time: row[`${name}, ${suffixMap.time}`] || '-',
+        time: row[`${name}, ${suffixMap.time}`] || '—',
         recalculated: row[`${name}, ${suffixMap.recalc}`] || 0,
       };
     });
@@ -319,7 +319,7 @@ const ChemicalConsumption: React.FC = () => {
         totals[code]!.fact += parseValueToNumber(row[`${name}, ${suffixMap.fact}`]);
         totals[code]!.recalculated += parseValueToNumber(row[`${name}, ${suffixMap.recalc}`]);
         const timeValue = row[`${name}, ${suffixMap.time}`];
-        if (timeValue && timeValue !== '-' && timeValue !== '') {
+        if (timeValue && timeValue !== '-' && timeValue !== '—' && timeValue !== '') {
           totals[code]!.timeSeconds += parseTimeToSeconds(timeValue);
         }
       });
@@ -338,7 +338,10 @@ const ChemicalConsumption: React.FC = () => {
       return {
         category: t(`chemicalNames.${code}`, name),
         fact: totals[code]!.fact,
-        time: formatSecondsToTime(totals[code]!.timeSeconds),
+        time:
+          formatSecondsToTime(totals[code]!.timeSeconds) === '-'
+            ? '—'
+            : formatSecondsToTime(totals[code]!.timeSeconds),
         recalculated: totals[code]!.recalculated,
         chartDataFact: chartDataFact.length > 0 ? chartDataFact : undefined,
         chartDataRecalculated: chartDataRecalculated.length > 0 ? chartDataRecalculated : undefined,
@@ -358,7 +361,7 @@ const ChemicalConsumption: React.FC = () => {
         if (record.key === 'total') {
           return <strong style={{ color: 'black', fontWeight: 'bold' }}>{t('finance.total')}</strong>;
         }
-        return text;
+        return text || '—';
       },
     },
   ];
@@ -369,6 +372,7 @@ const ChemicalConsumption: React.FC = () => {
       dataIndex: 'category',
       key: 'category',
       width: 150,
+      render: (value: string) => value || '—',
     },
     {
       title: t('chemicalConsumption.fact'),
@@ -399,7 +403,10 @@ const ChemicalConsumption: React.FC = () => {
       title: t('chemicalConsumption.time'),
       dataIndex: 'time',
       key: 'time',
-      render: (value: string | number) => formatTimeDisplay(value),
+      render: (value: string | number) => {
+        const formatted = formatTimeDisplay(value);
+        return !formatted || formatted === '-' ? '—' : formatted;
+      },
       align: 'right',
       width: 100,
     },
@@ -411,6 +418,7 @@ const ChemicalConsumption: React.FC = () => {
       dataIndex: 'category',
       key: 'category',
       width: 150,
+      render: (value: string) => value || '—',
     },
     {
       title: t('chemicalConsumption.fact'),
@@ -441,7 +449,10 @@ const ChemicalConsumption: React.FC = () => {
       title: t('chemicalConsumption.time'),
       dataIndex: 'time',
       key: 'time',
-      render: (value: string | number) => formatTimeDisplay(value),
+      render: (value: string | number) => {
+        const formatted = formatTimeDisplay(value);
+        return !formatted || formatted === '-' ? '—' : formatted;
+      },
       align: 'right',
       width: 100,
     },

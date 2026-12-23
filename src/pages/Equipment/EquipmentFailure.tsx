@@ -182,14 +182,16 @@ const EquipmentFailure: React.FC = () => {
     data
       ?.map((item: Incident) => ({
         ...item,
-        posName: posData?.find(pos => pos.id === item.posId)?.name || '-',
+        posName: posData?.find(pos => pos.id === item.posId)?.name || '—',
         workerName:
           (() => {
             const worker = workerData?.find(work => work.id === item.workerId);
-            return worker ? `${worker.name} ${worker.surname}` : '-';
+            return worker
+              ? `${worker.name || ''} ${worker.surname || ''}`.trim() || '—'
+              : '—';
           })(),
         programName:
-          programs.find(prog => prog.value === item.programId)?.name || '-',
+          programs.find(prog => prog.value === item.programId)?.name || '—',
       })) || [];
 
   const reasons: { label: string; value: number }[] =
@@ -452,51 +454,57 @@ const EquipmentFailure: React.FC = () => {
       title: t('equipment.device'),
       dataIndex: 'objectName',
       key: 'objectName',
+      render: (value: string) => value || '—',
     },
     {
       title: t('equipment.equipmentType'),
       dataIndex: 'equipmentKnotTypeDevice',
       key: 'equipmentKnotTypeDevice',
-      render: (value: string) => <div>{value ? value : '-'}</div>,
+      render: (value: string) => <div>{value ? value : '—'}</div>,
     },
     {
       title: t('equipment.knot'),
       dataIndex: 'equipmentKnot',
       key: 'equipmentKnot',
-      render: (value: string) => <div>{value ? value : '-'}</div>,
+      render: (value: string) => <div>{value ? value : '—'}</div>,
     },
     {
       title: t('equipment.problem'),
       dataIndex: 'incidentName',
       key: 'incidentName',
-      render: (value: string) => <div>{value ? value : '-'}</div>,
+      render: (value: string) => <div>{value ? value : '—'}</div>,
     },
     {
       title: t('equipment.cause'),
       dataIndex: 'incidentReason',
       key: 'incidentReason',
-      render: (value: string) => <div>{value ? value : '-'}</div>,
+      render: (value: string) => <div>{value ? value : '—'}</div>,
     },
     {
       title: t('equipment.measures'),
       dataIndex: 'incidentSolution',
       key: 'incidentSolution',
-      render: (value: string) => <div>{value ? value : '-'}</div>,
+      render: (value: string) => <div>{value ? value : '—'}</div>,
     },
     {
       title: t('equipment.time'),
       dataIndex: 'repair',
       key: 'repair',
+      render: (value: string | number | null | undefined) =>
+        value == null || value === '' ? '—' : value,
     },
     {
       title: t('equipment.simple'),
       dataIndex: 'downtime',
       key: 'downtime',
+      render: (value: string | number | null | undefined) =>
+        value == null || value === '' ? '—' : value,
     },
     {
       title: t('equipment.comment'),
       dataIndex: 'comment',
       key: 'comment',
+      render: (value: string) => value || '—',
     },
     {
       title: t('equipment.program'),
