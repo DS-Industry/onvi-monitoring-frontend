@@ -2455,7 +2455,8 @@
       "placeholder": "Select Warehouse"
     },
     "city": {
-      "placeholder": "Select City"
+      "label": "Region",
+      "placeholder": "Select region"
     },
     "country": {
       "placeholder": "Select country"
