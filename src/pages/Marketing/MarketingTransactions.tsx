@@ -243,6 +243,7 @@ const MarketingTransactions: React.FC = () => {
       dataIndex: 'id',
       key: 'id',
       width: 80,
+      fixed: 'left',
       render: (id: number) => `#${id}`,
     },
     {
@@ -250,7 +251,36 @@ const MarketingTransactions: React.FC = () => {
       dataIndex: 'transactionId',
       key: 'transactionId',
       width: 200,
+      fixed: 'left',
       render: (transactionId: string | null) => transactionId || '—',
+    },
+    {
+      title: t('marketingTransactions.columns.card'),
+      key: 'card',
+      width: 120,
+      fixed: 'left',
+      render: (_, record) => {
+        if (!record.card) return '—';
+        return (
+          <span
+            role="button"
+            tabIndex={0}
+            className="cursor-pointer text-primary02 hover:underline"
+            onClick={e => {
+              e.stopPropagation();
+              navigate(`/marketing/cards/card/${record.card!.id}?from=orders`);
+            }}
+            onKeyDown={e => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.stopPropagation();
+                navigate(`/marketing/cards/card/${record.card!.id}?from=orders`);
+              }
+            }}
+          >
+            {record.card.number || '—'}
+          </span>
+        );
+      },
     },
     {
       title: t('marketingTransactions.columns.orderDate'),
@@ -284,33 +314,6 @@ const MarketingTransactions: React.FC = () => {
             <div>{record.client.name || '—'}</div>
             <div className="text-text02 text-sm">{record.client.phone || '—'}</div>
           </div>
-        );
-      },
-    },
-    {
-      title: t('marketingTransactions.columns.card'),
-      key: 'card',
-      width: 120,
-      render: (_, record) => {
-        if (!record.card) return '—';
-        return (
-          <span
-            role="button"
-            tabIndex={0}
-            className="cursor-pointer text-primary02 hover:underline"
-            onClick={e => {
-              e.stopPropagation();
-              navigate(`/marketing/cards/card/${record.card!.id}?from=orders`);
-            }}
-            onKeyDown={e => {
-              if (e.key === 'Enter' || e.key === ' ') {
-                e.stopPropagation();
-                navigate(`/marketing/cards/card/${record.card!.id}?from=orders`);
-              }
-            }}
-          >
-            {record.card.number || '—'}
-          </span>
         );
       },
     },
@@ -567,6 +570,7 @@ const MarketingTransactions: React.FC = () => {
               rowKey="id"
               loading={ordersLoading}
               expandable={{
+                fixed: true,
                 expandedRowRender: (record) => expandedRowRender(record),
                 expandedRowKeys,
                 onExpand: (expanded, record) => {

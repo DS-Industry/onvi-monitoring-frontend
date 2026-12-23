@@ -194,11 +194,15 @@ const Cards: React.FC = () => {
       title: t('table.columns.id') || 'ID',
       dataIndex: 'id',
       key: 'id',
+      width: 80,
+      fixed: 'left' as const,
     },
     {
       title: t('marketing.cardNumber'),
       dataIndex: 'number',
       key: 'number',
+      width: 140,
+      fixed: 'left' as const,
       render: (text: string, record: (typeof dataSource)[0]) => {
         const params = new URLSearchParams();
         if (loyaltyProgramValue) {
@@ -220,6 +224,8 @@ const Cards: React.FC = () => {
       title: t('marketing.uniqueCardNumber'),
       dataIndex: 'unqNumber',
       key: 'unqNumber',
+      width: 160,
+      fixed: 'left' as const,
       render: (value: string) => value || '—',
     },
     {
