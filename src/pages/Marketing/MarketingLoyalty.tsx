@@ -153,10 +153,10 @@ const MarketingLoyalty: React.FC = () => {
                   }}
                   className="text-blue-500 hover:text-blue-700 font-semibold"
                 >
-                  {text}
+                  {text || '—'}
                 </Link>
               ) : (
-                <span className="text-gray-700">{text}</span>
+                <span className="text-gray-700">{text || '—'}</span>
               )}
             </Can>
           );
@@ -206,11 +206,15 @@ const MarketingLoyalty: React.FC = () => {
         title: t('marketingLoyalty.numberOfBranches'),
         dataIndex: 'connectedPoses',
         key: 'connectedPoses',
+        render: (value: number | null | undefined) =>
+          value == null ? '—' : value,
       },
       {
         title: t('marketingLoyalty.numberOfClients'),
         dataIndex: 'engagedClients',
         key: 'engagedClients',
+        render: (value: number | null | undefined) =>
+          value == null ? '—' : value,
       },
       {
         title: t('constants.actions'),
@@ -219,11 +223,11 @@ const MarketingLoyalty: React.FC = () => {
         render: (_: any, record) => {
           const isOwner = record.ownerOrganizationId === user.organizationId;
 
-          if (!isOwner) return null;
+          if (!isOwner) return '—';
 
           return (
             <Can requiredPermissions={[{ action: 'create', subject: 'LTYProgram' }]} userPermissions={userPermissions}>
-              {allowed => allowed && (
+              {allowed => allowed ? (
                 <Space>
                   <Popconfirm
                     title={t('techTasks.confirmDelete')}
@@ -237,6 +241,8 @@ const MarketingLoyalty: React.FC = () => {
                     </Button>
                   </Popconfirm>
                 </Space>
+              ) : (
+                '—'
               )}
             </Can>
           );

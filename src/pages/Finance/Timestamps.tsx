@@ -110,6 +110,7 @@ const Timestamps: React.FC = () => {
       title: t('equipment.device'),
       dataIndex: 'deviceName',
       key: 'deviceName',
+      render: (value: string) => value || '—',
     },
     {
       title: t('routes.collection'),
@@ -147,14 +148,14 @@ const Timestamps: React.FC = () => {
       dataIndex: 'oldTookMoneyTime',
       key: 'oldTookMoneyTime',
       render: (val: Date) =>
-        val ? dayjs(val).format('DD.MM.YYYY HH:mm:ss') : '-',
+        val ? dayjs(val).format('DD.MM.YYYY HH:mm:ss') : '—',
     },
     {
       title: t('table.headers.dateCurrent'),
       dataIndex: 'tookMoneyTime',
       key: 'tookMoneyTime',
       render: (val: Date) =>
-        val ? dayjs(val).format('DD.MM.YYYY HH:mm:ss') : '-',
+        val ? dayjs(val).format('DD.MM.YYYY HH:mm:ss') : '—',
     },
   ];
 

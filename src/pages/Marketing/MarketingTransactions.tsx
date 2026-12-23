@@ -196,8 +196,8 @@ const MarketingTransactions: React.FC = () => {
       id: oper.id,
       operDate: dateRender(oper.operDate.toString()),
       loadDate: dateRender(oper.loadDate.toString()),
-      typeName: oper.type?.name || '-',
-      signOper: oper.type?.signOper || '-',
+      typeName: oper.type?.name || '—',
+      signOper: oper.type?.signOper || '—',
       sum: oper.sum,
       comment: oper.comment,
     }));
@@ -250,7 +250,7 @@ const MarketingTransactions: React.FC = () => {
       dataIndex: 'transactionId',
       key: 'transactionId',
       width: 200,
-      render: (transactionId: string | null) => transactionId || '-',
+      render: (transactionId: string | null) => transactionId || '—',
     },
     {
       title: t('marketingTransactions.columns.orderDate'),
@@ -264,7 +264,7 @@ const MarketingTransactions: React.FC = () => {
       key: 'client',
       width: 180,
       render: (_, record) => {
-        if (!record.client) return '-';
+        if (!record.client) return '—';
         return (
           <div
             role="button"
@@ -281,8 +281,8 @@ const MarketingTransactions: React.FC = () => {
               }
             }}
           >
-            <div>{record.client.name}</div>
-            <div className="text-text02 text-sm">{record.client.phone}</div>
+            <div>{record.client.name || '—'}</div>
+            <div className="text-text02 text-sm">{record.client.phone || '—'}</div>
           </div>
         );
       },
@@ -292,7 +292,7 @@ const MarketingTransactions: React.FC = () => {
       key: 'card',
       width: 120,
       render: (_, record) => {
-        if (!record.card) return '-';
+        if (!record.card) return '—';
         return (
           <span
             role="button"
@@ -309,7 +309,7 @@ const MarketingTransactions: React.FC = () => {
               }
             }}
           >
-            {record.card.number}
+            {record.card.number || '—'}
           </span>
         );
       },
@@ -319,8 +319,8 @@ const MarketingTransactions: React.FC = () => {
       key: 'pos',
       width: 120,
       render: (_, record) => {
-        if (!record.pos) return '-';
-        return record.pos.name;
+        if (!record.pos) return '—';
+        return record.pos.name || '—';
       },
     },
     {
@@ -328,12 +328,12 @@ const MarketingTransactions: React.FC = () => {
       key: 'device',
       width: 180,
       render: (_, record) => {
-        if (!record.device) return '-';
+        if (!record.device) return '—';
         return (
           <div>
-            <div>{record.device.name}</div>
+            <div>{record.device.name || '—'}</div>
             <div className="text-text02 text-sm">
-              {record.device.carWashDeviceType?.name || '-'}
+              {record.device.carWashDeviceType?.name || '—'}
             </div>
           </div>
         );
@@ -344,13 +344,15 @@ const MarketingTransactions: React.FC = () => {
       dataIndex: 'platform',
       key: 'platform',
       width: 100,
+      render: (value: string) => value || '—',
     },
     {
       title: t('marketingTransactions.columns.contractType'),
       dataIndex: 'contractType',
       key: 'contractType',
       width: 120,
-      render: (contractType: ContractType) => translateContractType(contractType),
+      render: (contractType: ContractType) =>
+        contractType ? translateContractType(contractType) : '—',
     },
     {
       title: t('marketingTransactions.full'),
@@ -411,7 +413,9 @@ const MarketingTransactions: React.FC = () => {
               {t('marketingTransactions.refund')}
             </Button>
           </Popconfirm>
-        ) : null,
+        ) : (
+          '—'
+        ),
     },
   ];
 
@@ -445,7 +449,10 @@ const MarketingTransactions: React.FC = () => {
       dataIndex: 'signOper',
       key: 'signOper',
       width: 120,
-      render: (signOper: SignOper | string) => translateSignOper(signOper as SignOper),
+      render: (signOper: SignOper | string) =>
+        !signOper || signOper === '—'
+          ? '—'
+          : translateSignOper(signOper as SignOper),
     },
     {
       title: t('marketingTransactions.expandedColumns.amount'),

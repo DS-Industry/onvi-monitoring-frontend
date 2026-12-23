@@ -193,9 +193,9 @@ const MyReports: React.FC = () => {
 
   const columns: ColumnsType<MyReportItem> = [
     { title: t('finance.id'), dataIndex: 'id', key: 'id', sorter: (a, b) => a.id - b.id },
-    { title: t('finance.month'), dataIndex: 'month', key: 'month' },
-    { title: t('finance.city'), dataIndex: 'region', key: 'region' },
-    { title: t('finance.carWash'), dataIndex: 'posName', key: 'posName' },
+    { title: t('finance.month'), dataIndex: 'month', key: 'month', render: (value: string) => value || '—' },
+    { title: t('finance.city'), dataIndex: 'region', key: 'region', render: (value: string) => value || '—' },
+    { title: t('finance.carWash'), dataIndex: 'posName', key: 'posName', render: (value: string) => value || '—' },
     { title: t('finance.revenue'), dataIndex: 'revenue', key: 'revenue', render: currencyRender },
     { title: t('finance.expense'), dataIndex: 'expenditure', key: 'expenditure', render: currencyRender },
     {
@@ -209,19 +209,19 @@ const MyReports: React.FC = () => {
       title: t('finance.profitabilityPercent'),
       dataIndex: 'percentProfitability',
       key: 'percentProfitability',
-      render: (val: number) => `${val.toFixed(2)}%`,
+      render: (val: number) => (val == null ? '—' : `${val.toFixed(2)}%`),
     },
     {
       title: t('finance.profitPercent'),
       dataIndex: 'percentReturnAssets',
       key: 'percentReturnAssets',
-      render: (val: number) => `${val.toFixed(2)}%`,
+      render: (val: number) => (val == null ? '—' : `${val.toFixed(2)}%`),
     },
     {
       title: t('finance.partnerShare'),
       dataIndex: 'percentPartner',
       key: 'percentPartner',
-      render: (val: number) => `${val.toFixed(2)}%`,
+      render: (val: number) => (val == null ? '—' : `${val.toFixed(2)}%`),
     },
     { title: t('finance.dividendSum'), dataIndex: 'sumPartner', key: 'sumPartner', render: currencyRender },
     {
@@ -247,7 +247,7 @@ const MyReports: React.FC = () => {
             {value.split('/').pop() || value}
           </button>
         ) : (
-          '-'
+          '—'
         ),
     },
   ];

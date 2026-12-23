@@ -172,45 +172,54 @@ const Clients: React.FC = () => {
         title: t('marketing.type'),
         dataIndex: 'contractType',
         key: 'contractType',
-        render: (text: ContractType) => (
-          <>
-            {ContractType[text] === ContractType.CORPORATE
-              ? t('marketing.legal')
-              : t('marketing.physical')}
-          </>
-        ),
+        render: (text: ContractType) =>
+          text ? (
+            <>
+              {ContractType[text] === ContractType.CORPORATE
+                ? t('marketing.legal')
+                : t('marketing.physical')}
+            </>
+          ) : (
+            '—'
+          ),
       },
       {
         title: t('marketing.name'),
         dataIndex: 'name',
         key: 'name',
-        render: (text: string, record: ClientsResponse) => (
-          <Link
-            to={{
-              pathname: '/marketing/clients/profile',
-              search: `?userId=${record.id}`,
-            }}
-            className="text-blue-500 hover:text-blue-700 font-semibold"
-          >
-            {text}
-          </Link>
-        ),
+        render: (text: string, record: ClientsResponse) =>
+          text ? (
+            <Link
+              to={{
+                pathname: '/marketing/clients/profile',
+                search: `?userId=${record.id}`,
+              }}
+              className="text-blue-500 hover:text-blue-700 font-semibold"
+            >
+              {text}
+            </Link>
+          ) : (
+            '—'
+          ),
       },
       {
         title: t('profile.telephone'),
         dataIndex: 'phone',
         key: 'phone',
+        render: (value: string) => value || '—',
       },
       {
         title: t('constants.status'),
         dataIndex: 'status',
         key: 'status',
+        render: (value: string) => value || '—',
       },
 
       {
         title: t('equipment.comment'),
         dataIndex: 'comment',
         key: 'comment',
+        render: (value: string) => value || '—',
       },
       ...(canUpdate
         ? [
