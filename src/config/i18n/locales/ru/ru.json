@@ -2451,7 +2451,8 @@
       "placeholder": "Выберите склад"
     },
     "city": {
-      "placeholder": "Выберите город"
+      "label": "Регион",
+      "placeholder": "Выберите регион"
     },
     "country": {
       "placeholder": "Выберите страну"
