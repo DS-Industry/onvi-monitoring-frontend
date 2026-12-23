@@ -1,5 +1,6 @@
 import React, { useState, useCallback, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
+import { formatPaginationTotal } from '@/utils/paginationTotal';
 import { useSearchParams } from 'react-router-dom';
 import {
   Table,
@@ -400,7 +401,7 @@ const PromoCodesTab: React.FC<PromoCodesTabProps> = ({
           total: promocodesData?.total || 0,
           pageSizeOptions: ALL_PAGE_SIZES,
           showTotal: (total, range) =>
-            `${range[0]}-${range[1]} of ${total} items`,
+            formatPaginationTotal(t, total, range, 'promocodes'),
           onChange: (page, size) => {
             updateSearchParams(searchParams, setSearchParams, {
               page: String(page),

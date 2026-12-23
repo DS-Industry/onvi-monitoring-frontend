@@ -1,5 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
+import { formatPaginationTotal } from '@/utils/paginationTotal';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Table, Button, Drawer } from 'antd';
 import { PlusOutlined } from '@ant-design/icons';
@@ -181,7 +182,7 @@ const ExpenseReport: React.FC = () => {
           total: totalCount,
           pageSizeOptions: ALL_PAGE_SIZES,
           showTotal: (total, range) =>
-            `${range[0]}-${range[1]} of ${total} items`,
+            formatPaginationTotal(t, total, range, 'reports'),
           onChange: (page, size) => {
             updateSearchParams(searchParams, setSearchParams, {
               page: String(page),

@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { formatPaginationTotal } from '@/utils/paginationTotal';
 import useSWR from 'swr';
 import { getPoses, getWorkers } from '@/services/api/equipment';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
@@ -350,7 +351,7 @@ const Collection: React.FC = () => {
             showSizeChanger: true,
             pageSizeOptions: ALL_PAGE_SIZES,
             showTotal: (total, range) =>
-              `${range[0]}-${range[1]} of ${total} items`,
+              formatPaginationTotal(t, total, range, 'collections'),
             onChange: (page, size) => {
               updateSearchParams(searchParams, setSearchParams, {
                 page: String(page),

@@ -38,6 +38,7 @@ import {
   DEFAULT_PAGE_SIZE,
 } from '@/utils/constants';
 import { useTranslation } from 'react-i18next';
+import { formatPaginationTotal } from '@/utils/paginationTotal';
 import { useUser } from '@/hooks/useUserStore';
 
 const DepositDevices: React.FC = () => {
@@ -523,7 +524,7 @@ const DepositDevices: React.FC = () => {
             total: totalPosesCount,
             pageSizeOptions: ALL_PAGE_SIZES,
             showTotal: (total, range) =>
-              `${range[0]}-${range[1]} of ${total} items`,
+              formatPaginationTotal(t, total, range, 'objects'),
             onChange: (page, size) => {
               updateSearchParams(searchParams, setSearchParams, {
                 page: String(page),
