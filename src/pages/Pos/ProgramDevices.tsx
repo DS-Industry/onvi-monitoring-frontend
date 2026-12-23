@@ -4,6 +4,7 @@ import { Table, Select } from 'antd';
 import { getProgramPos, Program, ProgramDetail, TurningType } from '@/services/api/pos';
 import { useLocation, useSearchParams, Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { formatPaginationTotal } from '@/utils/paginationTotal';
 import GeneralFilters from '@/components/ui/Filter/GeneralFilters';
 import BackToStation from './components/BackToStation';
 import ColumnSelector from '@/components/ui/Table/ColumnSelector';
@@ -274,8 +275,8 @@ const ProgramDevices: React.FC = () => {
             pageSize: pageSize,
             total: totalCount,
             pageSizeOptions: ALL_PAGE_SIZES,
-            showTotal: (_total, range) =>
-              `${range[0]}-${range[1]} of ${totalCount} devices`,
+            showTotal: (total, range) =>
+              formatPaginationTotal(t, total, range, 'devices'),
             onChange: (page, size) => {
               updateSearchParams(searchParams, setSearchParams, {
                 page: String(page),

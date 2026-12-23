@@ -2461,6 +2461,27 @@
     },
     "excess": "Excess"
   },
+  "pagination": {
+    "range": "{{from}}-{{to}} of {{total}} {{unit}}",
+    "units": {
+      "objects_one": "object",
+      "objects_other": "objects",
+      "devices_one": "device",
+      "devices_other": "devices",
+      "collections_one": "collection",
+      "collections_other": "collections",
+      "operations_one": "operation",
+      "operations_other": "operations",
+      "reports_one": "report",
+      "reports_other": "reports",
+      "promocodes_one": "promocode",
+      "promocodes_other": "promocodes",
+      "positions_one": "position",
+      "positions_other": "positions",
+      "leftovers_one": "leftover",
+      "leftovers_other": "leftovers"
+    }
+  },
   "corporateClients": {
     "inn": "INN",
     "address": "Address",

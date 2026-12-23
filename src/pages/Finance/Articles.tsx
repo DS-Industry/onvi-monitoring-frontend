@@ -7,6 +7,7 @@ import {
   DeleteOutlined,
 } from '@ant-design/icons';
 import { useTranslation } from 'react-i18next';
+import { formatPaginationTotal } from '@/utils/paginationTotal';
 import SearchDropdownInput from '@/components/ui/Input/SearchDropdownInput';
 import useSWR, { mutate } from 'swr';
 import { getPoses, getWorkers } from '@/services/api/equipment';
@@ -1335,7 +1336,7 @@ const Articles: React.FC = () => {
                   showSizeChanger: true,
                   pageSizeOptions: ALL_PAGE_SIZES,
                   showTotal: (total, range) =>
-                    `${range[0]}-${range[1]} of ${total} items`,
+                    formatPaginationTotal(t, total, range, 'operations'),
                   onChange: (page, size) => {
                     updateSearchParams(searchParams, setSearchParams, {
                       page: String(page),

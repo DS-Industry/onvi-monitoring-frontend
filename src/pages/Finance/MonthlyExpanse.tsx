@@ -7,6 +7,7 @@ import type { ColumnsType } from 'antd/es/table';
 import dayjs from 'dayjs';
 import React, { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { formatPaginationTotal } from '@/utils/paginationTotal';
 import useSWR from 'swr';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useUser } from '@/hooks/useUserStore';
@@ -593,7 +594,7 @@ const MonthlyExpanse: React.FC = () => {
                 total: totalCount,
                 pageSizeOptions: ALL_PAGE_SIZES,
                 showTotal: (total, range) =>
-                  `${range[0]}-${range[1]} of ${total} items`,
+                  formatPaginationTotal(t, total, range, 'reports'),
                 onChange: (page, size) => {
                   updateSearchParams(searchParams, setSearchParams, {
                     page: String(page),
