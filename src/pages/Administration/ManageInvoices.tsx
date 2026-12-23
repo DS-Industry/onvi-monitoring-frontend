@@ -95,7 +95,7 @@ const ManageInvoices: React.FC = () => {
       dataIndex: 'dueDate',
       key: 'dueDate',
       render: (value: string) =>
-        value ? new Date(value).toLocaleDateString() : '',
+        value ? new Date(value).toLocaleDateString() : '—',
     },
     {
       title: t('subscriptions.status'),
@@ -122,7 +122,7 @@ const ManageInvoices: React.FC = () => {
       dataIndex: 'invoiceLink',
       key: 'invoiceLink',
       render: (value?: string | null) => {
-        if (!value) return null;
+        if (!value) return '—';
         const base = import.meta.env.VITE_S3_CLOUD || '';
         const href =
           value.startsWith('http://') || value.startsWith('https://')
@@ -152,7 +152,9 @@ const ManageInvoices: React.FC = () => {
         const isPaid = statusUpper === 'PAID';
         const isDraft = statusUpper === 'DRAFT';
 
-        if (record.id == null) return null;
+        if (record.id == null) return '—';
+
+        if (isPaid && !isDraft) return '—';
 
         return (
           <Space size="small">
@@ -268,7 +270,7 @@ const ManageInvoices: React.FC = () => {
       key: 'nextBillingAt',
       width: 150,
       render: (value: string | null) =>
-        value ? new Date(value).toLocaleDateString() : '',
+        value ? new Date(value).toLocaleDateString() : '—',
     },
     {
       title: t('subscriptions.status'),
@@ -298,8 +300,7 @@ const ManageInvoices: React.FC = () => {
       key: 'actions',
       width: 160,
       render: (_, record) => {
-        if (!overdueOnly) return null;
-
+        if (!overdueOnly) return '—';
 
         const hasNonPaidInvoice =
           record.invoices &&
@@ -307,7 +308,7 @@ const ManageInvoices: React.FC = () => {
             inv => inv.status && inv.status.toUpperCase() !== 'PAID' && inv.status.toUpperCase() !== 'CANCELLED'
           );
 
-        if (hasNonPaidInvoice) return null;
+        if (hasNonPaidInvoice) return '—';
 
         return (
           <button

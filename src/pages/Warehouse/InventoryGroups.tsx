@@ -212,7 +212,7 @@ const InventoryGroups: React.FC = () => {
             />
           );
         }
-        return text;
+        return text || '—';
       },
     },
     {
@@ -234,7 +234,7 @@ const InventoryGroups: React.FC = () => {
             />
           );
         }
-        return text || '-';
+        return text || '—';
       },
     },
     {
@@ -273,7 +273,7 @@ const InventoryGroups: React.FC = () => {
             userPermissions={userPermissions}
           >
             {allowed =>
-              allowed && (
+              allowed ? (
                 <Tooltip title={t('routes.edit')}>
                   <Button
                     type="text"
@@ -283,6 +283,8 @@ const InventoryGroups: React.FC = () => {
                     onClick={() => startEditing(record)}
                   />
                 </Tooltip>
+              ) : (
+                '—'
               )
             }
           </Can>
