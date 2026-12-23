@@ -38,21 +38,26 @@ const OverheadCosts: React.FC = () => {
         title: t('routes.nomenclature'),
         dataIndex: 'nomenclatureName',
         key: 'nomenclatureName',
+        render: (value: string) => value || '—',
       },
       {
         title: t('warehouse.category'),
         dataIndex: 'categoryName',
         key: 'categoryName',
+        render: (value: string) => value || '—',
       },
       {
         title: t('warehouse.unitMeasurement'),
         dataIndex: 'measurement',
         key: 'measurement',
+        render: (value: string) => value || '—',
       },
       {
         title: t('warehouse.total'),
         dataIndex: 'sum',
         key: 'sum',
+        render: (value: number | null | undefined) =>
+          value == null ? '—' : value,
       },
     ],
     []
@@ -141,6 +146,7 @@ const OverheadCosts: React.FC = () => {
       title: string;
       dataIndex: string;
       key: string;
+      render: (value: number | string | null | undefined) => number | string;
     }[] = [];
     const transformedStockLevels = stockLevels.map(level => {
       const transformedLevel: STOCK_RESPONSE & { [key: string]: unknown } = {
@@ -155,10 +161,12 @@ const OverheadCosts: React.FC = () => {
             title: columnLabel,
             dataIndex: columnKey,
             key: columnKey,
+            render: (value: number | string | null | undefined) =>
+              value == null || value === '' ? '—' : value,
           });
         }
 
-        transformedLevel[columnKey] = item.quantity ?? 0;
+        transformedLevel[columnKey] = item.quantity ?? '—';
       });
       return transformedLevel;
     });
@@ -171,7 +179,7 @@ const OverheadCosts: React.FC = () => {
       transformedData: transformedStockLevels.map(item => ({
         ...item,
         measurement:
-          item.measurement !== null ? t(`tables.${item.measurement}`) : '',
+          item.measurement !== null ? t(`tables.${item.measurement}`) : '—',
       })),
     };
   }, [stockLevels, baseColumns, t]);

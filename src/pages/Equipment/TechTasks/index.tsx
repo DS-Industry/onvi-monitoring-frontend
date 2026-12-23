@@ -121,7 +121,7 @@ const TechTasks: React.FC = () => {
   const renderStatus = getStatusTagRender(t);
 
   const dateRender = (dateString: string) => {
-    if (!dateString) return '-';
+    if (!dateString) return '—';
 
     const date = dayjs(dateString);
 
@@ -230,6 +230,7 @@ const TechTasks: React.FC = () => {
       key: 'posName',
       width: 200,
       minWidth: 150,
+      render: (value: string) => value || '—',
     },
     {
       title: t('techTasks.columns.workName'),
@@ -244,7 +245,7 @@ const TechTasks: React.FC = () => {
               onClick={() => handleUpdateTask(record)}
               className="text-blue-500 hover:text-blue-700 font-semibold text-left truncate"
             >
-              {text}
+              {text || '—'}
             </button>
             {record.templateToNextCreate && (
               <StarOutlined 
@@ -265,7 +266,7 @@ const TechTasks: React.FC = () => {
       key: 'status',
       width: 120,
       minWidth: 100,
-      render: renderStatus,
+      render: (status: string) => (status ? renderStatus(status) : '—'),
     },
     {
       title: t('techTasks.columns.workType'),
@@ -273,6 +274,7 @@ const TechTasks: React.FC = () => {
       key: 'type',
       width: 120,
       minWidth: 100,
+      render: (value: string) => value || '—',
     },
     {
       title: t('techTasks.columns.tags'),
@@ -298,7 +300,7 @@ const TechTasks: React.FC = () => {
       minWidth: 100,
       render: (_: unknown, record: TechTaskReadAllDisplay) => {
         if (!record.createdBy) {
-          return <span className="text-gray-400">-</span>;
+          return '—';
         }
 
         const { firstName, lastName, id } = record.createdBy;
@@ -317,7 +319,7 @@ const TechTasks: React.FC = () => {
               {initials}
             </div>
             <span className="text-sm text-gray-700 truncate">
-              {fullName}
+              {fullName || '—'}
             </span>
           </div>
         );
@@ -331,7 +333,7 @@ const TechTasks: React.FC = () => {
       minWidth: 100,
       render: (_: unknown, record: TechTaskReadAllDisplay) => {
         if (!record.executor) {
-          return <span className="text-gray-400">-</span>;
+          return '—';
         }
 
         const { firstName, lastName, id } = record.executor;
@@ -350,7 +352,7 @@ const TechTasks: React.FC = () => {
               {initials}
             </div>
             <span className="text-sm text-gray-700 truncate">
-              {fullName}
+              {fullName || '—'}
             </span>
           </div>
         );
