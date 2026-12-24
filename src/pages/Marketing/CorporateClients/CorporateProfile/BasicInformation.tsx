@@ -142,6 +142,25 @@ const BasicInformation: React.FC = () => {
               control={control}
               rules={{
                 required: t(`validation.${fieldName}Required`) as string,
+                ...(fieldName === 'ownerPhone'
+                  ? {
+                      validate: (value: string | number | undefined) => {
+                        const nextValue = String(value ?? '');
+                        const currentDigits = (clientData?.ownerPhone || '').replace(
+                          /\D/g,
+                          ''
+                        );
+                        const nextDigits = nextValue.replace(/\D/g, '');
+                        if (currentDigits && nextDigits === currentDigits) {
+                          return true;
+                        }
+                        return (
+                          /^\+7(9\d{9})$/.test(nextValue) ||
+                          (t('validation.phoneValidFormat') as string)
+                        );
+                      },
+                    }
+                  : {}),
               }}
               render={({ field }) =>
                 fieldName === 'address' ? (
