@@ -65,7 +65,7 @@ const PosOverviewStation: React.FC = () => {
     params.delete('progPage');
     params.delete('progSize');
     const qs = params.toString();
-    return `/station/enrollments${qs ? `?${qs}` : ''}`;
+    return `/${qs ? `?${qs}` : ''}`;
   }, [searchParams]);
 
   if (!isValidPosId) {
@@ -76,7 +76,7 @@ const PosOverviewStation: React.FC = () => {
           showIcon
           message={t('posOverview.invalidStation')}
           action={
-            <Link to="/station/enrollments" className="text-primary02">
+            <Link to="/" className="text-primary02">
               {t('login.back')}
             </Link>
           }

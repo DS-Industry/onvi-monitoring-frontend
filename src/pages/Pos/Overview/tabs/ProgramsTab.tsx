@@ -1,6 +1,7 @@
 import React, { useMemo } from 'react';
 import useSWR from 'swr';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useSearchParams } from 'react-router-dom';
+import { RETURN_TO_PARAM } from '@/pages/Pos/returnTo';
 import { useTranslation } from 'react-i18next';
 import { Alert, Empty, Spin, Table } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
@@ -82,7 +83,9 @@ const ProgramsTab: React.FC<ProgramsTabProps> = ({
     );
   }
 
-  return <SelfServiceDevicesList posId={posId} />;
+  return (
+    <SelfServiceDevicesList posId={posId} dateStart={dateStart} dateEnd={dateEnd} />
+  );
 };
 
 type RobotProgramsTableProps = {
@@ -424,8 +427,31 @@ const RobotProgramsTable: React.FC<RobotProgramsTableProps> = ({
   );
 };
 
-const SelfServiceDevicesList: React.FC<{ posId: number }> = ({ posId }) => {
+type SelfServiceDevicesListProps = {
+  posId: number;
+  dateStart: string;
+  dateEnd: string;
+};
+
+const SelfServiceDevicesList: React.FC<SelfServiceDevicesListProps> = ({
+  posId,
+  dateStart,
+  dateEnd,
+}) => {
   const { t } = useTranslation();
+  const location = useLocation();
+  const stationHref = `${location.pathname}${location.search}`;
+
+  // The sidebar no longer links to the programs table, so it opens from here.
+  const fullTableHref = useMemo(() => {
+    const params = new URLSearchParams();
+    params.set('dateStart', dateStart);
+    params.set('dateEnd', dateEnd);
+    params.set('posId', String(posId));
+    params.set('turningType', TurningType.PAYMENT);
+    params.set(RETURN_TO_PARAM, stationHref);
+    return `/station/programs?${params.toString()}`;
+  }, [dateStart, dateEnd, posId, stationHref]);
 
   const { data, isLoading, error } = useSWR(
     ['pos-overview-devices', posId],
@@ -457,9 +483,14 @@ const SelfServiceDevicesList: React.FC<{ posId: number }> = ({ posId }) => {
         />
       ) : null}
 
-      <div className="mb-4 text-base font-semibold text-text01">
-        {t('posOverview.programDevices')}
-        {data?.totalCount != null ? ` (${data.totalCount})` : ''}
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <div className="text-base font-semibold text-text01">
+          {t('posOverview.programDevices')}
+          {data?.totalCount != null ? ` (${data.totalCount})` : ''}
+        </div>
+        <Link to={fullTableHref} className="text-sm text-primary02">
+          {t('posOverview.goToFullTable')}
+        </Link>
       </div>
 
       <div className="bg-white rounded-xl shadow-sm p-5">
