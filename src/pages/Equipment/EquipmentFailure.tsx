@@ -37,6 +37,10 @@ import ColumnSelector from '@/components/ui/Table/ColumnSelector';
 import { useUser } from '@/hooks/useUserStore';
 import { STATUS_COLORS, STATUS_LABELS } from '@/utils/incidentStatus';
 
+const wrapHeaderCell = () => ({
+  style: { whiteSpace: 'normal' as const, lineHeight: 1.3 },
+});
+
 const EquipmentFailure: React.FC = () => {
   const { t } = useTranslation();
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -426,70 +430,85 @@ const EquipmentFailure: React.FC = () => {
       title: t('equipment.object'),
       dataIndex: 'posName',
       key: 'posName',
+      width: 160,
+      fixed: 'left',
     },
     {
       title: t('equipment.employee'),
       dataIndex: 'workerName',
       key: 'workerName',
+      width: 160,
+      fixed: 'left',
     },
     {
       title: t('equipment.date'),
       dataIndex: 'appearanceDate',
       key: 'appearanceDate',
+      width: 180,
+      fixed: 'left',
       render: dateRender,
     },
     {
       title: t('equipment.start'),
       dataIndex: 'startDate',
       key: 'startDate',
+      width: 180,
       render: dateRender,
     },
     {
       title: t('equipment.end'),
       dataIndex: 'finishDate',
       key: 'finishDate',
+      width: 180,
       render: dateRender,
     },
     {
       title: t('equipment.device'),
       dataIndex: 'objectName',
       key: 'objectName',
+      width: 140,
       render: (value: string) => value || '—',
     },
     {
       title: t('equipment.equipmentType'),
       dataIndex: 'equipmentKnotTypeDevice',
       key: 'equipmentKnotTypeDevice',
+      width: 140,
       render: (value: string) => <div>{value ? value : '—'}</div>,
     },
     {
       title: t('equipment.knot'),
       dataIndex: 'equipmentKnot',
       key: 'equipmentKnot',
+      width: 120,
       render: (value: string) => <div>{value ? value : '—'}</div>,
     },
     {
       title: t('equipment.problem'),
       dataIndex: 'incidentName',
       key: 'incidentName',
+      width: 160,
       render: (value: string) => <div>{value ? value : '—'}</div>,
     },
     {
       title: t('equipment.cause'),
       dataIndex: 'incidentReason',
       key: 'incidentReason',
+      width: 140,
       render: (value: string) => <div>{value ? value : '—'}</div>,
     },
     {
       title: t('equipment.measures'),
       dataIndex: 'incidentSolution',
       key: 'incidentSolution',
+      width: 160,
       render: (value: string) => <div>{value ? value : '—'}</div>,
     },
     {
       title: t('equipment.time'),
       dataIndex: 'repair',
       key: 'repair',
+      width: 130,
       render: (value: string | number | null | undefined) =>
         value == null || value === '' ? '—' : value,
     },
@@ -497,6 +516,7 @@ const EquipmentFailure: React.FC = () => {
       title: t('equipment.simple'),
       dataIndex: 'downtime',
       key: 'downtime',
+      width: 100,
       render: (value: string | number | null | undefined) =>
         value == null || value === '' ? '—' : value,
     },
@@ -504,17 +524,21 @@ const EquipmentFailure: React.FC = () => {
       title: t('equipment.comment'),
       dataIndex: 'comment',
       key: 'comment',
+      minWidth: 250,
+      width: 100,
       render: (value: string) => value || '—',
     },
     {
       title: t('equipment.program'),
       dataIndex: 'programName',
       key: 'programName',
+      width: 130,
     },
     {
       title: t('equipment.status'),
       dataIndex: 'status',
       key: 'status',
+      width: 120,
       render: (value: string) => {
         if (!value) return '—';
         const status = value as EIncidentStatus;
@@ -532,6 +556,7 @@ const EquipmentFailure: React.FC = () => {
       title: '',
       dataIndex: 'actions',
       key: 'actions',
+      width: 60,
       render: (_: unknown, record: { id: number }) => (
         <Tooltip title="Редактировать">
           <Button
@@ -551,7 +576,13 @@ const EquipmentFailure: React.FC = () => {
     setCheckedList,
     options: columnOptions,
     visibleColumns,
-  } = useColumnSelector(columnsEquipmentFailure, 'equipment-failure-columns');
+  } = useColumnSelector(
+    columnsEquipmentFailure.map(column => ({
+      ...column,
+      onHeaderCell: wrapHeaderCell,
+    })),
+    'equipment-failure-columns'
+  );
 
   return (
     <>
