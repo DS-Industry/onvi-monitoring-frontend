@@ -42,6 +42,10 @@ import hasPermission from '@/permissions/hasPermission';
 
 const { Option } = Select;
 
+const wrapHeaderCell = () => ({
+  style: { whiteSpace: 'normal' as const, lineHeight: 1.3 },
+});
+
 interface PromoCodesTabProps {
   organizationId: number;
 }
@@ -197,6 +201,8 @@ const PromoCodesTab: React.FC<PromoCodesTabProps> = ({
       title: t('marketing.promoCode'),
       dataIndex: 'code',
       key: 'code',
+      width: 160,
+      fixed: 'left',
       render: (text: string) => (
         <span className="font-semibold">{text}</span>
       ),
@@ -206,6 +212,8 @@ const PromoCodesTab: React.FC<PromoCodesTabProps> = ({
         {
           title: t('marketing.personalUser'),
           key: 'personalUser',
+          width: 180,
+          fixed: 'left' as const,
           render: (_: any, record: PersonalPromocodeResponse) => {
             if (record.personalUser) {
               return (
@@ -227,6 +235,7 @@ const PromoCodesTab: React.FC<PromoCodesTabProps> = ({
       title: t('constants.type'),
       dataIndex: 'promocodeType',
       key: 'promocodeType',
+      width: 130,
       render: (type: string) => {
         const typeEnum = type as PromocodeType;
         return (
@@ -240,6 +249,7 @@ const PromoCodesTab: React.FC<PromoCodesTabProps> = ({
       title: t('marketing.discountType'),
       dataIndex: 'discountType',
       key: 'discountType',
+      width: 120,
       render: (type: string | null | undefined) => {
         if (!type) return '—';
         return t(`tables.${type}`) || type;
@@ -249,6 +259,7 @@ const PromoCodesTab: React.FC<PromoCodesTabProps> = ({
       title: t('marketing.discountValue'),
       dataIndex: 'discountValue',
       key: 'discountValue',
+      width: 120,
       render: (value: number | null | undefined, record: PersonalPromocodeResponse) => {
         if (!value) return '—';
         const discountType = record.discountType;
@@ -262,18 +273,21 @@ const PromoCodesTab: React.FC<PromoCodesTabProps> = ({
       title: t('marketing.maxUsage'),
       dataIndex: 'maxUsage',
       key: 'maxUsage',
+      width: 140,
       render: (value: number | null | undefined) => value || "-",
     },
     {
       title: t('marketing.currentUsage'),
       dataIndex: 'currentUsage',
       key: 'currentUsage',
+      width: 140,
       render: (value: number | undefined) => value || 0,
     },
     {
       title: t('constants.status'),
       dataIndex: 'isActive',
       key: 'isActive',
+      width: 110,
       render: (isActive: boolean) => (
         <Tag color={isActive ? 'green' : 'red'}>
           {isActive ? t('constants.active') : t('constants.inactive')}
@@ -283,6 +297,7 @@ const PromoCodesTab: React.FC<PromoCodesTabProps> = ({
     {
       title: t('constants.actions'),
       key: 'actions',
+      width: 180,
       render: (_: any, record: PersonalPromocodeResponse) => {
         if (!canUpdate) return null;
 
@@ -392,7 +407,10 @@ const PromoCodesTab: React.FC<PromoCodesTabProps> = ({
 
       <Table
         dataSource={(promocodesData?.data || []) as PersonalPromocodeResponse[]}
-        columns={promoColumns}
+        columns={promoColumns.map(column => ({
+          ...column,
+          onHeaderCell: wrapHeaderCell,
+        }))}
         loading={promocodesLoading}
         rowKey="id"
         pagination={{
