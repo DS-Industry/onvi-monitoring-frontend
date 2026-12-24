@@ -1,21 +1,30 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { PlusOutlined } from '@ant-design/icons';
-import { Spin, Upload } from 'antd';
+import { Modal, Spin, Upload } from 'antd';
 import type { UploadFile, UploadProps } from 'antd/es/upload';
 import { AxiosError } from 'axios';
 import { useToast } from '@/components/context/useContext';
-import { updatePosBannerUrls } from '@/services/api/pos';
+import { updatePosBannerSettings } from '@/services/api/pos';
 import { uploadFileWithPresignedUrl } from '@/services/api/s3';
 
 const MAX_IMAGE_SIZE_BYTES = 5 * 1024 * 1024;
 
-type BannerField = 'homeBannerUrl' | 'headerBannerUrl';
+export type ScreenImageField = 'homeBannerUrl' | 'headerBannerUrl' | 'logoUrl';
+
+const S3_FOLDER: Record<ScreenImageField, string> = {
+  homeBannerUrl: 'banners/home',
+  headerBannerUrl: 'banners/header',
+  logoUrl: 'logo',
+};
 
 type BannerUploadCardProps = {
   posId: number;
-  field: BannerField;
+  field: ScreenImageField;
   label: string;
+  hint?: string;
+  removeConfirmTitle?: string;
+  disabled?: boolean;
   imageUrl?: string | null;
   onUploaded: () => void;
 };
@@ -24,6 +33,9 @@ const BannerUploadCard: React.FC<BannerUploadCardProps> = ({
   posId,
   field,
   label,
+  hint,
+  removeConfirmTitle,
+  disabled = false,
   imageUrl,
   onUploaded,
 }) => {
@@ -32,6 +44,7 @@ const BannerUploadCard: React.FC<BannerUploadCardProps> = ({
   const [uploading, setUploading] = useState(false);
   const [fileList, setFileList] = useState<UploadFile[]>([]);
   const uploadingRef = useRef(false);
+  const [modal, contextHolder] = Modal.useModal();
 
   useEffect(() => {
     if (imageUrl) {
@@ -62,18 +75,12 @@ const BannerUploadCard: React.FC<BannerUploadCardProps> = ({
     ]);
 
     try {
-      const bannerKind = field === 'homeBannerUrl' ? 'home' : 'header';
       const safeName = file.name.replace(/[^\w.-]+/g, '_');
-      const key = `pos/${posId}/banners/${bannerKind}/${Date.now()}-${safeName}`;
+      const key = `pos/${posId}/${S3_FOLDER[field]}/${Date.now()}-${safeName}`;
       const uploadedKey = await uploadFileWithPresignedUrl(file, key);
       const s3Url = `${import.meta.env.VITE_S3_CLOUD}/${uploadedKey}`;
 
-      await updatePosBannerUrls(
-        posId,
-        field === 'homeBannerUrl'
-          ? { homeBannerUrl: s3Url }
-          : { headerBannerUrl: s3Url }
-      );
+      await updatePosBannerSettings(posId, { [field]: s3Url });
 
       setFileList([
         {
@@ -109,6 +116,26 @@ const BannerUploadCard: React.FC<BannerUploadCardProps> = ({
     }
   };
 
+  const removeBanner = async () => {
+    if (uploadingRef.current) return;
+    uploadingRef.current = true;
+    setUploading(true);
+    try {
+      await updatePosBannerSettings(posId, { [field]: null });
+      setFileList([]);
+      onUploaded();
+      showToast(t('tables.SAVED'), 'success');
+    } catch (error) {
+      console.error('Failed to remove banner:', error);
+      if (!(error instanceof AxiosError)) {
+        showToast(t('errors.other.errorDuringFormSubmission'), 'error');
+      }
+    } finally {
+      uploadingRef.current = false;
+      setUploading(false);
+    }
+  };
+
   const uploadProps: UploadProps = {
     listType: 'picture-card',
     accept: 'image/*',
@@ -124,23 +151,32 @@ const BannerUploadCard: React.FC<BannerUploadCardProps> = ({
         return Upload.LIST_IGNORE;
       }
       if (file.size > MAX_IMAGE_SIZE_BYTES) {
-        showToast(t('posOverview.bannerImageTooLarge'), 'error');
+        showToast(t('posBanners.imageTooLarge'), 'error');
         return Upload.LIST_IGNORE;
       }
 
       void uploadBanner(file);
       return Upload.LIST_IGNORE;
     },
+    disabled: disabled || uploading,
     onRemove: () => {
-      if (uploadingRef.current) return false;
-      setFileList([]);
-      return true;
+      if (uploadingRef.current || disabled) return false;
+      modal.confirm({
+        title: removeConfirmTitle ?? t('posBanners.removeConfirm'),
+        okText: t('posBanners.remove'),
+        okButtonProps: { danger: true },
+        cancelText: t('posBanners.cancel'),
+        onOk: removeBanner,
+      });
+      return false;
     },
   };
 
   return (
     <div>
-      <div className="mb-2 text-sm text-text02">{label}</div>
+      {contextHolder}
+      <div className="text-sm font-semibold text-text01">{label}</div>
+      {hint ? <div className="mb-2 text-xs text-text02">{hint}</div> : <div className="mb-2" />}
       <Spin spinning={uploading}>
         <Upload {...uploadProps}>
           {fileList.length >= 1 ? null : (
