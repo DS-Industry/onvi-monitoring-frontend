@@ -1,7 +1,9 @@
 import React, { useMemo } from 'react';
-import useSWR, { mutate as globalMutate } from 'swr';
+import useSWR from 'swr';
+import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Alert, Empty, Select, Spin } from 'antd';
+import { DesktopOutlined, RightOutlined } from '@ant-design/icons';
 import LineChart from '@/components/ui/LineChart';
 import {
   getStationDepositsRefunds,
@@ -12,15 +14,14 @@ import {
   getStationSummary,
 } from '@/services/api/pos/overview';
 import { formatNumber } from '@/utils/tableUnits';
+import { usePermissions } from '@/hooks/useAuthStore';
+import hasPermission from '@/permissions/hasPermission';
 import OverviewKpiCard from '../components/OverviewKpiCard';
 import HorizontalBarList from '../components/HorizontalBarList';
 import GoalConversionBar from '../components/GoalConversionBar';
-import BannerUploadCard from '../components/BannerUploadCard';
 import { formatFullMoney } from '../hooks/useOverviewFilters';
 import { useOverviewCurrency } from '../hooks/OverviewCurrencyContext';
 import { getGoalStatus } from '../utils/goalStatus';
-import { usePermissions } from '@/hooks/useAuthStore';
-import hasPermission from '@/permissions/hasPermission';
 
 type OverviewTabProps = {
   posId: number;
@@ -35,7 +36,7 @@ const OverviewTab: React.FC<OverviewTabProps> = ({
   posId,
   dateStart,
   dateEnd,
-  isCustomBannerEnabled = false,
+  isCustomBannerEnabled,
   homeBannerUrl,
   headerBannerUrl,
 }) => {
@@ -128,9 +129,7 @@ const OverviewTab: React.FC<OverviewTabProps> = ({
     visitsError ||
     refundsError;
 
-  const handleBannerUploaded = () => {
-    void globalMutate(['get-pos-by-id', posId]);
-  };
+  const bannerCount = [homeBannerUrl, headerBannerUrl].filter(Boolean).length;
 
   return (
     <div>
@@ -143,30 +142,31 @@ const OverviewTab: React.FC<OverviewTabProps> = ({
         />
       ) : null}
 
-      {isCustomBannerEnabled ? (
-        <div className="bg-white rounded-xl shadow-sm p-5 mb-6">
-          <div className="mb-4 text-base font-semibold text-text01">
-            {t('posOverview.customBanners')}
+      {canUpdatePos ? (
+        <Link
+          to={`/administration/objectManagement/pos/tabs?posId=${posId}&tab=screen`}
+          className="flex items-center justify-between gap-4 bg-white rounded-xl shadow-sm px-5 py-4 mb-6 hover:shadow-md transition-shadow"
+        >
+          <div className="flex items-center gap-3">
+            <DesktopOutlined className="text-xl text-primary02" />
+            <div>
+              <div className="text-base font-semibold text-text01">
+                {t('posBanners.tab')}
+              </div>
+              {isCustomBannerEnabled !== undefined ? (
+                <div className="text-xs text-text02">
+                  {isCustomBannerEnabled
+                    ? t('posBanners.statusEnabled', { count: bannerCount })
+                    : t('posBanners.statusDisabled')}
+                </div>
+              ) : null}
+            </div>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-            <BannerUploadCard
-              posId={posId}
-              field="homeBannerUrl"
-              label={t('posOverview.homeBanner')}
-              imageUrl={homeBannerUrl}
-              canEdit={canUpdatePos}
-              onUploaded={handleBannerUploaded}
-            />
-            <BannerUploadCard
-              posId={posId}
-              field="headerBannerUrl"
-              label={t('posOverview.headerBanner')}
-              imageUrl={headerBannerUrl}
-              canEdit={canUpdatePos}
-              onUploaded={handleBannerUploaded}
-            />
-          </div>
-        </div>
+          <span className="flex items-center gap-1 text-sm text-primary02">
+            {t('posBanners.configureLink')}
+            <RightOutlined />
+          </span>
+        </Link>
       ) : null}
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4 mb-6">

@@ -155,6 +155,8 @@ interface CarWashProps {
   isCustomBannerEnabled?: boolean;
   homeBannerUrl?: string | null;
   headerBannerUrl?: string | null;
+  logoUrl?: string | null;
+  brandName?: string | null;
   positionSalaryRates: {
     hrPositionId: number;
     hrPositionName: string;
@@ -470,17 +472,33 @@ export async function updateCarWash(
   return response.data;
 }
 
-export async function updatePosBannerUrls(
+export async function updatePosBannerSettings(
   id: number,
-  body: { homeBannerUrl?: string | null; headerBannerUrl?: string | null }
+  body: {
+    isCustomBannerEnabled?: boolean;
+    homeBannerUrl?: string | null;
+    headerBannerUrl?: string | null;
+    logoUrl?: string | null;
+    brandName?: string | null;
+  }
 ): Promise<Pos> {
   const formData = new FormData();
 
-  if (body.homeBannerUrl != null) {
-    formData.append('homeBannerUrl', body.homeBannerUrl);
+  if (body.isCustomBannerEnabled !== undefined) {
+    formData.append('isCustomBannerEnabled', String(body.isCustomBannerEnabled));
   }
-  if (body.headerBannerUrl != null) {
-    formData.append('headerBannerUrl', body.headerBannerUrl);
+  // null clears the banner: the backend treats an empty string as removal
+  if (body.homeBannerUrl !== undefined) {
+    formData.append('homeBannerUrl', body.homeBannerUrl ?? '');
+  }
+  if (body.headerBannerUrl !== undefined) {
+    formData.append('headerBannerUrl', body.headerBannerUrl ?? '');
+  }
+  if (body.logoUrl !== undefined) {
+    formData.append('logoUrl', body.logoUrl ?? '');
+  }
+  if (body.brandName !== undefined) {
+    formData.append('brandName', body.brandName ?? '');
   }
 
   // Do not set Content-Type manually — axios/browser must add the multipart boundary
