@@ -799,6 +799,7 @@ const ProfitCalculation: React.FC = () => {
               pageSize,
               total: totalCount,
               pageSizeOptions: ALL_PAGE_SIZES,
+              showSizeChanger: true,
               showTotal: (total, range) =>
                 `${range[0]}-${range[1]} из ${total} ${t('finance.records')}`,
               onChange: (page, size) =>
