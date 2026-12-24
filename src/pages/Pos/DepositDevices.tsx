@@ -42,6 +42,10 @@ import { useTranslation } from 'react-i18next';
 import { formatPaginationTotal } from '@/utils/paginationTotal';
 import { useUser } from '@/hooks/useUserStore';
 
+const wrapHeaderCell = () => ({
+  style: { whiteSpace: 'normal' as const, lineHeight: 1.3 },
+});
+
 const DepositDevices: React.FC = () => {
   const location = useLocation();
   const { t } = useTranslation();
@@ -276,12 +280,16 @@ const DepositDevices: React.FC = () => {
       title: t('table.columns.id'),
       dataIndex: 'id',
       key: 'id',
+      width: 80,
+      fixed: 'left',
       sorter: (a, b) => a.id - b.id,
     },
     {
       title: t('equipment.name'),
       dataIndex: 'name',
       key: 'name',
+      width: 180,
+      fixed: 'left',
       filters: [],
       onFilter: (value, record) => record.name === value,
       render: (text, record) => {
@@ -302,11 +310,13 @@ const DepositDevices: React.FC = () => {
       title: t('pos.city'),
       dataIndex: 'city',
       key: 'city',
+      width: 120,
     },
     {
       title: t('deposit.columns.lastOperation'),
       dataIndex: 'lastOper',
       key: 'lastOper',
+      width: 180,
       render: dateRender,
       sorter: (a, b) =>
         new Date(a.lastOper).getTime() - new Date(b.lastOper).getTime(),
@@ -315,36 +325,42 @@ const DepositDevices: React.FC = () => {
       title: t('deposit.columns.cash'),
       dataIndex: 'cashSum',
       key: 'cashSum',
+      width: 120,
       render: currencyFractionalRender,
     },
     {
       title: t('deposit.columns.cashless'),
       dataIndex: 'virtualSum',
       key: 'virtualSum',
+      width: 130,
       render: currencyRender,
     },
     {
       title: t('deposit.columns.onviSum'),
       dataIndex: 'onviSum',
       key: 'onviSum',
+      width: 120,
       render: currencyRender,
     },
     {
       title: t('deposit.columns.legalOperSum'),
       dataIndex: 'legalOperSum',
       key: 'legalOperSum',
+      width: 140,
       render: currencyRender,
     },
     {
       title: t('deposit.columns.optiSum'),
       dataIndex: 'optiSum',
       key: 'optiSum',
+      width: 120,
       render: currencyRender,
     },
     {
       title: t('deposit.columns.operationsCount'),
       dataIndex: 'counter',
       key: 'counter',
+      width: 120,
       sorter: (a, b) => a.counter - b.counter,
       render: (_value, record) => formatNumber(record.counter),
     },
@@ -352,24 +368,28 @@ const DepositDevices: React.FC = () => {
       title: t('deposit.columns.yandexSum'),
       dataIndex: 'yandexSum',
       key: 'yandexSum',
+      width: 120,
       render: currencyRender,
     },
     {
       title: t('deposit.columns.cardSum'),
       dataIndex: 'cardSum',
       key: 'cardSum',
+      width: 130,
       render: currencyRender,
     },
     {
       title: t('deposit.columns.discountSum'),
       dataIndex: 'discountSum',
       key: 'discountSum',
+      width: 150,
       render: currencyRender,
     },
     {
       title: t('deposit.columns.carCount'),
       dataIndex: 'carCount',
       key: 'carCount',
+      width: 110,
       sorter: (a, b) => (a.carCount || 0) - (b.carCount || 0),
       render: (value) => formatNumber(value),
     },
@@ -377,6 +397,7 @@ const DepositDevices: React.FC = () => {
       title: t('deposit.columns.receiptAverage'),
       dataIndex: 'receiptAverage',
       key: 'receiptAverage',
+      width: 120,
       sorter: (a, b) => (a.receiptAverage || 0) - (b.receiptAverage || 0),
       render: currencyRender,
     },
@@ -385,7 +406,13 @@ const DepositDevices: React.FC = () => {
   );
 
   const { checkedList, setCheckedList, options, visibleColumns } =
-    useColumnSelector(columns, 'pos-deposits-table-columns');
+    useColumnSelector(
+      columns.map(column => ({
+        ...column,
+        onHeaderCell: wrapHeaderCell,
+      })),
+      'pos-deposits-table-columns'
+    );
 
   const calculateTotals = () => {
     if (!convertedDevices || convertedDevices.length === 0) return null;

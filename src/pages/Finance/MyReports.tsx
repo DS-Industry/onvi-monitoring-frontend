@@ -24,6 +24,10 @@ import { updateSearchParams } from '@/utils/searchParamsUtils';
 import { updateSearchParamsPersisted } from '@/utils/filterStorage';
 import { getCurrencyRender } from '@/utils/tableUnits';
 
+const wrapHeaderCell = () => ({
+  style: { whiteSpace: 'normal' as const, lineHeight: 1.3 },
+});
+
 interface MyReportItem {
   id: number;
   posCalculationId: number;
@@ -192,42 +196,47 @@ const MyReports: React.FC = () => {
   };
 
   const columns: ColumnsType<MyReportItem> = [
-    { title: t('finance.id'), dataIndex: 'id', key: 'id', sorter: (a, b) => a.id - b.id },
-    { title: t('finance.month'), dataIndex: 'month', key: 'month', render: (value: string) => value || '—' },
-    { title: t('finance.city'), dataIndex: 'region', key: 'region', render: (value: string) => value || '—' },
-    { title: t('finance.carWash'), dataIndex: 'posName', key: 'posName', render: (value: string) => value || '—' },
-    { title: t('finance.revenue'), dataIndex: 'revenue', key: 'revenue', render: currencyRender },
-    { title: t('finance.expense'), dataIndex: 'expenditure', key: 'expenditure', render: currencyRender },
+    { title: t('finance.id'), dataIndex: 'id', key: 'id', width: 80, sorter: (a, b) => a.id - b.id },
+    { title: t('finance.month'), dataIndex: 'month', key: 'month', width: 110, render: (value: string) => value || '—' },
+    { title: t('finance.city'), dataIndex: 'region', key: 'region', width: 120, render: (value: string) => value || '—' },
+    { title: t('finance.carWash'), dataIndex: 'posName', key: 'posName', width: 160, render: (value: string) => value || '—' },
+    { title: t('finance.revenue'), dataIndex: 'revenue', key: 'revenue', width: 120, render: currencyRender },
+    { title: t('finance.expense'), dataIndex: 'expenditure', key: 'expenditure', width: 120, render: currencyRender },
     {
       title: t('finance.cost'),
       dataIndex: 'posCalculationCost',
       key: 'posCalculationCost',
+      width: 120,
       render: currencyRender,
     },
-    { title: t('finance.profit'), dataIndex: 'profit', key: 'profit', render: currencyRender },
+    { title: t('finance.profit'), dataIndex: 'profit', key: 'profit', width: 120, render: currencyRender },
     {
       title: t('finance.profitabilityPercent'),
       dataIndex: 'percentProfitability',
       key: 'percentProfitability',
+      width: 130,
       render: (val: number) => (val == null ? '—' : `${val.toFixed(2)}%`),
     },
     {
       title: t('finance.profitPercent'),
       dataIndex: 'percentReturnAssets',
       key: 'percentReturnAssets',
+      width: 120,
       render: (val: number) => (val == null ? '—' : `${val.toFixed(2)}%`),
     },
     {
       title: t('finance.partnerShare'),
       dataIndex: 'percentPartner',
       key: 'percentPartner',
+      width: 120,
       render: (val: number) => (val == null ? '—' : `${val.toFixed(2)}%`),
     },
-    { title: t('finance.dividendSum'), dataIndex: 'sumPartner', key: 'sumPartner', render: currencyRender },
+    { title: t('finance.dividendSum'), dataIndex: 'sumPartner', key: 'sumPartner', width: 130, render: currencyRender },
     {
       title: t('finance.carCount'),
       dataIndex: 'carCount',
       key: 'carCount',
+      width: 110,
       render: (value: number) => value ?? 0,
       sorter: (a, b) => (a.carCount ?? 0) - (b.carCount ?? 0),
     },
@@ -235,6 +244,7 @@ const MyReports: React.FC = () => {
       title: t('finance.file'),
       dataIndex: 'reportFileKey',
       key: 'reportFileKey',
+      width: 160,
       render: (value: string) =>
         value ? (
           <button
@@ -253,7 +263,13 @@ const MyReports: React.FC = () => {
   ];
 
   const { checkedList, setCheckedList, options, visibleColumns } =
-    useColumnSelector(columns, 'my-reports-table-columns');
+    useColumnSelector(
+      columns.map(column => ({
+        ...column,
+        onHeaderCell: wrapHeaderCell,
+      })),
+      'my-reports-table-columns'
+    );
   const sumPartnerColumnIndex = useMemo(
     () => visibleColumns.findIndex(column => column.key === 'sumPartner'),
     [visibleColumns]

@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import useSWR from 'swr';
 import {
   getOrganization,
@@ -9,7 +9,7 @@ import {
 import { useTranslation } from 'react-i18next';
 import { usePermissions } from '@/hooks/useAuthStore';
 import { getWorkers } from '@/services/api/equipment';
-import { Button, Table, Tag, Tooltip } from 'antd';
+import { Button, Popover, Table, Tag, Tooltip } from 'antd';
 import hasPermission from '@/permissions/hasPermission';
 import {
   ApiOutlined,
@@ -24,6 +24,37 @@ import { useUser } from '@/hooks/useUserStore';
 import { getOrganizationFinTabloStatuses } from '@/services/api/finance/fintablo';
 import useSubscriptionStore from '@/config/store/subscriptionSlice';
 import { canAccessTariff } from '@/subscription/tariffAccess';
+
+const ADDRESS_COLUMN_WIDTH = 240;
+
+const AddressCell: React.FC<{ address: string }> = ({ address }) => {
+  const textRef = useRef<HTMLSpanElement>(null);
+  const [open, setOpen] = useState(false);
+
+  const isTruncated = () => {
+    const element = textRef.current;
+    return !!element && element.scrollWidth > element.clientWidth;
+  };
+
+  return (
+    <Popover
+      trigger="hover"
+      placement="bottomLeft"
+      mouseEnterDelay={0.15}
+      open={open}
+      onOpenChange={nextOpen => setOpen(nextOpen && isTruncated())}
+      content={<div className="max-w-xs text-sm text-text01">{address}</div>}
+    >
+      <span
+        ref={textRef}
+        className="block w-full min-w-0 truncate"
+        style={{ maxWidth: ADDRESS_COLUMN_WIDTH }}
+      >
+        {address}
+      </span>
+    </Popover>
+  );
+};
 
 const Organization: React.FC = () => {
   const { t } = useTranslation();
@@ -157,18 +188,29 @@ const Organization: React.FC = () => {
       title: t('table.columns.id'),
       dataIndex: 'id',
       key: 'id',
-    },
-    {
-      title: t('table.columns.address'),
-      dataIndex: 'address',
-      key: 'address',
-      render: (value: string) => value || '—',
+      width: 80,
+      fixed: 'left',
     },
     {
       title: t('table.columns.name'),
       dataIndex: 'name',
       key: 'name',
+      width: 220,
+      fixed: 'left',
       render: (value: string) => value || '—',
+    },
+    {
+      title: t('table.columns.address'),
+      dataIndex: 'address',
+      key: 'address',
+      width: ADDRESS_COLUMN_WIDTH,
+      onCell: () => ({
+        style: { maxWidth: ADDRESS_COLUMN_WIDTH, overflow: 'hidden' },
+      }),
+      onHeaderCell: () => ({
+        style: { maxWidth: ADDRESS_COLUMN_WIDTH },
+      }),
+      render: (value: string) => <AddressCell address={value || '—'} />,
     },
     {
       title: t('table.columns.status'),
