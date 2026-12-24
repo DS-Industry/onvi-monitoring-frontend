@@ -1,7 +1,7 @@
-import React, { useState, useMemo, useCallback } from 'react';
+import React, { useState, useMemo, useCallback, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router-dom';
-import { Button, Empty, Popconfirm, Table, Tag, Select } from 'antd';
+import { Button, Empty, Popconfirm, Popover, Table, Tag, Select } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import useSWR from 'swr';
 import {
@@ -71,6 +71,56 @@ const REFUNDABLE_STATUSES = [
 const canRefundOrder = (status: OrderStatus) =>
   REFUNDABLE_STATUSES.includes(status as any);
 
+const EMPTY_CELL = '—';
+const COMMENT_COLUMN_WIDTH = 100;
+
+const CommentCell: React.FC<{ comment: string }> = ({ comment }) => {
+  const textRef = useRef<HTMLSpanElement>(null);
+  const [open, setOpen] = useState(false);
+
+  const isTruncated = () => {
+    const element = textRef.current;
+    return !!element && element.scrollWidth > element.clientWidth;
+  };
+
+  return (
+    <Popover
+      trigger="hover"
+      placement="bottomLeft"
+      mouseEnterDelay={0.15}
+      open={open}
+      onOpenChange={(nextOpen) => setOpen(nextOpen && isTruncated())}
+      content={<div className="max-w-xs text-sm text-text01">{comment}</div>}
+    >
+      <span
+        ref={textRef}
+        className="block w-full min-w-0 truncate"
+        style={{ maxWidth: COMMENT_COLUMN_WIDTH }}
+      >
+        {comment}
+      </span>
+    </Popover>
+  );
+};
+
+const isBalanceDebit = (type?: string) => type === 'DECREASE';
+
+const balanceOperationLabel = (
+  type: string | undefined,
+  t: (key: string) => string
+) => {
+  if (type === 'DECREASE') return t('marketing.decrease');
+  if (type === 'REFUND') return t('marketing.refund');
+  if (type === 'TOP_UP') return t('marketing.topUp');
+  return t('marketing.equiringType');
+};
+
+const balanceOperationTagColor = (type?: string) => {
+  if (type === 'DECREASE') return 'red';
+  if (type === 'REFUND') return 'orange';
+  return 'green';
+};
+
 const CardOrdersTab: React.FC<CardOrdersTabProps> = ({
   card,
   clientCards = [],
@@ -132,8 +182,8 @@ const CardOrdersTab: React.FC<CardOrdersTabProps> = ({
         transactionId: order.transactionId,
         orderData: order.occurredAt,
         cardNumber: card.number,
-        posName: order.carWashPosName || '-',
-        deviceName: order.carWashDeviceName || '-',
+        posName: order.carWashPosName || EMPTY_CELL,
+        deviceName: order.carWashDeviceName || EMPTY_CELL,
         platform: order.platform,
         contractType: order.contractType as ContractType,
         sumFull: order.sumFull,
@@ -258,7 +308,7 @@ const CardOrdersTab: React.FC<CardOrdersTabProps> = ({
   };
 
   const translatePaymentStatus = (status: string | null | undefined): string => {
-    if (!status) return '-';
+    if (!status) return EMPTY_CELL;
     return t(`tables.${status}`, status);
   };
 
@@ -273,14 +323,17 @@ const CardOrdersTab: React.FC<CardOrdersTabProps> = ({
     {
       title: t('marketingTransactions.columns.type'),
       key: 'kind',
-      width: 100,
-      render: (_, record) => (
-        <Tag color={record.kind === 'order' ? 'blue' : 'purple'}>
-          {record.kind === 'order'
-            ? t('marketing.orderType')
-            : t('marketing.equiringType')}
-        </Tag>
-      ),
+      width: 120,
+      render: (_, record) => {
+        if (record.kind === 'order') {
+          return <Tag color="blue">{t('marketing.orderType')}</Tag>;
+        }
+        return (
+          <Tag color={balanceOperationTagColor(record.equaringType)}>
+            {balanceOperationLabel(record.equaringType, t)}
+          </Tag>
+        );
+      },
     },
     {
       title: t('marketingTransactions.columns.orderId'),
@@ -296,7 +349,7 @@ const CardOrdersTab: React.FC<CardOrdersTabProps> = ({
       key: 'transactionId',
       width: 200,
       render: (_, record) =>
-        record.kind === 'order' ? record.transactionId || '-' : '-',
+        record.kind === 'order' ? record.transactionId || EMPTY_CELL : EMPTY_CELL,
     },
     {
       title: t('marketingTransactions.columns.orderDate'),
@@ -304,7 +357,7 @@ const CardOrdersTab: React.FC<CardOrdersTabProps> = ({
       width: 160,
       render: (_, record) => {
         const date = record.kind === 'order' ? record.orderData : record.occurredAt;
-        return date ? dateRender(date.toString()) : '-';
+        return date ? dateRender(date.toString()) : EMPTY_CELL;
       },
     },
     {
@@ -313,22 +366,22 @@ const CardOrdersTab: React.FC<CardOrdersTabProps> = ({
       width: 180,
       render: (_, record) => {
         if (record.kind === 'order') {
-          return card.client?.name || '-';
+          return card.client?.name || EMPTY_CELL;
         }
-        return record.initiatedByUserName || '-';
+        return record.initiatedByUserName || EMPTY_CELL;
       },
     },
     {
       title: t('marketingTransactions.columns.card'),
       key: 'card',
       width: 120,
-      render: () => card.number || '-',
+      render: () => card.number || EMPTY_CELL,
     },
     {
       title: t('marketingTransactions.columns.pos'),
       key: 'pos',
       width: 120,
-      render: (_, record) => (record.kind === 'order' ? record.posName || '-' : '-'),
+      render: (_, record) => (record.kind === 'order' ? record.posName || EMPTY_CELL : EMPTY_CELL),
     },
     {
       title: t('marketingTransactions.columns.device'),
@@ -340,19 +393,19 @@ const CardOrdersTab: React.FC<CardOrdersTabProps> = ({
             <div>
               <div>{record.deviceName}</div>
               <div className="text-text02 text-sm">
-                {record.deviceTypeName || '-'}
+                {record.deviceTypeName || EMPTY_CELL}
               </div>
             </div>
           );
         }
-        return '-';
+        return EMPTY_CELL;
       },
     },
     {
       title: t('marketingTransactions.columns.platform'),
       key: 'platform',
       width: 100,
-      render: (_, record) => (record.kind === 'order' ? record.platform || '-' : '-'),
+      render: (_, record) => (record.kind === 'order' ? record.platform || EMPTY_CELL : EMPTY_CELL),
     },
     {
       title: t('marketingTransactions.columns.contractType'),
@@ -361,7 +414,19 @@ const CardOrdersTab: React.FC<CardOrdersTabProps> = ({
       render: (_, record) =>
         record.kind === 'order' && record.contractType
           ? translateContractType(record.contractType)
-          : '-',
+          : EMPTY_CELL,
+    },
+    {
+      title: t('marketingTransactions.columns.comment'),
+      key: 'comment',
+      width: COMMENT_COLUMN_WIDTH,
+      ellipsis: true,
+      
+      render: (_, record) => {
+        const comment = record.kind === 'equaring' ? record.reason?.trim() : '';
+        if (!comment) return EMPTY_CELL;
+        return <CommentCell comment={comment} />;
+      },
     },
     {
       title: t('marketingTransactions.full'),
@@ -370,7 +435,8 @@ const CardOrdersTab: React.FC<CardOrdersTabProps> = ({
       align: 'right',
       render: (_, record) => {
         if (record.kind === 'order') return currencyRender(record.sumFull || 0);
-        return currencyRender(record.amount || 0);
+        const amount = record.amount || 0;
+        return currencyRender(isBalanceDebit(record.equaringType) ? -amount : amount);
       },
     },
     {
@@ -379,7 +445,7 @@ const CardOrdersTab: React.FC<CardOrdersTabProps> = ({
       width: 120,
       align: 'right',
       render: (_, record) =>
-        record.kind === 'order' ? currencyRender(record.sumReal || 0) : '-',
+        record.kind === 'order' ? currencyRender(record.sumReal || 0) : EMPTY_CELL,
     },
     {
       title: t('marketingTransactions.columns.bonuses'),
@@ -395,7 +461,7 @@ const CardOrdersTab: React.FC<CardOrdersTabProps> = ({
             </div>
           );
         }
-        return '-';
+        return EMPTY_CELL;
       },
     },
     {
@@ -442,7 +508,7 @@ const CardOrdersTab: React.FC<CardOrdersTabProps> = ({
             </Popconfirm>
           );
         }
-        return null;
+        return EMPTY_CELL;
       },
     },
   ];
