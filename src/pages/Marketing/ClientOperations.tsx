@@ -87,6 +87,15 @@ const ClientOperations: React.FC<ClientOperationsProps> = ({ cardId }) => {
         if (record.kind === 'order') {
           return <Tag color="blue">{t('marketing.orderType')}</Tag>;
         }
+        if (record.type === 'DECREASE') {
+          return <Tag color="red">{t('marketing.decrease')}</Tag>;
+        }
+        if (record.type === 'REFUND') {
+          return <Tag color="orange">{t('marketing.refund')}</Tag>;
+        }
+        if (record.type === 'TOP_UP') {
+          return <Tag color="green">{t('marketing.topUp')}</Tag>;
+        }
         return <Tag color="purple">{t('marketing.equiringType')}</Tag>;
       },
       width: 140,
@@ -115,7 +124,9 @@ const ClientOperations: React.FC<ClientOperationsProps> = ({ cardId }) => {
             maximumFractionDigits: 2,
           });
         }
-        return record.amount.toLocaleString('ru-RU', {
+        const signedAmount =
+          record.type === 'DECREASE' ? -record.amount : record.amount;
+        return signedAmount.toLocaleString('ru-RU', {
           minimumFractionDigits: 2,
           maximumFractionDigits: 2,
         });
