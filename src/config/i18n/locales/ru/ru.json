@@ -1508,6 +1508,7 @@
     "RETURNED": "Возвращена",
     "COMPLETED": "Завершенный",
     "REFUNDED": "Возвращено",
+    "PAYMENT_PROCESSING": "Возврат обрабатывается",
     "PROMOCODE": "ПРОМО-КОД",
     "DISCOUNT": "СКИДКА",
     "WORKS": "Действующий",

@@ -1507,6 +1507,7 @@
     "RETURNED": "RETURNED",
     "COMPLETED": "COMPLETED",
     "REFUNDED": "Refunded",
+    "PAYMENT_PROCESSING": "Refund processing",
     "PROMOCODE": "PROMOCODE",
     "DISCOUNT": "DISCOUNT",
     "WORKS": "WORKS",
