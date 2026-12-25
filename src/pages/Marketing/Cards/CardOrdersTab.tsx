@@ -79,10 +79,7 @@ const canRefundTopUp = (
 ) =>
   type === 'TOP_UP' &&
   source === 'USER_PAYMENT' &&
-  paymentStatus !== 'REFUNDED' &&
-  (paymentStatus == null ||
-    paymentStatus === 'COMPLETED' ||
-    paymentStatus === 'PAYMENT_PROCESSING');
+  (paymentStatus === 'COMPLETED' || paymentStatus === 'PAYED');
 
 const EMPTY_CELL = '—';
 const COMMENT_COLUMN_WIDTH = 100;
