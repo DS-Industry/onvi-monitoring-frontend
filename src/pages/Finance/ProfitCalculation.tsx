@@ -74,6 +74,19 @@ interface ProfitItem {
   partners?: PartnerDetail[];
 }
 
+const sumReportTotals = (
+  items: ProfitItem[],
+): { revenue: number; expense: number; profit: number; carCount: number } =>
+  items.reduce(
+    (acc, item) => ({
+      revenue: acc.revenue + (item.revenue ?? 0),
+      expense: acc.expense + (item.expense ?? 0),
+      profit: acc.profit + (item.profit ?? 0),
+      carCount: acc.carCount + (item.carCount ?? 0),
+    }),
+    { revenue: 0, expense: 0, profit: 0, carCount: 0 }
+  );
+
 const ProfitCalculation: React.FC = () => {
   const { t } = useTranslation();
   const { showToast } = useToast();
@@ -244,22 +257,11 @@ const ProfitCalculation: React.FC = () => {
   }, [normalizedData, currentPage, pageSize]);
 
   const totalCount = normalizedData.length;
-  const tableTotals = useMemo(
-    () =>
-      paginatedData.reduce(
-        (acc, item) => ({
-          revenue: acc.revenue + (item.revenue ?? 0),
-          expense: acc.expense + (item.expense ?? 0),
-          profit: acc.profit + (item.profit ?? 0),
-          carCount: acc.carCount + (item.carCount ?? 0),
-        }),
-        { revenue: 0, expense: 0, profit: 0, carCount: 0 }
-      ),
-    [paginatedData]
-  );
+  const tableTotals = useMemo(() => sumReportTotals(paginatedData), [paginatedData]);
+  const filterTotals = useMemo(() => sumReportTotals(normalizedData), [normalizedData]);
   const totalDividends = useMemo(
     () =>
-      paginatedData.reduce((sum, item) => {
+      normalizedData.reduce((sum, item) => {
         const itemDividends =
           item.partners?.reduce((partnerSum, partner) => {
             if (partnerId && partner.partnerId !== partnerId) return partnerSum;
@@ -267,7 +269,7 @@ const ProfitCalculation: React.FC = () => {
           }, 0) ?? 0;
         return sum + itemDividends;
       }, 0),
-    [paginatedData, partnerId]
+    [normalizedData, partnerId]
   );
   const currencyRender = getCurrencyRender();
   const formatPercent = (val: number | null | undefined) => (val != null ? `${val.toFixed(2)}%` : '—');
@@ -769,15 +771,26 @@ const ProfitCalculation: React.FC = () => {
                       return <Table.Summary.Cell index={index} key={key || index} />;
                     })}
                   </Table.Summary.Row>
-                  {partnerId ? (
-                    <Table.Summary.Row>
-                      <Table.Summary.Cell index={0} colSpan={visibleColumns.length + 1}>
-                        <span className="font-semibold">
-                          Итого дивидендов: {currencyRender(totalDividends)}
+                  <Table.Summary.Row>
+                    <Table.Summary.Cell index={0} colSpan={visibleColumns.length + 1}>
+                      <div className="flex flex-wrap items-center gap-x-6 gap-y-1 font-semibold">
+                        {partnerId ? (
+                          <span>
+                            {t('finance.totalDividends')}: {currencyRender(totalDividends)}
+                          </span>
+                        ) : null}
+                        <span>
+                          {t('finance.revenue')}: {currencyRender(filterTotals.revenue)}
                         </span>
-                      </Table.Summary.Cell>
-                    </Table.Summary.Row>
-                  ) : null}
+                        <span>
+                          {t('finance.expense')}: {currencyRender(filterTotals.expense)}
+                        </span>
+                        <span>
+                          {t('finance.profit')}: {currencyRender(filterTotals.profit)}
+                        </span>
+                      </div>
+                    </Table.Summary.Cell>
+                  </Table.Summary.Row>
                 </Table.Summary>
               );
             }}
