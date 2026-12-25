@@ -997,6 +997,15 @@ export async function createEquiring(
   return response.data;
 }
 
+export async function refundCardTopUp(
+  equaringId: number
+): Promise<{ message: string }> {
+  const response: AxiosResponse<{ message: string }> = await api.post(
+    `user/loyalty/card/equiring/${equaringId}/refund`
+  );
+  return response.data;
+}
+
 export type AssignCardRequest = {
   cardId: number;
   clientId: number;
