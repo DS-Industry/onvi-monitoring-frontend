@@ -2,7 +2,7 @@ import React from 'react';
 import { InputNumber, InputNumberProps, Table } from 'antd';
 import { ColumnsType } from 'antd/es/table';
 import { TFunction } from 'i18next';
-import { formatNumber, getCurrencyRender } from '@/utils/tableUnits';
+import { formatNumber, getCurrencyRender, getShortageToneClass } from '@/utils/tableUnits';
 
 type TableRow = {
   id: number;
@@ -102,7 +102,7 @@ const CashCollectionDeviceTypeTable: React.FC<Props> = ({
         dataIndex: 'shortageDeviceType',
         key: 'shortageDeviceType',
         render: (val: number) => (
-          <div className={'text-errorFill'}>{`${formatNumber(val)} ₽`}</div>
+          <div className={getShortageToneClass(val)}>{`${formatNumber(val)} ₽`}</div>
         ),
       },
     ];
@@ -173,7 +173,7 @@ const CashCollectionDeviceTypeTable: React.FC<Props> = ({
                 <strong>{`${totalSumFact} ₽`}</strong>
               </Table.Summary.Cell>
               <Table.Summary.Cell index={4}>
-                <strong>{`${totalShortage} ₽`}</strong>
+                <strong className={getShortageToneClass(totalShortage)}>{`${totalShortage} ₽`}</strong>
               </Table.Summary.Cell>
               {!hideVirtualSum && (
                 <Table.Summary.Cell index={5}>

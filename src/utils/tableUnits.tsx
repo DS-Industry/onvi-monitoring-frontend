@@ -250,6 +250,12 @@ export function getFormatPeriodType() {
   };
 }
 
+/** Shortage: negative is surplus (green), positive is a real shortage (red). */
+export function getShortageToneClass(val: number | null | undefined): string {
+  if (val == null || isNaN(val) || val === 0) return '';
+  return val < 0 ? 'text-green-600' : 'text-errorFill';
+}
+
 export function getNumberRender() {
   return (val: number | null | undefined): React.ReactNode => {
     if (val === null || val === undefined || isNaN(val)) return '—';
