@@ -60,6 +60,7 @@ type UnifiedRow = {
   paymentStatus?: string | null;
   reason?: string | null;
   initiatedByUserName?: string | null;
+  paidAmount?: number | null;
   canRefund?: boolean;
 };
 
@@ -221,6 +222,7 @@ const CardOrdersTab: React.FC<CardOrdersTabProps> = ({
         paymentStatus: equaring.paymentStatus,
         reason: equaring.reason,
         initiatedByUserName: equaring.initiatedByUserName,
+        paidAmount: equaring.paidAmount,
         cardNumber: card.number,
         canRefund: canRefundTopUp(
           equaring.type,
@@ -487,8 +489,11 @@ const CardOrdersTab: React.FC<CardOrdersTabProps> = ({
       key: 'sumReal',
       width: 120,
       align: 'right',
-      render: (_, record) =>
-        record.kind === 'order' ? currencyRender(record.sumReal || 0) : EMPTY_CELL,
+      render: (_, record) => {
+        if (record.kind === 'order') return currencyRender(record.sumReal || 0);
+        if (record.paidAmount != null) return currencyRender(record.paidAmount);
+        return EMPTY_CELL;
+      },
     },
     {
       title: t('marketingTransactions.columns.bonuses'),

@@ -1319,6 +1319,9 @@ export type CardOperationEquaringResponseDto = {
   paymentStatus: string | null;
   reason: string | null;
   initiatedByUserName: string | null;
+  /** Rubles charged; null for admin operations. For a package it is below `amount`. */
+  paidAmount: number | null;
+  topUpPackageCode: string | null;
 };
 
 export type CardOperationFeedItemResponseDto =
