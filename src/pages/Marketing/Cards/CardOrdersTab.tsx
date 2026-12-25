@@ -9,6 +9,7 @@ import {
   CardOperationOrderResponseDto,
   CardOperationEquaringResponseDto,
   updateOrderStatus,
+  refundCardTopUp,
   OrderStatus,
   GetCardByIdResponse,
 } from '@/services/api/marketing';
@@ -70,6 +71,15 @@ const REFUNDABLE_STATUSES = [
 
 const canRefundOrder = (status: OrderStatus) =>
   REFUNDABLE_STATUSES.includes(status as any);
+
+const canRefundTopUp = (
+  type?: string,
+  source?: string,
+  paymentStatus?: string | null
+) =>
+  type === 'TOP_UP' &&
+  source === 'USER_PAYMENT' &&
+  (paymentStatus === 'COMPLETED' || paymentStatus === 'PAYED');
 
 const EMPTY_CELL = '—';
 const COMMENT_COLUMN_WIDTH = 100;
@@ -152,7 +162,7 @@ const CardOrdersTab: React.FC<CardOrdersTabProps> = ({
   }, [filteredCards, card]);
 
   const [selectedCardId, setSelectedCardId] = useState<number>(defaultCardId);
-  const [refundingOrderId, setRefundingOrderId] = useState<number | null>(null);
+  const [refundingKey, setRefundingKey] = useState<string | null>(null);
 
   const dateRender = getDateRender();
   const currencyRender = getCurrencyRender();
@@ -212,10 +222,20 @@ const CardOrdersTab: React.FC<CardOrdersTabProps> = ({
         reason: equaring.reason,
         initiatedByUserName: equaring.initiatedByUserName,
         cardNumber: card.number,
-        canRefund: false,
+        canRefund: canRefundTopUp(
+          equaring.type,
+          equaring.source,
+          equaring.paymentStatus
+        ),
       };
     }
   });
+
+  const refundErrorMessage = (error: unknown, fallback: string) => {
+    const message = (error as { response?: { data?: { message?: unknown } } })
+      ?.response?.data?.message;
+    return typeof message === 'string' && message.trim() ? message : fallback;
+  };
 
   const handleRefund = useCallback(
     async (orderId: number) => {
@@ -224,18 +244,41 @@ const CardOrdersTab: React.FC<CardOrdersTabProps> = ({
         showToast(t('marketing.noLoyaltyProgram'), 'error');
         return;
       }
-      setRefundingOrderId(orderId);
+      setRefundingKey(`order-${orderId}`);
       try {
         await updateOrderStatus(programId, orderId, OrderStatus.REFUNDED);
         await mutate();
         showToast(t('marketingTransactions.refundSuccess'), 'success');
       } catch (e) {
-        showToast(t('marketingTransactions.refundError'), 'error');
+        showToast(
+          refundErrorMessage(e, t('marketingTransactions.refundError')),
+          'error'
+        );
       } finally {
-        setRefundingOrderId(null);
+        setRefundingKey(null);
       }
     },
     [card.cardTier?.ltyProgramId, mutate, showToast, t]
+  );
+
+  const handleRefundTopUp = useCallback(
+    async (equaringId: number) => {
+      setRefundingKey(`equaring-${equaringId}`);
+      try {
+        await refundCardTopUp(equaringId);
+        await mutate();
+        showToast(t('marketingTransactions.topUpRefundSuccess'), 'success');
+      } catch (e) {
+        await mutate();
+        showToast(
+          refundErrorMessage(e, t('marketingTransactions.cashierRefundError')),
+          'error'
+        );
+      } finally {
+        setRefundingKey(null);
+      }
+    },
+    [mutate, showToast, t]
   );
 
   const handleCardChange = useCallback(
@@ -477,7 +520,17 @@ const CardOrdersTab: React.FC<CardOrdersTabProps> = ({
           );
         }
         return (
-          <Tag color={record.paymentStatus === 'COMPLETED' ? 'success' : 'warning'}>
+          <Tag
+            color={
+              record.paymentStatus === 'COMPLETED'
+                ? 'success'
+                : record.paymentStatus === 'REFUNDED'
+                  ? 'orange'
+                  : record.paymentStatus === 'PAYMENT_PROCESSING'
+                    ? 'processing'
+                    : 'warning'
+            }
+          >
             {translatePaymentStatus(record.paymentStatus)}
           </Tag>
         );
@@ -500,7 +553,27 @@ const CardOrdersTab: React.FC<CardOrdersTabProps> = ({
               <Button
                 danger
                 size="small"
-                loading={refundingOrderId === record.orderId}
+                loading={refundingKey === `order-${record.orderId}`}
+                onClick={(e) => e.stopPropagation()}
+              >
+                {t('marketingTransactions.refund')}
+              </Button>
+            </Popconfirm>
+          );
+        }
+        if (record.kind === 'equaring' && record.canRefund && record.equaringId) {
+          return (
+            <Popconfirm
+              title={t('marketingTransactions.confirmTopUpRefund')}
+              onConfirm={() => handleRefundTopUp(record.equaringId!)}
+              okText={t('marketingTransactions.refund')}
+              okType="danger"
+              cancelText={t('common.cancel')}
+            >
+              <Button
+                danger
+                size="small"
+                loading={refundingKey === `equaring-${record.equaringId}`}
                 onClick={(e) => e.stopPropagation()}
               >
                 {t('marketingTransactions.refund')}
