@@ -216,18 +216,20 @@ const IdlePaymentDevices: React.FC = () => {
       title: t('equipment.carWash'),
       dataIndex: 'posName',
       key: 'posName',
+      render: (value: string) => value || '—',
     },
     {
       title: t('equipment.device'),
       dataIndex: 'deviceName',
       key: 'deviceName',
+      render: (value: string) => value || '—',
     },
     {
       title: t('downtime.idlePeriods'),
       dataIndex: 'idlePeriods',
       key: 'idlePeriods',
       render: (periods: DowntimeDevice['idlePeriods']) => {
-        if (!periods || periods.length === 0) return '-';
+        if (!periods || periods.length === 0) return '—';
         return periods.map((p, idx) => (
           <div key={idx}>
             {dayjs(p.idleFrom).format('YYYY-MM-DD HH:mm')} – {dayjs(p.idleTo).format('YYYY-MM-DD HH:mm')}
@@ -249,7 +251,7 @@ const IdlePaymentDevices: React.FC = () => {
         return { style: downtimeHoursCellStyle(sumIdlePeriodHours(record)) };
       },
       render: (periods: DowntimeDevice['idlePeriods']) => {
-        if (!periods || periods.length === 0) return '-';
+        if (!periods || periods.length === 0) return '—';
         const total = periods.reduce((sum, p) => sum + p.durationHours, 0);
         return total.toFixed(1);
       },
@@ -259,7 +261,7 @@ const IdlePaymentDevices: React.FC = () => {
       dataIndex: 'idlePeriods',
       key: 'neighborOperCount',
       render: (periods: DowntimeDevice['idlePeriods']) => {
-        if (!periods || periods.length === 0) return '-';
+        if (!periods || periods.length === 0) return '—';
         const total = periods.reduce((sum, p) => sum + p.neighborOperCount, 0);
         return total;
       },
@@ -297,7 +299,7 @@ const IdlePaymentDevices: React.FC = () => {
           return { style: downtimeHoursCellStyle(hours) };
         },
         render: (val: number | null | undefined) => {
-          if (val == null || Number.isNaN(Number(val))) return '-';
+          if (val == null || Number.isNaN(Number(val))) return '—';
           return Number(val).toFixed(1);
         },
       },
@@ -305,6 +307,8 @@ const IdlePaymentDevices: React.FC = () => {
         title: t('downtime.neighborOperCount'),
         dataIndex: 'neighborOperCount',
         key: 'neighborOperCount',
+        render: (val: number | null | undefined) =>
+          val == null || Number.isNaN(Number(val)) ? '—' : val,
       },
     ];
 

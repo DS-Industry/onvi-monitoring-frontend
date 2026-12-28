@@ -205,7 +205,7 @@
       "comment": "Comment",
       "sums": "Amounts",
       "bonuses": "Bonuses / Discount / Cashback",
-      "statuses": "Statuses",
+      "statuses": "Status",
       "type": "Type"
     },
     "expandedColumns": {

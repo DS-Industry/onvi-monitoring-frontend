@@ -47,7 +47,7 @@ export const formatTimeDisplay = (value: string | number): string => {
 };
 
 export const formatHoursToTime = (hours: number | null): string => {
-  if (hours === null || isNaN(hours)) return '-';
+  if (hours === null || isNaN(hours)) return '—';
   const totalMinutes = Math.floor(hours * 60);
   const h = Math.floor(totalMinutes / 60);
   const m = totalMinutes % 60;
