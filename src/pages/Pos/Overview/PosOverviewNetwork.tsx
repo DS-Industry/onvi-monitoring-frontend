@@ -40,7 +40,7 @@ const PosOverviewNetwork: React.FC = () => {
   const navigate = useNavigate();
   const user = useUser();
   const [searchParams, setSearchParams] = useSearchParams();
-  useRestoreFilters(NETWORK_PERSISTED_KEYS);
+  const { restored: filtersRestored } = useRestoreFilters(NETWORK_PERSISTED_KEYS);
   const filters = useOverviewNetworkFilters(user.organizationId);
   const conversion = useCurrencyConversion();
   const [view, setView] = useStationsView();
@@ -53,8 +53,10 @@ const PosOverviewNetwork: React.FC = () => {
   });
 
   // Both defaults go in one update: separate updates would each start from the
-  // same stale params and overwrite one another.
+  // same stale params and overwrite one another. For the same reason wait until
+  // remembered filters are restored into the URL, or the dates would wipe them.
   useEffect(() => {
+    if (!filtersRestored) return;
     const updates: Record<string, unknown> = {};
 
     if (!searchParams.get('dateStart') || !searchParams.get('dateEnd')) {
@@ -68,11 +70,10 @@ const PosOverviewNetwork: React.FC = () => {
     if (!hasInitializedDefaultCountry.current && countries?.length) {
       hasInitializedDefaultCountry.current = true;
       if (!searchParams.get('countryId')) {
-        // Saved filters are restored only on mount, so after a later reset the
-        // remembered country has to be picked here.
-        const savedCountryId = readSavedFilter('countryId');
+        // A remembered country wins, also after the sidebar link clears the URL.
+        const savedCountryId = Number(readSavedFilter('countryId'));
         const defaultCountry =
-          countries.find(c => String(c.id) === savedCountryId) ??
+          countries.find(c => c.id === savedCountryId) ??
           countries.find(c => c.id === 1) ??
           countries[0];
         updates.countryId = defaultCountry.id;
@@ -87,7 +88,7 @@ const PosOverviewNetwork: React.FC = () => {
         updates
       );
     }
-  }, [countries, searchParams, setSearchParams]);
+  }, [countries, filtersRestored, searchParams, setSearchParams]);
 
   const summaryKey = useMemo(
     () =>

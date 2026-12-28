@@ -9,7 +9,6 @@ export interface User {
   birthday?: Date;
   phone?: string;
   email: string;
-  password: string;
   gender: string;
   /** @deprecated ONVIONE-256 — ignored; ownership via userRoleId */
   position?: string;
@@ -31,12 +30,25 @@ interface UserState {
   clearUserData: () => void;
 }
 
+/**
+ * The API returns the password hash and refresh token id along with the
+ * profile. Nothing in the UI needs them, and localStorage is readable by any
+ * script on the page, so they must never get into the store.
+ */
+function withoutSecrets<T extends object | null | undefined>(user: T): T {
+  if (!user) return user;
+  const safeUser = { ...user } as T & Record<string, unknown>;
+  delete safeUser.password;
+  delete safeUser.refreshTokenId;
+  return safeUser;
+}
+
 // Define a state creator that applies both devtools and persist middleware
 const createUserStore: StateCreator<UserState> = set => ({
   user: null,
   setUser: user =>
     set(() => ({
-      user: user.user,
+      user: withoutSecrets(user.user),
     })),
   clearUserData: () => set(() => ({ user: null })),
 });
@@ -46,6 +58,12 @@ const useUserStore = create<UserState>()(
   devtools(
     persist(createUserStore, {
       name: 'user-storage', // name of the item in the storage (must be unique)
+      // v1: drops the secrets saved by earlier versions of the app.
+      version: 1,
+      migrate: persisted => {
+        const state = persisted as UserState;
+        return { ...state, user: withoutSecrets(state.user) };
+      },
     }),
     { name: 'UserStore' }
   )

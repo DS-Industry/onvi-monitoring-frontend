@@ -1,7 +1,6 @@
 import axios from 'axios';
 import useAuthStore from '@/config/store/authSlice';
 import i18n from '@/config/i18n';
-import { datadogLogs } from '@datadog/browser-logs';
 import {
   getApiErrorMessage,
   getFinTabloErrorMessage,
@@ -39,6 +38,21 @@ const handleLogout = async () => {
 const DEFAULT_TIMEOUT_MS = 30_000;
 const UPLOAD_TIMEOUT_MS = 120_000;
 
+/** One shared refresh so parallel 401s (e.g. Strict Mode) do not rotate the token twice. */
+let refreshPromise: Promise<void> | null = null;
+
+const refreshAccessToken = (): Promise<void> => {
+  if (!refreshPromise) {
+    refreshPromise = api
+      .post('/user/auth/refresh')
+      .then(() => undefined)
+      .finally(() => {
+        refreshPromise = null;
+      });
+  }
+  return refreshPromise;
+};
+
 const api = axios.create({
   baseURL: import.meta.env.VITE_API_URL,
   withCredentials: true,
@@ -55,13 +69,7 @@ api.interceptors.request.use(
     }
     return config;
   },
-  error => {
-    datadogLogs.logger.error('Request setup error', {
-      error: error.message,
-      timestamp: new Date().toISOString(),
-    });
-    return Promise.reject(error);
-  }
+  error => Promise.reject(error)
 );
 
 const getTranslatedError = (code: number) => i18n.t(`errors.${String(code)}`);
@@ -74,25 +82,8 @@ api.interceptors.response.use(
     return response;
   },
   async error => {
-    const url = error.config?.url;
-    const method = error.config?.method;
-    const status = error.response?.status || 'No Response';
-    const code = error.response?.data?.code || null;
-
-    datadogLogs.logger.error('API Error', {
-      url,
-      method,
-      status,
-      code,
-      message: error.message,
-      timestamp: new Date().toISOString(),
-    });
-
-    if (!showToast) {
-      console.error('Toast function is not initialized.');
-      return Promise.reject(error);
-    }
-
+    // Auth refresh must run even before toast is wired (App can call APIs
+    // while PrivateRoute still shows a spinner and DashboardLayout has not mounted).
     if (error.response?.status === 401) {
       const originalRequest = error.config;
 
@@ -109,22 +100,19 @@ api.interceptors.response.use(
       originalRequest._retry = true;
 
       try {
-        // Attempt to refresh the token
-        await api.post('/user/auth/refresh');
-
-        // Retry the original request
+        await refreshAccessToken();
         return api(originalRequest);
       } catch (refreshError) {
         // Refresh failed, logout user
-        datadogLogs.logger.error('Token refresh failed', {
-          error: refreshError,
-          timestamp: new Date().toISOString(),
-        });
-
         await handleLogout();
         window.location.href = '/login';
         return Promise.reject(refreshError);
       }
+    }
+
+    if (!showToast) {
+      console.error('Toast function is not initialized.');
+      return Promise.reject(error);
     }
 
     const endpoint = error.config?.url;

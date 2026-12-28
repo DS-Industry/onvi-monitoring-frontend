@@ -6,6 +6,7 @@ import { updateSearchParams } from '@/utils/searchParamsUtils';
 import BasicInformation from './BasicInformation';
 import ShiftCost from './ShiftCost';
 import FinTabloTab from './FinTabloTab';
+import ScreenDesignTab from './ScreenDesignTab';
 import GenericTabs from '@/components/ui/Tabs/GenericTab';
 import useSWR from 'swr';
 import { getPosById } from '@/services/api/pos';
@@ -108,6 +109,15 @@ const PosProfile: React.FC = () => {
       label: t('pos.shiftCost'),
       content: <ShiftCost />,
     },
+    ...(posId
+      ? [
+          {
+            key: 'screen',
+            label: t('posBanners.tab'),
+            content: <ScreenDesignTab posId={posId} />,
+          },
+        ]
+      : []),
     ...(showFinTabloTab && organizationId && posId
       ? [
           {

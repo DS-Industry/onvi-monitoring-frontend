@@ -17,7 +17,7 @@ import { updateSearchParams } from '@/utils/searchParamsUtils';
 import { useColumnSelector } from '@/hooks/useTableColumnSelector';
 import ColumnSelector from '@/components/ui/Table/ColumnSelector';
 import { ColumnsType } from 'antd/es/table';
-import { getCurrencyRender, getStatusTagRender } from '@/utils/tableUnits';
+import { getCurrencyRender, getShortageToneClass, getStatusTagRender } from '@/utils/tableUnits';
 import { PlusOutlined } from '@ant-design/icons';
 import { useUser } from '@/hooks/useUserStore';
 
@@ -214,7 +214,9 @@ const Collection: React.FC = () => {
         title: t('finance.short'),
         dataIndex: 'shortage',
         key: 'shortage',
-        render: renderCurrency,
+        render: (value: number) => (
+          <span className={getShortageToneClass(value)}>{renderCurrency(value)}</span>
+        ),
       },
       {
         title: t('table.headers.created'),
@@ -229,10 +231,38 @@ const Collection: React.FC = () => {
     if (!collectionsData?.length)
       return { columns: baseColumns, transformedData: collectionsData };
 
-    const dynamicColumns: { title: string; dataIndex: string; key: string }[] = [];
+    const dynamicColumns: {
+      title: string;
+      dataIndex: string;
+      key: string;
+      render: (value: number | undefined) => React.ReactNode;
+    }[] = [];
 
     const workerMap = new Map<number, { id: number; name: string; surname: string }>();
     workerData?.forEach(work => workerMap.set(work.id, work));
+
+    const typeNames: string[] = [];
+    collectionsData.forEach(item => {
+      item.cashCollectionDeviceType?.forEach((deviceType, index) => {
+        const typeName = deviceType.typeName || `Склад ${index + 1}`;
+        if (!typeNames.includes(typeName)) {
+          typeNames.push(typeName);
+        }
+      });
+    });
+
+    typeNames.forEach((typeName, index) => {
+      const columnKey = `collection_${index}`;
+      dynamicColumns.push({
+        title: typeName,
+        dataIndex: columnKey,
+        key: columnKey,
+        render: (value: number | undefined) =>
+          value == null ? '—' : (
+            <span className={getShortageToneClass(value)}>{value}</span>
+          ),
+      });
+    });
 
     const transformedData = collectionsData.map(item => {
       const creator = workerMap.get(item.createdById);
@@ -241,21 +271,19 @@ const Collection: React.FC = () => {
         posName: poses.find(pos => pos.value === item.posId)?.name || '',
         status: t(`tables.${item.status}`),
         parsedPeriod: dayjs(item.oldCashCollectionDate).toDate(),
-        createdByName: creator ? `${creator.name} ${creator.surname}` : '-',
+        createdByName: creator ? `${creator.name} ${creator.surname}` : '—',
       };
 
-      item.cashCollectionDeviceType.forEach((deviceType, index) => {
-        const columnKey = `collection_${index}`;
-        const columnTitle = deviceType.typeName || `Склад ${index + 1}`;
+      const shortageByType = new Map<string, number>();
+      item.cashCollectionDeviceType?.forEach((deviceType, index) => {
+        const typeName = deviceType.typeName || `Склад ${index + 1}`;
+        shortageByType.set(typeName, deviceType.typeShortage ?? 0);
+      });
 
-        if (!dynamicColumns.find(col => col.key === columnKey)) {
-          dynamicColumns.push({
-            title: columnTitle,
-            dataIndex: columnKey,
-            key: columnKey,
-          });
+      typeNames.forEach((typeName, index) => {
+        if (shortageByType.has(typeName)) {
+          transformed[`collection_${index}`] = shortageByType.get(typeName);
         }
-        transformed[columnKey] = deviceType.typeShortage ?? 0;
       });
 
       return transformed;
@@ -382,10 +410,18 @@ const Collection: React.FC = () => {
                     } else if (dataIndex === 'profit') {
                       value = <strong>{renderCurrency(totals.profit)}</strong>;
                     } else if (dataIndex === 'shortage') {
-                      value = <strong>{renderCurrency(totals.shortage)}</strong>;
+                      value = (
+                        <strong className={getShortageToneClass(totals.shortage)}>
+                          {renderCurrency(totals.shortage)}
+                        </strong>
+                      );
                     } else if (typeof dataIndex === 'string' && dataIndex.startsWith('collection_')) {
                       const dynamicTotal = totals[dataIndex] ?? 0;
-                      value = <strong>{renderCurrency(dynamicTotal)}</strong>;
+                      value = (
+                        <strong className={getShortageToneClass(dynamicTotal)}>
+                          {renderCurrency(dynamicTotal)}
+                        </strong>
+                      );
                     }
           
                     return (

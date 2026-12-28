@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import ejs from 'ejs';
+import { sanitizeHtml } from '@/utils/sanitizeHtml';
 import phoneFrameImage from '@/assets/iphone.png';
 import iphoneMainImage from '@/assets/iphone-main.png';
 
@@ -12,12 +12,6 @@ interface PhonePreviewProps {
   type?: 'main' | 'news' | 'promocode';
   maxHeight?: string;
 }
-
-const newsTemplate = `
-<div class="news-body">
-  <%- content %>
-</div>
-`;
 
 const PhonePreview: React.FC<PhonePreviewProps> = ({
   content,
@@ -87,16 +81,7 @@ const PhonePreview: React.FC<PhonePreviewProps> = ({
     };
   }, []);
 
-  const renderedContent = useMemo(() => {
-    try {
-      return ejs.render(newsTemplate, {
-        content,
-      });
-    } catch (error) {
-      console.error('Error rendering EJS template:', error);
-      return '<div>Error rendering content</div>';
-    }
-  }, [content]);
+  const sanitizedContent = useMemo(() => sanitizeHtml(content), [content]);
 
   const BannerImage = ({ style }: { style: React.CSSProperties }) => (
     <div style={style}>
@@ -169,7 +154,10 @@ const PhonePreview: React.FC<PhonePreviewProps> = ({
     margin: 0;
   }
 `}</style>
-          <div dangerouslySetInnerHTML={{ __html: renderedContent }} />
+          <div
+            className="news-body"
+            dangerouslySetInnerHTML={{ __html: sanitizedContent }}
+          />
         </div>
       )}
     </div>
