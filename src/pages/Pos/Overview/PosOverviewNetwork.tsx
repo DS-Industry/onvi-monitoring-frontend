@@ -2,11 +2,14 @@ import React, { useEffect, useMemo, useRef } from 'react';
 import useSWR from 'swr';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Alert, Empty, Pagination, Spin } from 'antd';
+import { Alert, Empty, Pagination, Segmented, Spin } from 'antd';
+import { AppstoreOutlined, TableOutlined } from '@ant-design/icons';
+import dayjs from 'dayjs';
 import { getCountries } from '@/services/api/countries';
 import {
   getNetworkCards,
   getNetworkSummary,
+  getNetworkWeather,
 } from '@/services/api/pos/overview';
 import { useUser } from '@/hooks/useUserStore';
 import { updateSearchParams } from '@/utils/searchParamsUtils';
@@ -19,6 +22,7 @@ import CityFilterMulti from '@/components/ui/Filter/CityFilterMulti';
 import SearchInputFilter from '@/components/ui/Filter/SearchInputFilter';
 import OverviewKpiCard from './components/OverviewKpiCard';
 import StationCard from './components/StationCard';
+import StationTable from './components/StationTable';
 import PeriodToggle from './components/PeriodToggle';
 import CurrencyConverterBar from './components/CurrencyConverterBar';
 import {
@@ -26,6 +30,8 @@ import {
   useOverviewNetworkFilters,
 } from './hooks/useOverviewFilters';
 import { useCurrencyConversion } from './hooks/useCurrencyConversion';
+import { useStationsView, type StationsView } from './hooks/useStationsView';
+import { formatPlanPercent } from './utils/planPercent';
 
 const NETWORK_PERSISTED_KEYS: PersistedFilterKey[] = ['countryId', 'cityIds'];
 
@@ -37,53 +43,51 @@ const PosOverviewNetwork: React.FC = () => {
   useRestoreFilters(NETWORK_PERSISTED_KEYS);
   const filters = useOverviewNetworkFilters(user.organizationId);
   const conversion = useCurrencyConversion();
+  const [view, setView] = useStationsView();
   const canFetch = filters.countryId != null;
   const hasInitializedDefaultCountry = useRef(false);
-  const hasInitializedDates = useRef(false);
 
   const { data: countries } = useSWR(['get-countries'], () => getCountries(), {
     shouldRetryOnError: false,
     revalidateOnFocus: false,
   });
 
+  // Both defaults go in one update: separate updates would each start from the
+  // same stale params and overwrite one another.
   useEffect(() => {
-    if (hasInitializedDefaultCountry.current) return;
-    if (!countries?.length) return;
-    hasInitializedDefaultCountry.current = true;
-    if (searchParams.get('countryId')) return;
-    // a remembered country is restored into the URL on mount; keep it
-    if (readSavedFilter('countryId')) return;
+    const updates: Record<string, unknown> = {};
 
-    const defaultCountry = countries.find(c => c.id === 1) ?? countries[0];
-    if (defaultCountry) {
-      updateSearchParams(searchParams, setSearchParams, {
-        countryId: String(defaultCountry.id),
-        page: String(DEFAULT_PAGE),
-      });
+    if (!searchParams.get('dateStart') || !searchParams.get('dateEnd')) {
+      const today = dayjs();
+      updates.dateStart = today.startOf('day').format('YYYY-MM-DDTHH:mm');
+      updates.dateEnd = today.endOf('day').format('YYYY-MM-DDTHH:mm');
+      // Params were cleared, e.g. by the sidebar link: pick the country again.
+      hasInitializedDefaultCountry.current = false;
+    }
+
+    if (!hasInitializedDefaultCountry.current && countries?.length) {
+      hasInitializedDefaultCountry.current = true;
+      if (!searchParams.get('countryId')) {
+        // Saved filters are restored only on mount, so after a later reset the
+        // remembered country has to be picked here.
+        const savedCountryId = readSavedFilter('countryId');
+        const defaultCountry =
+          countries.find(c => String(c.id) === savedCountryId) ??
+          countries.find(c => c.id === 1) ??
+          countries[0];
+        updates.countryId = defaultCountry.id;
+        updates.page = DEFAULT_PAGE;
+      }
+    }
+
+    if (Object.keys(updates).length > 0) {
+      updateSearchParams(
+        searchParams,
+        params => setSearchParams(params, { replace: true }),
+        updates
+      );
     }
   }, [countries, searchParams, setSearchParams]);
-
-  useEffect(() => {
-    if (hasInitializedDates.current) return;
-    if (searchParams.get('dateStart') && searchParams.get('dateEnd')) {
-      hasInitializedDates.current = true;
-      return;
-    }
-    hasInitializedDates.current = true;
-
-    const today = new Date();
-    const start = new Date(today);
-    start.setHours(0, 0, 0, 0);
-    const end = new Date(today);
-    end.setHours(23, 59, 0, 0);
-    const pad = (n: number) => String(n).padStart(2, '0');
-    const fmt = (d: Date) =>
-      `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
-    updateSearchParams(searchParams, setSearchParams, {
-      dateStart: fmt(start),
-      dateEnd: fmt(end),
-    });
-  }, [searchParams, setSearchParams]);
 
   const summaryKey = useMemo(
     () =>
@@ -136,23 +140,44 @@ const PosOverviewNetwork: React.FC = () => {
     }
   );
 
+  // Separate request, so slow or missing weather never holds up the cards.
+  const cardIds = cards?.items?.map(item => item.id) ?? [];
+  const { data: weather } = useSWR(
+    cardIds.length ? ['pos-overview-network-weather', cardIds.join(',')] : null,
+    () => getNetworkWeather(cardIds),
+    {
+      shouldRetryOnError: false,
+      keepPreviousData: true,
+      revalidateOnFocus: false,
+    }
+  );
+  const weatherByPos = useMemo(
+    () => new Map(weather?.items.map(item => [item.posId, item])),
+    [weather]
+  );
+
   const handleCardClick = (posId: number, name: string) => {
     const params = new URLSearchParams(searchParams);
     params.set('posName', name);
+    params.delete('tab');
     params.delete('page');
     params.delete('size');
     params.delete('search');
     navigate(`/station/enrollments/${posId}?${params.toString()}`);
   };
 
+  const stations =
+    cards?.items?.map(item => ({
+      ...item,
+      revenue: conversion.convert(item.revenue) ?? item.revenue,
+    })) ?? [];
+
   const error = summaryError || cardsError;
 
   return (
-    <div className="px-2 md:px-0">
-      <div className="mb-5 flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-        <h1 className="ml-12 md:ml-0 text-xl sm:text-3xl font-semibold text-text01 m-0">
-          {t('posOverview.networkTitle')}
-        </h1>
+    <>
+      <div className="mb-5 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+        <PeriodToggle />
         <div className="flex flex-wrap items-end gap-3">
           <SearchInputFilter className="w-full sm:w-48" />
           <CityFilterMulti
@@ -163,10 +188,6 @@ const PosOverviewNetwork: React.FC = () => {
           />
           <CountryFilter className="w-full sm:w-44" />
         </div>
-      </div>
-
-      <div className="mb-5">
-        <PeriodToggle />
       </div>
 
       <div className="mb-5">
@@ -193,7 +214,7 @@ const PosOverviewNetwork: React.FC = () => {
 
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-6">
         <OverviewKpiCard
-          label={t('posOverview.revenueMtd')}
+          label={t('posOverview.revenue')}
           value={formatFullMoney(
             conversion.convert(summary?.revenue),
             conversion.displayCurrencySymbol
@@ -209,7 +230,11 @@ const PosOverviewNetwork: React.FC = () => {
         />
         <OverviewKpiCard
           label={t('posOverview.planFulfillment')}
-          value={`${formatNumber(summary?.planFulfillmentPercent, 'double')}%`}
+          value={
+            summary?.hasPlan === false
+              ? t('posOverview.planNotSet')
+              : formatPlanPercent(summary?.planFulfillmentPercent)
+          }
           loading={summaryLoading}
           delta="—"
         />
@@ -222,24 +247,57 @@ const PosOverviewNetwork: React.FC = () => {
       </div>
 
       <Spin spinning={cardsLoading}>
-        {!cardsLoading && (!cards?.items || cards.items.length === 0) ? (
+        {/* An error or a missing country already has its own message above. */}
+        {!cardsLoading &&
+        !cardsError &&
+        canFetch &&
+        (!cards?.items || cards.items.length === 0) ? (
           <Empty description={t('table.noData')} className="py-12" />
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
-            {cards?.items?.map(item => (
-              <StationCard
-                key={item.id}
-                item={{
-                  ...item,
-                  revenue: conversion.convert(item.revenue) ?? item.revenue,
-                }}
+          <>
+            <div className="mb-4 flex justify-end">
+              <Segmented<StationsView>
+                value={view}
+                onChange={setView}
+                options={[
+                  {
+                    value: 'cards',
+                    label: t('posOverview.viewCards'),
+                    icon: <AppstoreOutlined />,
+                  },
+                  {
+                    value: 'table',
+                    label: t('posOverview.viewTable'),
+                    icon: <TableOutlined />,
+                  },
+                ]}
+              />
+            </div>
+            {view === 'table' ? (
+              <StationTable
+                items={stations}
+                weatherByPos={weatherByPos}
                 dateStart={filters.dateStart}
                 dateEnd={filters.dateEnd}
                 currencySymbol={conversion.displayCurrencySymbol}
-                onClick={() => handleCardClick(item.id, item.name)}
+                onOpen={item => handleCardClick(item.id, item.name)}
               />
-            ))}
-          </div>
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
+                {stations.map(item => (
+                  <StationCard
+                    key={item.id}
+                    item={item}
+                    weather={weatherByPos.get(item.id)}
+                    dateStart={filters.dateStart}
+                    dateEnd={filters.dateEnd}
+                    currencySymbol={conversion.displayCurrencySymbol}
+                    onClick={() => handleCardClick(item.id, item.name)}
+                  />
+                ))}
+              </div>
+            )}
+          </>
         )}
       </Spin>
 
@@ -266,7 +324,7 @@ const PosOverviewNetwork: React.FC = () => {
           />
         </div>
       ) : null}
-    </div>
+    </>
   );
 };
 

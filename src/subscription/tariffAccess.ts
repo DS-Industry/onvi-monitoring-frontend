@@ -30,6 +30,13 @@ export type TariffRequirements = {
   tariffFallback?: TariffFallbackMode;
 };
 
+export const BASIC_AND_UP: SubscriptionPlanCode[] = [
+  'BASIC',
+  'SPACE',
+  'BUSINESS',
+  'CUSTOM',
+];
+
 export type TariffAccessResult = {
   allowed: boolean;
   pending: boolean;

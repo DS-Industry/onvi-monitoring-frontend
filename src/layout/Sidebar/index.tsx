@@ -1,6 +1,9 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
-import api from '@/config/axiosConfig';
+import {
+  useCanConnectPlan,
+  useOpenCreateOrganization,
+} from '@/hooks/useOpenCreateOrganization';
 
 // utils
 import useBreakpoint from 'antd/es/grid/hooks/useBreakpoint';
@@ -36,6 +39,8 @@ interface SidebarProps {
 const SidebarContent = ({ isOpen, setIsOpen }: SidebarProps) => {
   const { user: currentUser } = useUserStore();
   const navigate = useNavigate();
+  const openCreateOrganization = useOpenCreateOrganization();
+  const canConnectPlan = useCanConnectPlan();
 
   const activeSubscription = useSubscriptionStore(
     state => state.activeSubscription
@@ -47,8 +52,9 @@ const SidebarContent = ({ isOpen, setIsOpen }: SidebarProps) => {
   const subscriptionPending =
     subscriptionStatus === 'idle' || subscriptionStatus === 'loading';
   const showBuyPlanButton =
-    !currentUser?.organizationId ||
-    (!subscriptionPending && !activeSubscription);
+    canConnectPlan &&
+    (!currentUser?.organizationId ||
+      (!subscriptionPending && !activeSubscription));
 
   const { t } = useTranslation();
 
@@ -62,12 +68,9 @@ const SidebarContent = ({ isOpen, setIsOpen }: SidebarProps) => {
   };
 
   const handleCreateOrganizationClick = async () => {
-    try {
-      await api.post('/user/auth/refresh');
-    } catch {
-      // Proceed to page even if refresh fails
-    }
-    handleSidebarNavigation('/create-organization');
+    await openCreateOrganization();
+    setIsOpen(false);
+    resetSubmenu();
   };
 
   const debouncedOpenSidebar = useMemo(

@@ -6,6 +6,7 @@ import { useLocation, useSearchParams, Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { formatPaginationTotal } from '@/utils/paginationTotal';
 import GeneralFilters from '@/components/ui/Filter/GeneralFilters';
+import BackToStation from './components/BackToStation';
 import ColumnSelector from '@/components/ui/Table/ColumnSelector';
 import {
   ALL_PAGE_SIZES,
@@ -221,6 +222,7 @@ const ProgramDevices: React.FC = () => {
 
   return (
     <>
+      <BackToStation />
       <div className="ml-12 md:ml-0 flex items-center space-x-2 mb-5">
         <span className="text-xl sm:text-3xl font-normal text-text01">
           {t('routes.programs')}

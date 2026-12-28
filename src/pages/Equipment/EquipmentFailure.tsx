@@ -36,6 +36,7 @@ import { useColumnSelector } from '@/hooks/useTableColumnSelector';
 import ColumnSelector from '@/components/ui/Table/ColumnSelector';
 import { useUser } from '@/hooks/useUserStore';
 import { STATUS_COLORS, STATUS_LABELS } from '@/utils/incidentStatus';
+import IncidentCharts from './charts/IncidentCharts';
 
 const wrapHeaderCell = () => ({
   style: { whiteSpace: 'normal' as const, lineHeight: 1.3 },
@@ -617,6 +618,16 @@ const EquipmentFailure: React.FC = () => {
         count={incidents.length}
         display={['city', 'pos', 'dateTime', 'reset', 'count']}
       />
+      {incidents.length > 0 ? (
+        <div className="mt-8">
+          <IncidentCharts
+            incidents={incidents}
+            dateStart={dateStart}
+            dateEnd={dateEnd}
+            loading={incidentLoading}
+          />
+        </div>
+      ) : null}
       <div className="mt-8">
         <ColumnSelector
           checkedList={checkedList}
