@@ -209,7 +209,7 @@ const SubscriptionRequests: React.FC = () => {
       title: t('subscriptionRequests.corporateClientsFeature'),
       dataIndex: 'corporateClientsFeature',
       key: 'corporateClientsFeature',
-      width: 120,
+      width: 180,
       render: (v: boolean) => (v ? t('constants.active') : t('constants.inactive')),
     },
     {

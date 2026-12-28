@@ -1654,6 +1654,7 @@
       "archiveSuffix": "архив"
     },
     "article": "Статья",
+    "objects": "Объект",
     "selectGroupFirst": "Сначала выберите группу",
     "selectArticle": "Выберите статью",
     "articleType": "Тип статьи",
@@ -2080,7 +2081,7 @@
     "ownerName": "Владелец (имя)",
     "ownerEmail": "Владелец (email)",
     "onviFeature": "Onvi",
-    "corporateClientsFeature": "Корпоратив",
+    "corporateClientsFeature": "Корпоративные клиенты",
     "status": {
       "pending": "Ожидает",
       "ready": "Готово",
@@ -2599,7 +2600,7 @@
   },
   "loyaltyProgramsTable": {
     "programName": "Название программы",
-    "participationStatus": "Статус Участия",
+    "participationStatus": "Статус участия",
     "status": "Статус",
     "launchDate": "Дата запуска",
     "owner": "Владелец",

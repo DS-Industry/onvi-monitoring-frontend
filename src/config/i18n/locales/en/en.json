@@ -1653,6 +1653,7 @@
       "archiveSuffix": "archive"
     },
     "article": "Article",
+    "objects": "Object",
     "selectGroupFirst": "Select a group first",
     "selectArticle": "Select an article",
     "articleType": "Article Type",
@@ -2079,7 +2080,7 @@
     "ownerName": "Owner name",
     "ownerEmail": "Owner email",
     "onviFeature": "Onvi",
-    "corporateClientsFeature": "Corporate",
+    "corporateClientsFeature": "Corporate clients",
     "status": {
       "pending": "Pending",
       "ready": "Ready",
