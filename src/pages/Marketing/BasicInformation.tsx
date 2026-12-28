@@ -227,7 +227,7 @@ const BasicInformation: React.FC = () => {
       
       showToast(t('marketingLoyalty.deleteSuccess') || 'Клиент успешно удален', 'success');
       
-      navigate('/marketing/clients', { 
+      navigate('/marketing/cards', { 
         replace: true,
       });
       
