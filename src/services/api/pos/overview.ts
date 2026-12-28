@@ -112,6 +112,8 @@ export type DepositsSummaryResponse = {
   totalSum: number;
   operationsCount: number;
   averageCheck: number;
+  /** Integrations (Eurokey) that are part of the cash sum. */
+  inCashItems: { type: string; name?: string; sum: number }[];
 };
 
 export type DepositsRefundsResponse = {

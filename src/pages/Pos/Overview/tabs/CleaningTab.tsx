@@ -84,7 +84,7 @@ const CleaningTab: React.FC<CleaningTabProps> = ({
         />
         <OverviewKpiCard
           label={t('posOverview.averageCycleTime')}
-          value={`${formatNumber(summary?.averageCycleMinutes, 'double')} ${t('posOverview.min')}`}
+          value={`${summary?.averageCycleMinutes.toLocaleString('ru-RU') ?? '—'} ${t('posOverview.min')}`}
           loading={summaryLoading}
         />
       </div>

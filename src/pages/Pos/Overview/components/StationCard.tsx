@@ -68,7 +68,7 @@ const StationCard: React.FC<StationCardProps> = ({
         </div>
         <div>
           <div className="text-xs text-text02 mb-1">
-            {t('posOverview.revenueMtd')}
+            {t('posOverview.revenue')}
           </div>
           <div className="text-lg font-semibold text-text01">
             {formatNumber(item.revenue)} {currencySymbol}

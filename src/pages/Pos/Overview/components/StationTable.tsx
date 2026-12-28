@@ -75,7 +75,7 @@ const StationTable: React.FC<StationTableProps> = ({
       render: (value: number) => formatNumber(value),
     },
     {
-      title: t('posOverview.revenueMtd'),
+      title: t('posOverview.revenue'),
       dataIndex: 'revenue',
       align: 'right',
       render: (value: number) => (

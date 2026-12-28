@@ -90,7 +90,7 @@ const PlanFactTab: React.FC<PlanFactTabProps> = ({
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
         <OverviewKpiCard
-          label={t('posOverview.planForMonth')}
+          label={t('posOverview.planForPeriod')}
           value={formatFullMoney(
             convert(summary?.plan),
             displayCurrencySymbol

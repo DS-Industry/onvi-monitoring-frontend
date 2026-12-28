@@ -354,17 +354,6 @@ const SelfServiceDevicesList: React.FC<SelfServiceDevicesListProps> = ({
   );
   const programDevices = useMemo(() => programs ?? [], [programs]);
 
-  const isActiveStatus = (status: string) => {
-    const normalized = (status || '').toLowerCase();
-    return (
-      normalized.includes('active') ||
-      normalized.includes('действ') ||
-      normalized === 'working' ||
-      normalized === 'online' ||
-      !status
-    );
-  };
-
   const items = useMemo(() => data?.items ?? [], [data]);
 
   return (
@@ -408,7 +397,7 @@ const SelfServiceDevicesList: React.FC<SelfServiceDevicesListProps> = ({
           ) : (
             <ul className="m-0 p-0 list-none divide-y divide-borderFill">
               {items.map((device: OverviewDeviceItem) => {
-                const active = isActiveStatus(device.status);
+                const active = device.status === 'ACTIVE';
                 return (
                   <li
                     key={device.id}
@@ -431,7 +420,7 @@ const SelfServiceDevicesList: React.FC<SelfServiceDevicesListProps> = ({
                       />
                       {active
                         ? t('posOverview.deviceActive')
-                        : device.status || '—'}
+                        : t('posOverview.deviceInactive')}
                     </span>
                   </li>
                 );
