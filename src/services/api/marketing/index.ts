@@ -525,6 +525,7 @@ export async function getLoyaltyProgramOrders(
     contractType?: string;
     dateFrom?: string;
     dateTo?: string;
+    sortOrder?: 'asc' | 'desc';
   }
 ): Promise<LoyaltyProgramOrdersResponse> {
   const response: AxiosResponse<LoyaltyProgramOrdersResponse> = await api.get(

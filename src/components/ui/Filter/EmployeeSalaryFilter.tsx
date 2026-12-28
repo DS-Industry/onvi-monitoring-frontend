@@ -269,43 +269,37 @@ const SalaryCalculationFilter: React.FC<SalaryCalculationFilterProps> = ({
 
                 {period && (
                   <div className="flex flex-wrap gap-4">
-                    <div className="flex flex-col gap-1">
-                      <Text>с</Text>
-                      <div className="flex flex-row gap-1">
-                        <DatePicker
-                          value={selectedPeriod?.[0]}
-                          format="YYYY-MM-DD"
-                          onChange={handleStartDateChange}
-                          placeholder={t('filters.dateTime.startDate')}
-                          allowClear={false}
-                        />
-                        <TimePicker
-                          value={selectedPeriod?.[0]}
-                          format="HH:mm"
-                          onChange={handleStartTimeChange}
-                          placeholder={t('filters.dateTime.startTime')}
-                          allowClear={false}
-                        />
-                      </div>
+                    <div className="flex flex-row gap-1">
+                      <DatePicker
+                        value={selectedPeriod?.[0]}
+                        format="YYYY-MM-DD"
+                        onChange={handleStartDateChange}
+                        placeholder={t('filters.dateTime.startDate')}
+                        allowClear={false}
+                      />
+                      <TimePicker
+                        value={selectedPeriod?.[0]}
+                        format="HH:mm"
+                        onChange={handleStartTimeChange}
+                        placeholder={t('filters.dateTime.startTime')}
+                        allowClear={false}
+                      />
                     </div>
-                    <div className="flex flex-col gap-1">
-                      <Text>по</Text>
-                      <div className="flex flex-row gap-1">
-                        <DatePicker
-                          value={selectedPeriod?.[1]}
-                          format="YYYY-MM-DD"
-                          onChange={handleEndDateChange}
-                          placeholder={t('filters.dateTime.endDate')}
-                          allowClear={false}
-                        />
-                        <TimePicker
-                          value={selectedPeriod?.[1]}
-                          format="HH:mm"
-                          onChange={handleEndTimeChange}
-                          placeholder={t('filters.dateTime.endTime')}
-                          allowClear={false}
-                        />
-                      </div>
+                     <div className="flex flex-row gap-1">
+                      <DatePicker
+                        value={selectedPeriod?.[1]}
+                        format="YYYY-MM-DD"
+                        onChange={handleEndDateChange}
+                        placeholder={t('filters.dateTime.endDate')}
+                        allowClear={false}
+                      />
+                      <TimePicker
+                        value={selectedPeriod?.[1]}
+                        format="HH:mm"
+                        onChange={handleEndTimeChange}
+                        placeholder={t('filters.dateTime.endTime')}
+                        allowClear={false}
+                      />
                     </div>
                   </div>
                 )}

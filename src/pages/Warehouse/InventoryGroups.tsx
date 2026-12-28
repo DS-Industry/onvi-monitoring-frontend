@@ -212,7 +212,7 @@ const InventoryGroups: React.FC = () => {
             />
           );
         }
-        return text || '—';
+        return text?.trim() || '—';
       },
     },
     {
@@ -234,7 +234,7 @@ const InventoryGroups: React.FC = () => {
             />
           );
         }
-        return text || '—';
+        return text?.trim() || '—';
       },
     },
     {
