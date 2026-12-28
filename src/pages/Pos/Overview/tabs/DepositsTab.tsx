@@ -11,6 +11,7 @@ import {
   getDepositsTable,
   getStationDepositsSummary,
 } from '@/services/api/pos/overview';
+import { getDeposit } from '@/services/api/pos';
 import { useUser } from '@/hooks/useUserStore';
 import { formatNumber } from '@/utils/tableUnits';
 import { updateSearchParams } from '@/utils/searchParamsUtils';
@@ -34,6 +35,8 @@ type DepositsTabProps = {
   dateStart: string;
   dateEnd: string;
 };
+
+const INTEGRATION_COLORS = ['#7C2D12', '#0891B2', '#DB2777', '#65A30D'];
 
 type DepositsMode = 'this' | 'comparison';
 
@@ -151,7 +154,7 @@ const DepositsTab: React.FC<DepositsTabProps> = ({
     { shouldRetryOnError: false, revalidateOnFocus: false, keepPreviousData: true }
   );
 
-  // Station composition: fetch single-pos row from table for cash/cashless split
+  // Station composition: fetch single-pos row from the table, which has the split
   const stationRowParams = useMemo(
     () => ({
       ...networkFilters,
@@ -179,9 +182,86 @@ const DepositsTab: React.FC<DepositsTabProps> = ({
     { shouldRetryOnError: false, revalidateOnFocus: false }
   );
 
+  const {
+    data: devices,
+    isLoading: baysLoading,
+    error: baysError,
+  } = useSWR(
+    mode === 'this'
+      ? ['pos-overview-deposits-by-bay', posId, dateStart, dateEnd]
+      : null,
+    () =>
+      getDeposit(posId, {
+        dateStart: new Date(dateStart),
+        dateEnd: new Date(dateEnd),
+      }),
+    { shouldRetryOnError: false, revalidateOnFocus: false }
+  );
+
+  // The same parts as in the deposits total above.
+  const bays = (devices ?? [])
+    .map(({ id, name, ...sums }) => ({
+      id,
+      name,
+      sum:
+        (sums.cashSum ?? 0) +
+        (sums.virtualSum ?? 0) +
+        (sums.onviSum ?? 0) +
+        (sums.yandexSum ?? 0) +
+        (sums.cardSum ?? 0),
+    }))
+    .filter(bay => bay.sum > 0)
+    .sort((a, b) => b.sum - a.sum);
+  const baysTotal = bays.reduce((total, bay) => total + bay.sum, 0);
+
   const stationRow = stationRowData?.items?.[0];
-  const cashSum = stationRow?.cashSum;
-  const cashlessSum = stationRow?.virtualSum;
+  // Integrations with a cash code are shown apart from the real cash.
+  const integrations = summary?.inCashItems ?? [];
+  const cashSum =
+    stationRow &&
+    integrations.reduce((rest, { sum }) => rest - sum, stationRow.cashSum);
+
+  // Every part of the deposits total, so that they add up to it.
+  const composition = [
+    {
+      key: 'cash',
+      label: t('posOverview.cash'),
+      sum: cashSum,
+      color: '#00B359',
+    },
+    {
+      key: 'cashless',
+      label: t('posOverview.cashless'),
+      sum: stationRow?.virtualSum,
+      color: '#2563EB',
+    },
+    {
+      key: 'onvi',
+      label: t('posOverview.onvi'),
+      sum: stationRow?.onviSum,
+      color: '#9C42B1',
+    },
+    {
+      key: 'yandex',
+      label: t('posOverview.yandex'),
+      sum: stationRow?.yandexSum,
+      color: '#DC2626',
+    },
+    {
+      key: 'cards',
+      label: t('posOverview.loyaltyCards'),
+      sum: stationRow?.cardSum,
+      color: '#F59E0B',
+    },
+    ...integrations.map(({ type, name, sum }, index) => ({
+      key: type,
+      label: name || type,
+      sum,
+      color: INTEGRATION_COLORS[index % INTEGRATION_COLORS.length],
+    })),
+  ]
+    .filter(({ sum }) => (sum ?? 0) > 0)
+    .map(({ sum, ...part }) => ({ ...part, value: convert(sum) ?? 0 }));
 
   const columns: ColumnsType<DepositsTableItem> = [
     {
@@ -232,7 +312,7 @@ const DepositsTab: React.FC<DepositsTabProps> = ({
     },
   ];
 
-  const error = summaryError || comparisonError || tableError;
+  const error = summaryError || comparisonError || tableError || baysError;
 
   const underlineTab = (active: boolean) =>
     `pb-2 text-sm border-b-2 transition-colors ${
@@ -307,50 +387,24 @@ const DepositsTab: React.FC<DepositsTabProps> = ({
             title={t('posOverview.depositsComposition')}
             emptyText={t('table.noData')}
             currencySymbol={displayCurrencySymbol}
-            segments={
-              cashSum != null || cashlessSum != null
-                ? [
-                    {
-                      key: 'cashless',
-                      label: t('posOverview.cashless'),
-                      value: convert(cashlessSum) ?? 0,
-                      color: '#9C4DBA',
-                    },
-                    {
-                      key: 'cash',
-                      label: t('posOverview.cash'),
-                      value: convert(cashSum) ?? 0,
-                      color: '#00B359',
-                    },
-                  ]
-                : [
-                    {
-                      key: 'cashless',
-                      label: t('posOverview.cashless'),
-                      value: 0,
-                      color: '#9C4DBA',
-                    },
-                    {
-                      key: 'cash',
-                      label: t('posOverview.cash'),
-                      value: 0,
-                      color: '#00B359',
-                    },
-                  ]
-            }
+            segments={composition}
           />
 
-          <div className="bg-white rounded-xl shadow-sm p-5">
-            <div className="text-base font-semibold text-text01 mb-3">
-              {t('posOverview.loyaltyCards')}
-            </div>
-            <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
-              <span className="text-text02">
-                {t('posOverview.loyaltyCardsAccrued')}
-              </span>
-              <span className="font-semibold text-text01">—</span>
-            </div>
-          </div>
+          <Spin spinning={baysLoading}>
+            <HorizontalBarList
+              title={t('posOverview.depositsByBay')}
+              emptyText={t('table.noData')}
+              items={bays.map(bay => ({
+                key: String(bay.id),
+                label: bay.name,
+                value: bay.sum,
+                displayValue: `${formatFullMoney(
+                  convert(bay.sum),
+                  displayCurrencySymbol
+                )} · ${Math.round((bay.sum / baysTotal) * 100)}%`,
+              }))}
+            />
+          </Spin>
         </div>
       ) : (
         <div className="space-y-4">

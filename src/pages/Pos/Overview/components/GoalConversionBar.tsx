@@ -1,10 +1,11 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { formatNumber } from '@/utils/tableUnits';
 import type { GoalStatusResult } from '../utils/goalStatus';
+import { formatPlanPercent } from '../utils/planPercent';
 
 type GoalConversionBarProps = {
-  goal: GoalStatusResult;
+  /** Null when there is no plan percent to show */
+  goal: GoalStatusResult | null;
   /** Compact footer style used on station cards */
   compact?: boolean;
   /** Station overview style: show fact / goal labels above the bar */
@@ -23,7 +24,8 @@ const GoalConversionBar: React.FC<GoalConversionBarProps> = ({
   className = '',
 }) => {
   const { t } = useTranslation();
-  const width = Math.min(Math.max(goal.conversionPercent, 0), 100);
+  const width = Math.min(Math.max(goal?.conversionPercent ?? 0, 0), 100);
+  const conversion = formatPlanPercent(goal?.conversionPercent);
 
   if (showFactGoal) {
     return (
@@ -34,19 +36,19 @@ const GoalConversionBar: React.FC<GoalConversionBarProps> = ({
         <div className="mb-2 flex items-center justify-between text-sm text-text02">
           <span>
             {factLabel ??
-              `${formatNumber(goal.conversionPercent, 'double')}% ${t('posOverview.fact').toLowerCase()}`}
+              `${conversion} ${t('posOverview.fact').toLowerCase()}`}
           </span>
           <span>
             {goalLabel ??
-              `${t('posOverview.goal').toLowerCase()} ${formatNumber(goal.expectedPacePercent, 'double')}%`}
+              `${t('posOverview.goal').toLowerCase()} ${formatPlanPercent(goal?.expectedPacePercent)}`}
           </span>
         </div>
         <div className="h-2 w-full rounded-full bg-gray-100 overflow-hidden">
           <div
             className="h-full rounded-full transition-all"
             style={{
-              width: `${Math.min(Math.max(goal.conversionPercent, 0), 100)}%`,
-              backgroundColor: goal.color,
+              width: `${width}%`,
+              backgroundColor: goal?.color,
             }}
           />
         </div>
@@ -63,14 +65,14 @@ const GoalConversionBar: React.FC<GoalConversionBarProps> = ({
           className="h-full rounded-full transition-all"
           style={{
             width: `${width}%`,
-            backgroundColor: goal.color,
+            backgroundColor: goal?.color,
           }}
         />
       </div>
       <div className="mt-2 flex items-center justify-between text-xs text-text02">
         <span>{t('posOverview.conversionToGoal')}</span>
         <span className="font-medium text-text01">
-          {formatNumber(goal.conversionPercent, 'double')}%
+          {conversion}
         </span>
       </div>
     </div>

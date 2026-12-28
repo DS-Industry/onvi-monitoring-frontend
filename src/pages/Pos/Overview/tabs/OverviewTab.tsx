@@ -2,7 +2,7 @@ import React, { useMemo } from 'react';
 import useSWR from 'swr';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Alert, Empty, Select, Spin } from 'antd';
+import { Alert, Empty, Spin } from 'antd';
 import { DesktopOutlined, RightOutlined } from '@ant-design/icons';
 import LineChart from '@/components/ui/LineChart';
 import {
@@ -22,6 +22,7 @@ import GoalConversionBar from '../components/GoalConversionBar';
 import { formatFullMoney } from '../hooks/useOverviewFilters';
 import { useOverviewCurrency } from '../hooks/OverviewCurrencyContext';
 import { getGoalStatus } from '../utils/goalStatus';
+import { formatPlanPercent } from '../utils/planPercent';
 
 type OverviewTabProps = {
   posId: number;
@@ -118,7 +119,9 @@ const OverviewTab: React.FC<OverviewTabProps> = ({
 
   const goal = useMemo(
     () =>
-      getGoalStatus(planFact?.fulfillmentPercent, dateStart, dateEnd),
+      planFact?.fulfillmentPercent == null
+        ? null
+        : getGoalStatus(planFact.fulfillmentPercent, dateStart, dateEnd),
     [planFact?.fulfillmentPercent, dateStart, dateEnd]
   );
 
@@ -171,7 +174,7 @@ const OverviewTab: React.FC<OverviewTabProps> = ({
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4 mb-6">
         <OverviewKpiCard
-          label={t('posOverview.revenueMtd')}
+          label={t('posOverview.revenue')}
           value={formatFullMoney(
             convert(summary?.revenue),
             displayCurrencySymbol
@@ -204,21 +207,12 @@ const OverviewTab: React.FC<OverviewTabProps> = ({
       </div>
 
       <div className="mb-3 text-base font-semibold text-text01">
-        {t('posOverview.revenueDynamicsDays')}
+        {t('posOverview.revenueDynamics')}
       </div>
 
       <div className="bg-white rounded-xl shadow-sm p-5 mb-6">
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-          <div className="text-base font-semibold text-text01">
-            {t('posOverview.revenueChart')}
-          </div>
-          <Select
-            disabled
-            size="small"
-            className="min-w-[160px]"
-            placeholder={t('posOverview.allWashes')}
-            options={[]}
-          />
+        <div className="mb-4 text-base font-semibold text-text01">
+          {t('posOverview.revenueChart')}
         </div>
         <Spin spinning={seriesLoading}>
           {chartData.length === 0 && !seriesLoading ? (
@@ -252,7 +246,11 @@ const OverviewTab: React.FC<OverviewTabProps> = ({
         <GoalConversionBar
           goal={goal}
           showFactGoal
-          factLabel={`${formatNumber(goal.conversionPercent, 'double')}% ${t('posOverview.fact').toLowerCase()}`}
+          factLabel={
+            planFact?.hasPlan === false
+              ? t('posOverview.planNotSet')
+              : `${formatPlanPercent(goal?.conversionPercent)} ${t('posOverview.ofExpectedPace')}`
+          }
           goalLabel={`${t('posOverview.goal').toLowerCase()} 100%`}
         />
       </div>

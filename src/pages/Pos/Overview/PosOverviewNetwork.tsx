@@ -2,12 +2,14 @@ import React, { useEffect, useMemo, useRef } from 'react';
 import useSWR from 'swr';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Alert, Empty, Pagination, Spin } from 'antd';
+import { Alert, Empty, Pagination, Segmented, Spin } from 'antd';
+import { AppstoreOutlined, TableOutlined } from '@ant-design/icons';
 import dayjs from 'dayjs';
 import { getCountries } from '@/services/api/countries';
 import {
   getNetworkCards,
   getNetworkSummary,
+  getNetworkWeather,
 } from '@/services/api/pos/overview';
 import { useUser } from '@/hooks/useUserStore';
 import { updateSearchParams } from '@/utils/searchParamsUtils';
@@ -20,6 +22,7 @@ import CityFilterMulti from '@/components/ui/Filter/CityFilterMulti';
 import SearchInputFilter from '@/components/ui/Filter/SearchInputFilter';
 import OverviewKpiCard from './components/OverviewKpiCard';
 import StationCard from './components/StationCard';
+import StationTable from './components/StationTable';
 import PeriodToggle from './components/PeriodToggle';
 import CurrencyConverterBar from './components/CurrencyConverterBar';
 import {
@@ -27,6 +30,8 @@ import {
   useOverviewNetworkFilters,
 } from './hooks/useOverviewFilters';
 import { useCurrencyConversion } from './hooks/useCurrencyConversion';
+import { useStationsView, type StationsView } from './hooks/useStationsView';
+import { formatPlanPercent } from './utils/planPercent';
 
 const NETWORK_PERSISTED_KEYS: PersistedFilterKey[] = ['countryId', 'cityIds'];
 
@@ -38,6 +43,7 @@ const PosOverviewNetwork: React.FC = () => {
   const { restored: filtersRestored } = useRestoreFilters(NETWORK_PERSISTED_KEYS);
   const filters = useOverviewNetworkFilters(user.organizationId);
   const conversion = useCurrencyConversion();
+  const [view, setView] = useStationsView();
   const canFetch = filters.countryId != null;
   const hasInitializedDefaultCountry = useRef(false);
 
@@ -135,6 +141,22 @@ const PosOverviewNetwork: React.FC = () => {
     }
   );
 
+  // Separate request, so slow or missing weather never holds up the cards.
+  const cardIds = cards?.items?.map(item => item.id) ?? [];
+  const { data: weather } = useSWR(
+    cardIds.length ? ['pos-overview-network-weather', cardIds.join(',')] : null,
+    () => getNetworkWeather(cardIds),
+    {
+      shouldRetryOnError: false,
+      keepPreviousData: true,
+      revalidateOnFocus: false,
+    }
+  );
+  const weatherByPos = useMemo(
+    () => new Map(weather?.items.map(item => [item.posId, item])),
+    [weather]
+  );
+
   const handleCardClick = (posId: number, name: string) => {
     const params = new URLSearchParams(searchParams);
     params.set('posName', name);
@@ -144,6 +166,12 @@ const PosOverviewNetwork: React.FC = () => {
     params.delete('search');
     navigate(`/station/enrollments/${posId}?${params.toString()}`);
   };
+
+  const stations =
+    cards?.items?.map(item => ({
+      ...item,
+      revenue: conversion.convert(item.revenue) ?? item.revenue,
+    })) ?? [];
 
   const error = summaryError || cardsError;
 
@@ -187,7 +215,7 @@ const PosOverviewNetwork: React.FC = () => {
 
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-6">
         <OverviewKpiCard
-          label={t('posOverview.revenueMtd')}
+          label={t('posOverview.revenue')}
           value={formatFullMoney(
             conversion.convert(summary?.revenue),
             conversion.displayCurrencySymbol
@@ -203,7 +231,11 @@ const PosOverviewNetwork: React.FC = () => {
         />
         <OverviewKpiCard
           label={t('posOverview.planFulfillment')}
-          value={`${formatNumber(summary?.planFulfillmentPercent, 'double')}%`}
+          value={
+            summary?.hasPlan === false
+              ? t('posOverview.planNotSet')
+              : formatPlanPercent(summary?.planFulfillmentPercent)
+          }
           loading={summaryLoading}
           delta="—"
         />
@@ -223,21 +255,50 @@ const PosOverviewNetwork: React.FC = () => {
         (!cards?.items || cards.items.length === 0) ? (
           <Empty description={t('table.noData')} className="py-12" />
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
-            {cards?.items?.map(item => (
-              <StationCard
-                key={item.id}
-                item={{
-                  ...item,
-                  revenue: conversion.convert(item.revenue) ?? item.revenue,
-                }}
+          <>
+            <div className="mb-4 flex justify-end">
+              <Segmented<StationsView>
+                value={view}
+                onChange={setView}
+                options={[
+                  {
+                    value: 'cards',
+                    label: t('posOverview.viewCards'),
+                    icon: <AppstoreOutlined />,
+                  },
+                  {
+                    value: 'table',
+                    label: t('posOverview.viewTable'),
+                    icon: <TableOutlined />,
+                  },
+                ]}
+              />
+            </div>
+            {view === 'table' ? (
+              <StationTable
+                items={stations}
+                weatherByPos={weatherByPos}
                 dateStart={filters.dateStart}
                 dateEnd={filters.dateEnd}
                 currencySymbol={conversion.displayCurrencySymbol}
-                onClick={() => handleCardClick(item.id, item.name)}
+                onOpen={item => handleCardClick(item.id, item.name)}
               />
-            ))}
-          </div>
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
+                {stations.map(item => (
+                  <StationCard
+                    key={item.id}
+                    item={item}
+                    weather={weatherByPos.get(item.id)}
+                    dateStart={filters.dateStart}
+                    dateEnd={filters.dateEnd}
+                    currencySymbol={conversion.displayCurrencySymbol}
+                    onClick={() => handleCardClick(item.id, item.name)}
+                  />
+                ))}
+              </div>
+            )}
+          </>
         )}
       </Spin>
 
