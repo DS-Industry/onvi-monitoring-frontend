@@ -11,6 +11,7 @@ import {
   getDepositsTable,
   getStationDepositsSummary,
 } from '@/services/api/pos/overview';
+import { getDeposit } from '@/services/api/pos';
 import { useUser } from '@/hooks/useUserStore';
 import { formatNumber } from '@/utils/tableUnits';
 import { updateSearchParams } from '@/utils/searchParamsUtils';
@@ -179,6 +180,38 @@ const DepositsTab: React.FC<DepositsTabProps> = ({
     { shouldRetryOnError: false, revalidateOnFocus: false }
   );
 
+  const {
+    data: devices,
+    isLoading: baysLoading,
+    error: baysError,
+  } = useSWR(
+    mode === 'this'
+      ? ['pos-overview-deposits-by-bay', posId, dateStart, dateEnd]
+      : null,
+    () =>
+      getDeposit(posId, {
+        dateStart: new Date(dateStart),
+        dateEnd: new Date(dateEnd),
+      }),
+    { shouldRetryOnError: false, revalidateOnFocus: false }
+  );
+
+  // The same parts as in the deposits total above.
+  const bays = (devices ?? [])
+    .map(({ id, name, ...sums }) => ({
+      id,
+      name,
+      sum:
+        (sums.cashSum ?? 0) +
+        (sums.virtualSum ?? 0) +
+        (sums.onviSum ?? 0) +
+        (sums.yandexSum ?? 0) +
+        (sums.cardSum ?? 0),
+    }))
+    .filter(bay => bay.sum > 0)
+    .sort((a, b) => b.sum - a.sum);
+  const baysTotal = bays.reduce((total, bay) => total + bay.sum, 0);
+
   const stationRow = stationRowData?.items?.[0];
   const cashSum = stationRow?.cashSum;
   const cashlessSum = stationRow?.virtualSum;
@@ -232,7 +265,7 @@ const DepositsTab: React.FC<DepositsTabProps> = ({
     },
   ];
 
-  const error = summaryError || comparisonError || tableError;
+  const error = summaryError || comparisonError || tableError || baysError;
 
   const underlineTab = (active: boolean) =>
     `pb-2 text-sm border-b-2 transition-colors ${
@@ -340,17 +373,21 @@ const DepositsTab: React.FC<DepositsTabProps> = ({
             }
           />
 
-          <div className="bg-white rounded-xl shadow-sm p-5">
-            <div className="text-base font-semibold text-text01 mb-3">
-              {t('posOverview.loyaltyCards')}
-            </div>
-            <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
-              <span className="text-text02">
-                {t('posOverview.loyaltyCardsAccrued')}
-              </span>
-              <span className="font-semibold text-text01">—</span>
-            </div>
-          </div>
+          <Spin spinning={baysLoading}>
+            <HorizontalBarList
+              title={t('posOverview.depositsByBay')}
+              emptyText={t('table.noData')}
+              items={bays.map(bay => ({
+                key: String(bay.id),
+                label: bay.name,
+                value: bay.sum,
+                displayValue: `${formatFullMoney(
+                  convert(bay.sum),
+                  displayCurrencySymbol
+                )} · ${Math.round((bay.sum / baysTotal) * 100)}%`,
+              }))}
+            />
+          </Spin>
         </div>
       ) : (
         <div className="space-y-4">

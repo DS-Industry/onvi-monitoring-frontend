@@ -19,6 +19,7 @@ import BannerUploadCard from '../components/BannerUploadCard';
 import { formatFullMoney } from '../hooks/useOverviewFilters';
 import { useOverviewCurrency } from '../hooks/OverviewCurrencyContext';
 import { getGoalStatus } from '../utils/goalStatus';
+import { formatPlanPercent } from '../utils/planPercent';
 import { usePermissions } from '@/hooks/useAuthStore';
 import hasPermission from '@/permissions/hasPermission';
 
@@ -117,7 +118,9 @@ const OverviewTab: React.FC<OverviewTabProps> = ({
 
   const goal = useMemo(
     () =>
-      getGoalStatus(planFact?.fulfillmentPercent, dateStart, dateEnd),
+      planFact?.fulfillmentPercent == null
+        ? null
+        : getGoalStatus(planFact.fulfillmentPercent, dateStart, dateEnd),
     [planFact?.fulfillmentPercent, dateStart, dateEnd]
   );
 
@@ -252,7 +255,11 @@ const OverviewTab: React.FC<OverviewTabProps> = ({
         <GoalConversionBar
           goal={goal}
           showFactGoal
-          factLabel={`${formatNumber(goal.conversionPercent, 'double')}% ${t('posOverview.fact').toLowerCase()}`}
+          factLabel={
+            planFact?.hasPlan === false
+              ? t('posOverview.planNotSet')
+              : `${formatPlanPercent(goal?.conversionPercent)} ${t('posOverview.fact').toLowerCase()}`
+          }
           goalLabel={`${t('posOverview.goal').toLowerCase()} 100%`}
         />
       </div>

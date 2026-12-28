@@ -5,17 +5,6 @@ import { RETURN_TO_PARAM } from '@/pages/Pos/returnTo';
 import { useTranslation } from 'react-i18next';
 import { Alert, Empty, Spin, Table } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
-import { Bar } from 'react-chartjs-2';
-import {
-  Chart as ChartJS,
-  CategoryScale,
-  LinearScale,
-  BarElement,
-  Title,
-  Tooltip,
-  Legend,
-} from 'chart.js';
-import ChartDataLabels from 'chartjs-plugin-datalabels';
 import {
   getPrograms,
   Program,
@@ -34,28 +23,17 @@ import {
   DEFAULT_PAGE,
   DEFAULT_PAGE_SIZE,
 } from '@/utils/constants';
+import ProgramLoadCharts from './ProgramLoadCharts';
 import { useOverviewCurrency } from '../hooks/OverviewCurrencyContext';
 
-ChartJS.register(
-  CategoryScale,
-  LinearScale,
-  BarElement,
-  Title,
-  Tooltip,
-  Legend,
-  ChartDataLabels
-);
-
-const CHART_COLORS = ['#5E5FCD', '#6ECD5E', '#A95ECD', '#CD5E5E'];
-
-type ProgramsTabProps = {
+type ProgramsSectionProps = {
   posId: number;
   dateStart: string;
   dateEnd: string;
   isRobot?: boolean;
 };
 
-const ProgramsTab: React.FC<ProgramsTabProps> = ({
+const ProgramsSection: React.FC<ProgramsSectionProps> = ({
   posId,
   dateStart,
   dateEnd,
@@ -106,7 +84,7 @@ const RobotProgramsTable: React.FC<RobotProgramsTableProps> = ({
   onPageChange,
 }) => {
   const { t } = useTranslation();
-  const { convert, displayCurrencySymbol } = useOverviewCurrency();
+  const { convert } = useOverviewCurrency();
   const currencyRender = getCurrencyRender();
 
   const { data: programRaw, isLoading, error } = useSWR(
@@ -124,9 +102,8 @@ const RobotProgramsTable: React.FC<RobotProgramsTableProps> = ({
     }
   );
 
-  const devices = programRaw ?? [];
+  const devices = useMemo(() => programRaw ?? [], [programRaw]);
   const totalCount = devices.length;
-  const portalPrograms = devices.filter(item => item.posType === 'Portal');
 
   const fullTableHref = useMemo(() => {
     const params = new URLSearchParams();
@@ -135,33 +112,6 @@ const RobotProgramsTable: React.FC<RobotProgramsTableProps> = ({
     params.set('dateEnd', dateEnd);
     return `/station/programs/devices?${params.toString()}`;
   }, [posId, dateStart, dateEnd]);
-
-  const barData = useMemo(() => {
-    const map = new Map<
-      string,
-      { programName: string; counter: number; totalProfit: number }
-    >();
-
-    portalPrograms.forEach(program => {
-      program.programsInfo?.forEach(info => {
-        if (!map.has(info.programName)) {
-          map.set(info.programName, {
-            programName: info.programName,
-            counter: 0,
-            totalProfit: 0,
-          });
-        }
-        const existing = map.get(info.programName)!;
-        existing.counter += info.counter ?? 0;
-        existing.totalProfit += info.totalProfit ?? 0;
-      });
-    });
-
-    return Array.from(map.values()).map(item => ({
-      ...item,
-      totalProfit: convert(item.totalProfit) ?? item.totalProfit,
-    }));
-  }, [portalPrograms, convert]);
 
   const programColumns: ColumnsType<ProgramDetail> = useMemo(
     () => [
@@ -323,78 +273,7 @@ const RobotProgramsTable: React.FC<RobotProgramsTableProps> = ({
         </Link>
       </div>
 
-      {!isLoading && portalPrograms.length > 0 ? (
-        <div className="mb-6 grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div className="bg-white rounded-xl shadow-sm p-4">
-            <Bar
-              data={{
-                labels: barData.map(item => item.programName),
-                datasets: [
-                  {
-                    label: t('pos.no'),
-                    data: barData.map(item => item.counter),
-                    backgroundColor: barData.map(
-                      (_item, i) => CHART_COLORS[i % CHART_COLORS.length]
-                    ),
-                  },
-                ],
-              }}
-              options={{
-                indexAxis: 'y',
-                responsive: true,
-                plugins: {
-                  legend: { display: false },
-                  title: {
-                    display: true,
-                    text: t('routes.programs'),
-                    font: { size: 20 },
-                    align: 'start',
-                  },
-                  datalabels: {
-                    color: '#000000',
-                  },
-                },
-                scales: { x: { beginAtZero: true } },
-              }}
-            />
-          </div>
-          <div className="bg-white rounded-xl shadow-sm h-[340px] p-4">
-            <Bar
-              data={{
-                labels: barData.map(item => item.programName),
-                datasets: [
-                  {
-                    label: t('finance.REVENUE'),
-                    data: barData.map(item => item.totalProfit),
-                    backgroundColor: barData.map(
-                      (_item, i) => CHART_COLORS[i % CHART_COLORS.length]
-                    ),
-                  },
-                ],
-              }}
-              options={{
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: {
-                  legend: { display: false },
-                  title: {
-                    display: true,
-                    text: t('pos.revBy'),
-                    font: { size: 20 },
-                    align: 'start',
-                  },
-                  datalabels: {
-                    color: '#000000',
-                    formatter: (value: number) =>
-                      `${Number(value).toLocaleString()} ${displayCurrencySymbol}`,
-                  },
-                },
-                scales: { y: { beginAtZero: true } },
-              }}
-            />
-          </div>
-        </div>
-      ) : null}
+      <ProgramLoadCharts devices={devices} isRobot loading={isLoading} />
 
       <div className="bg-white rounded-xl shadow-sm p-5 overflow-x-auto">
         <Table
@@ -459,6 +338,22 @@ const SelfServiceDevicesList: React.FC<SelfServiceDevicesListProps> = ({
     { shouldRetryOnError: false, revalidateOnFocus: false }
   );
 
+  const {
+    data: programs,
+    isLoading: programsLoading,
+    error: programsError,
+  } = useSWR(
+    ['pos-overview-self-service-programs', posId, dateStart, dateEnd],
+    () =>
+      getPrograms(posId, {
+        dateStart: new Date(dateStart),
+        dateEnd: new Date(dateEnd),
+        turningType: TurningType.PAYMENT,
+      }),
+    { shouldRetryOnError: false, revalidateOnFocus: false }
+  );
+  const programDevices = useMemo(() => programs ?? [], [programs]);
+
   const isActiveStatus = (status: string) => {
     const normalized = (status || '').toLowerCase();
     return (
@@ -474,7 +369,7 @@ const SelfServiceDevicesList: React.FC<SelfServiceDevicesListProps> = ({
 
   return (
     <div>
-      {error ? (
+      {error || programsError ? (
         <Alert
           type="error"
           showIcon
@@ -482,6 +377,14 @@ const SelfServiceDevicesList: React.FC<SelfServiceDevicesListProps> = ({
           className="mb-4"
         />
       ) : null}
+
+      <Spin spinning={programsLoading}>
+        <ProgramLoadCharts
+          devices={programDevices}
+          isRobot={false}
+          loading={programsLoading}
+        />
+      </Spin>
 
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div className="text-base font-semibold text-text01">
@@ -541,4 +444,4 @@ const SelfServiceDevicesList: React.FC<SelfServiceDevicesListProps> = ({
   );
 };
 
-export default ProgramsTab;
+export default ProgramsSection;

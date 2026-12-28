@@ -1,4 +1,5 @@
 import React, { useMemo } from 'react';
+import dayjs from 'dayjs';
 import useSWR from 'swr';
 import { Link, useLocation } from 'react-router-dom';
 import { RETURN_TO_PARAM } from '@/pages/Pos/returnTo';
@@ -8,11 +9,11 @@ import {
   getStationPlanFactProgress,
   getStationPlanFactSummary,
 } from '@/services/api/pos/overview';
-import { formatNumber } from '@/utils/tableUnits';
 import OverviewKpiCard from '../components/OverviewKpiCard';
 import { formatFullMoney } from '../hooks/useOverviewFilters';
 import { useOverviewCurrency } from '../hooks/OverviewCurrencyContext';
 import { getGoalStatus } from '../utils/goalStatus';
+import { formatPlanPercent } from '../utils/planPercent';
 
 type PlanFactTabProps = {
   posId: number;
@@ -60,11 +61,16 @@ const PlanFactTab: React.FC<PlanFactTabProps> = ({
     return `/station/plan/act?${params.toString()}`;
   }, [dateStart, dateEnd, posId, stationHref]);
 
+  // Taken from the chosen dates: the server is in UTC and may see another month.
+  const periodLabel = [
+    ...new Set(
+      [dateStart, dateEnd].map(date => dayjs(date).format('MM.YYYY'))
+    ),
+  ].join(' – ');
+
   const error = summaryError || progressError;
   const fulfillment =
     progress?.fulfillmentPercent ?? summary?.fulfillmentPercent ?? 0;
-  const notCompleted =
-    progress?.notCompletedPercent ?? Math.max(0, 100 - fulfillment);
 
   const goal = useMemo(
     () => getGoalStatus(fulfillment, dateStart, dateEnd),
@@ -101,7 +107,11 @@ const PlanFactTab: React.FC<PlanFactTabProps> = ({
         />
         <OverviewKpiCard
           label={t('posOverview.planFulfillment')}
-          value={`${formatNumber(summary?.fulfillmentPercent, 'double')}%`}
+          value={
+            summary?.hasPlan === false
+              ? t('posOverview.planNotSet')
+              : formatPlanPercent(summary?.fulfillmentPercent)
+          }
           loading={summaryLoading}
         />
       </div>
@@ -127,12 +137,12 @@ const PlanFactTab: React.FC<PlanFactTabProps> = ({
         </div>
         <div className="mt-2 flex items-center justify-between text-sm text-text02">
           <span>
-            {progress?.periodLabel || '—'}
+            {periodLabel}
             {progressLoading ? ' …' : ''}
           </span>
           <span>
             {t('posOverview.notCompleted').toLowerCase()}{' '}
-            {formatNumber(notCompleted, 'double')}%
+            {formatPlanPercent(progress?.notCompletedPercent)}
           </span>
         </div>
       </div>

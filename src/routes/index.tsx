@@ -62,6 +62,7 @@ const NewsDetail = React.lazy(() => import('@/pages/News/NewsDetail'));
 const EquipmentFailure = React.lazy(
   () => import('@/pages/Equipment/EquipmentFailure')
 );
+const TechBlog = React.lazy(() => import('@/pages/Equipment/TechBlog'));
 const ChemicalConsumption = React.lazy(
   () => import('@/pages/Equipment/ChemicalConsumption')
 );
@@ -1352,6 +1353,18 @@ const routes: RouteItem[] = [
         isSidebar: true,
         subNav: [],
         isHr: true,
+      },
+      {
+        name: 'techBlog',
+        isVisible: true,
+        path: '/equipment/tech-blog',
+        component: TechBlog,
+        permissions: [
+          { action: 'manage', subject: 'Incident' },
+          { action: 'read', subject: 'Incident' },
+        ],
+        isSidebar: true,
+        subNav: [],
       },
       {
         name: 'objectConsumables',

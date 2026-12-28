@@ -8,6 +8,7 @@ import GenericTabs from '@/components/ui/Tabs/GenericTab';
 import { updateSearchParams } from '@/utils/searchParamsUtils';
 import { CarWashPosType, getPosById } from '@/services/api/pos';
 import PeriodToggle from './components/PeriodToggle';
+import ProgramsSection from './components/ProgramsSection';
 import CurrencyConverterBar from './components/CurrencyConverterBar';
 import { useOverviewDateRange } from './hooks/useOverviewFilters';
 import { useCurrencyConversion } from './hooks/useCurrencyConversion';
@@ -16,7 +17,6 @@ import OverviewTab from './tabs/OverviewTab';
 import DepositsTab from './tabs/DepositsTab';
 import LoyaltyTab from './tabs/LoyaltyTab';
 import PlanFactTab from './tabs/PlanFactTab';
-import ProgramsTab from './tabs/ProgramsTab';
 import CleaningTab from './tabs/CleaningTab';
 
 type StationTab =
@@ -24,7 +24,6 @@ type StationTab =
   | 'deposits'
   | 'loyalty'
   | 'planFact'
-  | 'programs'
   | 'cleaning'
   | 'idle';
 
@@ -49,10 +48,15 @@ const PosOverviewStation: React.FC = () => {
 
   const isRobot = posData?.props.carWashPosType === CarWashPosType.Portal;
 
+  // Programs moved to the overview tab, old links still point to their own tab.
+  const isMissingTab =
+    searchParams.get('tab') === 'programs' ||
+    (isRobot && activeTab === 'cleaning');
+
   useEffect(() => {
-    if (!isRobot || activeTab !== 'cleaning') return;
+    if (!isMissingTab) return;
     updateSearchParams(searchParams, setSearchParams, { tab: 'overview' });
-  }, [isRobot, activeTab, searchParams, setSearchParams]);
+  }, [isMissingTab, searchParams, setSearchParams]);
 
   const backHref = useMemo(() => {
     const params = new URLSearchParams(searchParams);
@@ -92,7 +96,6 @@ const PosOverviewStation: React.FC = () => {
   const showPeriodInHeader =
     activeTab === 'overview' ||
     activeTab === 'planFact' ||
-    activeTab === 'programs' ||
     activeTab === 'cleaning' ||
     activeTab === 'idle';
 
@@ -102,14 +105,29 @@ const PosOverviewStation: React.FC = () => {
       label: t('posOverview.tabs.overview'),
       content:
         activeTab === 'overview' ? (
-          <OverviewTab
-            posId={posId}
-            dateStart={dateStart}
-            dateEnd={dateEnd}
-            isCustomBannerEnabled={posData?.props.isCustomBannerEnabled}
-            homeBannerUrl={posData?.props.homeBannerUrl}
-            headerBannerUrl={posData?.props.headerBannerUrl}
-          />
+          <>
+            <OverviewTab
+              posId={posId}
+              dateStart={dateStart}
+              dateEnd={dateEnd}
+              isCustomBannerEnabled={posData?.props.isCustomBannerEnabled}
+              homeBannerUrl={posData?.props.homeBannerUrl}
+              headerBannerUrl={posData?.props.headerBannerUrl}
+            />
+            {posData ? (
+              <section className="mt-8">
+                <h2 className="mb-4 text-xl font-semibold text-text01">
+                  {t('posOverview.programs')}
+                </h2>
+                <ProgramsSection
+                  posId={posId}
+                  dateStart={dateStart}
+                  dateEnd={dateEnd}
+                  isRobot={isRobot}
+                />
+              </section>
+            ) : null}
+          </>
         ) : null,
     },
     {
@@ -134,21 +152,6 @@ const PosOverviewStation: React.FC = () => {
       content:
         activeTab === 'planFact' ? (
           <PlanFactTab posId={posId} dateStart={dateStart} dateEnd={dateEnd} />
-        ) : null,
-    },
-    {
-      key: 'programs',
-      label: t('posOverview.tabs.programs'),
-      content:
-        activeTab === 'programs' ? (
-          posData == null ? null : (
-            <ProgramsTab
-              posId={posId}
-              dateStart={dateStart}
-              dateEnd={dateEnd}
-              isRobot={isRobot}
-            />
-          )
         ) : null,
     },
     ...(!isRobot

@@ -18,6 +18,7 @@ import {
   formatTimeDisplay
 } from '@/utils/timeFormatter';
 
+import ChemistryCharts from '../charts/ChemistryCharts';
 import MiniChart from './MiniChart';
 import ChartModal from './ChartModal';
 import MiniChartLevel from './MiniChartLevel';
@@ -619,6 +620,17 @@ const ChemicalConsumption: React.FC = () => {
         count={tableRows.length}
         display={['city', 'pos', 'dateTime', 'reset', 'count']}
       />
+      {productions.length > 0 ? (
+        <div className="mt-8">
+          <ChemistryCharts
+            productions={productions}
+            types={usedChemicalTypes.map(code => ({
+              code,
+              name: t(`chemicalNames.${code}`, chemicalNameMap[code]),
+            }))}
+          />
+        </div>
+      ) : null}
       <div className="mt-8">
         <Table
           dataSource={allData}

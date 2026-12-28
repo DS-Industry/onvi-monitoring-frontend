@@ -1,14 +1,16 @@
 import React, { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { CloudOutlined } from '@ant-design/icons';
 import { formatNumber } from '@/utils/tableUnits';
-import type { NetworkCardItem } from '@/services/api/pos/overview';
+import type { NetworkCardItem, WeatherItem } from '@/services/api/pos/overview';
 import { getGoalStatus } from '../utils/goalStatus';
-import StatusBadge from './StatusBadge';
+import { formatPlanPercent } from '../utils/planPercent';
+import PlanStatusBadge from './PlanStatusBadge';
 import GoalConversionBar from './GoalConversionBar';
+import StationWeather from './StationWeather';
 
 type StationCardProps = {
   item: NetworkCardItem;
+  weather?: WeatherItem;
   dateStart: string;
   dateEnd: string;
   currencySymbol?: string;
@@ -17,6 +19,7 @@ type StationCardProps = {
 
 const StationCard: React.FC<StationCardProps> = ({
   item,
+  weather,
   dateStart,
   dateEnd,
   currencySymbol = '₽',
@@ -25,7 +28,10 @@ const StationCard: React.FC<StationCardProps> = ({
   const { t } = useTranslation();
 
   const goal = useMemo(
-    () => getGoalStatus(item.planFulfillmentPercent, dateStart, dateEnd),
+    () =>
+      item.planFulfillmentPercent === null
+        ? null
+        : getGoalStatus(item.planFulfillmentPercent, dateStart, dateEnd),
     [item.planFulfillmentPercent, dateStart, dateEnd]
   );
 
@@ -43,17 +49,11 @@ const StationCard: React.FC<StationCardProps> = ({
           <div className="text-sm text-text02 mt-0.5">{item.city || '—'}</div>
         </div>
         <div className="flex flex-col items-end gap-1.5 shrink-0">
-          <StatusBadge
-            status={goal.status}
-            color={goal.color}
-            bgColor={goal.bgColor}
+          <PlanStatusBadge
+            goal={goal}
+            monthPlanPercent={item.monthPlanFulfillmentPercent}
           />
-          <div className="flex items-center gap-1 text-xs text-text02">
-            <CloudOutlined className="text-[12px]" />
-            <span>—°</span>
-            <span className="text-borderFill">|</span>
-            <span>—</span>
-          </div>
+          <StationWeather weather={weather} />
         </div>
       </div>
 
@@ -79,7 +79,7 @@ const StationCard: React.FC<StationCardProps> = ({
             {t('posOverview.planCompleted')}
           </div>
           <div className="text-lg font-semibold text-text01">
-            {formatNumber(item.planFulfillmentPercent, 'double')}%
+            {formatPlanPercent(item.planFulfillmentPercent)}
           </div>
         </div>
         <div>
@@ -87,7 +87,7 @@ const StationCard: React.FC<StationCardProps> = ({
             {t('posOverview.planCompletedMonth')}
           </div>
           <div className="text-lg font-semibold text-text01">
-            {formatNumber(item.monthPlanFulfillmentPercent, 'double')}%
+            {formatPlanPercent(item.monthPlanFulfillmentPercent)}
           </div>
         </div>
         <div>

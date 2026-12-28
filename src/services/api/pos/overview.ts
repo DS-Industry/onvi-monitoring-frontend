@@ -47,7 +47,8 @@ const serializeOverviewParams = <T extends OverviewNetworkParams>(params: T) => 
 export type NetworkSummaryResponse = {
   revenue: number;
   carsWashed: number;
-  planFulfillmentPercent: number;
+  hasPlan: boolean;
+  planFulfillmentPercent: number | null;
 };
 
 export type NetworkCardItem = {
@@ -56,13 +57,32 @@ export type NetworkCardItem = {
   city: string;
   carsWashed: number;
   revenue: number;
-  planFulfillmentPercent: number;
-  monthPlanFulfillmentPercent: number;
+  planFulfillmentPercent: number | null;
+  /** Null when the wash has no plan. */
+  monthPlanFulfillmentPercent: number | null;
 };
 
 export type NetworkCardsResponse = {
   items: NetworkCardItem[];
   totalCount: number;
+};
+
+export type WeatherItem = {
+  posId: number;
+  temperature: number;
+  condition:
+    | 'Clear'
+    | 'Clouds'
+    | 'Rain'
+    | 'Drizzle'
+    | 'Thunderstorm'
+    | 'Snow'
+    | 'Mist';
+  isNight: boolean;
+};
+
+export type NetworkWeatherResponse = {
+  items: WeatherItem[];
 };
 
 export type StationSummaryResponse = {
@@ -82,7 +102,6 @@ export type RevenueSeriesResponse = {
 export type ServiceStructureItem = {
   name: string;
   sharePercent: number;
-  amount?: number;
 };
 
 export type ServiceStructureResponse = {
@@ -130,12 +149,27 @@ export type LoyaltySummaryResponse = {
   totalSum: number;
   operationsCount: number;
   averageCheck: number;
+  /** Null when the wash had no deposits. */
+  sharePercent: number | null;
+};
+
+export type LoyaltyCompositionItem = {
+  type: string;
+  name?: string;
+  sum: number;
 };
 
 export type LoyaltyCompositionResponse = {
-  onviSum: number;
-  yandexSum: number;
-  legalOperSum: number;
+  items: LoyaltyCompositionItem[];
+  /** Days that had deposits, oldest first. */
+  points: { date: string; items: { type: string; sum: number }[] }[];
+};
+
+export type LoyaltyCampaign = {
+  id: number;
+  name: string;
+  launchDate: string;
+  endDate: string | null;
 };
 
 export type LoyaltyVisitsResponse = {
@@ -146,14 +180,15 @@ export type LoyaltyVisitsResponse = {
 export type PlanFactSummaryResponse = {
   plan: number;
   fact: number;
-  fulfillmentPercent: number;
+  hasPlan: boolean;
+  fulfillmentPercent: number | null;
 };
 
 export type PlanFactProgressResponse = {
   plan: number;
   fact: number;
-  fulfillmentPercent: number;
-  notCompletedPercent: number;
+  fulfillmentPercent: number | null;
+  notCompletedPercent: number | null;
   periodLabel: string;
 };
 
@@ -199,6 +234,16 @@ export async function getNetworkCards(
   const response: AxiosResponse<NetworkCardsResponse> = await api.get(
     `${BASE}/network/cards`,
     { params: serializeOverviewParams(params) }
+  );
+  return response.data;
+}
+
+export async function getNetworkWeather(
+  posIds: number[]
+): Promise<NetworkWeatherResponse> {
+  const response: AxiosResponse<NetworkWeatherResponse> = await api.get(
+    `${BASE}/network/weather`,
+    { params: { posIds: posIds.join(',') } }
   );
   return response.data;
 }
@@ -296,6 +341,15 @@ export async function getStationLoyaltyComposition(
   const response: AxiosResponse<LoyaltyCompositionResponse> = await api.get(
     `${BASE}/${posId}/loyalty/composition`,
     { params: serializeDateRange(params) }
+  );
+  return response.data;
+}
+
+export async function getStationLoyaltyCampaigns(
+  posId: number
+): Promise<{ items: LoyaltyCampaign[] }> {
+  const response: AxiosResponse<{ items: LoyaltyCampaign[] }> = await api.get(
+    `${BASE}/${posId}/loyalty/campaigns`
   );
   return response.data;
 }
