@@ -196,8 +196,8 @@ const MarketingTransactions: React.FC = () => {
       id: oper.id,
       operDate: dateRender(oper.operDate.toString()),
       loadDate: dateRender(oper.loadDate.toString()),
-      typeName: oper.type?.name || '-',
-      signOper: oper.type?.signOper || '-',
+      typeName: oper.type?.name || '—',
+      signOper: oper.type?.signOper || '—',
       sum: oper.sum,
       comment: oper.comment,
     }));
@@ -243,6 +243,7 @@ const MarketingTransactions: React.FC = () => {
       dataIndex: 'id',
       key: 'id',
       width: 80,
+      fixed: 'left',
       render: (id: number) => `#${id}`,
     },
     {
@@ -250,49 +251,16 @@ const MarketingTransactions: React.FC = () => {
       dataIndex: 'transactionId',
       key: 'transactionId',
       width: 200,
-      render: (transactionId: string | null) => transactionId || '-',
-    },
-    {
-      title: t('marketingTransactions.columns.orderDate'),
-      dataIndex: 'orderData',
-      key: 'orderData',
-      width: 140,
-      render: getDateRender(),
-    },
-    {
-      title: t('marketingTransactions.columns.client'),
-      key: 'client',
-      width: 180,
-      render: (_, record) => {
-        if (!record.client) return '-';
-        return (
-          <div
-            role="button"
-            tabIndex={0}
-            className="cursor-pointer text-primary02 hover:underline"
-            onClick={e => {
-              e.stopPropagation();
-              navigate(`/marketing/clients/profile?userId=${record.client!.id}&from=orders`);
-            }}
-            onKeyDown={e => {
-              if (e.key === 'Enter' || e.key === ' ') {
-                e.stopPropagation();
-                navigate(`/marketing/clients/profile?userId=${record.client!.id}&from=orders`);
-              }
-            }}
-          >
-            <div>{record.client.name}</div>
-            <div className="text-text02 text-sm">{record.client.phone}</div>
-          </div>
-        );
-      },
+      fixed: 'left',
+      render: (transactionId: string | null) => transactionId || '—',
     },
     {
       title: t('marketingTransactions.columns.card'),
       key: 'card',
       width: 120,
+      fixed: 'left',
       render: (_, record) => {
-        if (!record.card) return '-';
+        if (!record.card) return '—';
         return (
           <span
             role="button"
@@ -309,8 +277,43 @@ const MarketingTransactions: React.FC = () => {
               }
             }}
           >
-            {record.card.number}
+            {record.card.number || '—'}
           </span>
+        );
+      },
+    },
+    {
+      title: t('marketingTransactions.columns.orderDate'),
+      dataIndex: 'orderData',
+      key: 'orderData',
+      width: 140,
+      render: getDateRender(),
+    },
+    {
+      title: t('marketingTransactions.columns.client'),
+      key: 'client',
+      width: 180,
+      render: (_, record) => {
+        if (!record.client) return '—';
+        return (
+          <div
+            role="button"
+            tabIndex={0}
+            className="cursor-pointer text-primary02 hover:underline"
+            onClick={e => {
+              e.stopPropagation();
+              navigate(`/marketing/clients/profile?userId=${record.client!.id}&from=orders`);
+            }}
+            onKeyDown={e => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.stopPropagation();
+                navigate(`/marketing/clients/profile?userId=${record.client!.id}&from=orders`);
+              }
+            }}
+          >
+            <div>{record.client.name || '—'}</div>
+            <div className="text-text02 text-sm">{record.client.phone || '—'}</div>
+          </div>
         );
       },
     },
@@ -319,8 +322,8 @@ const MarketingTransactions: React.FC = () => {
       key: 'pos',
       width: 120,
       render: (_, record) => {
-        if (!record.pos) return '-';
-        return record.pos.name;
+        if (!record.pos) return '—';
+        return record.pos.name || '—';
       },
     },
     {
@@ -328,12 +331,12 @@ const MarketingTransactions: React.FC = () => {
       key: 'device',
       width: 180,
       render: (_, record) => {
-        if (!record.device) return '-';
+        if (!record.device) return '—';
         return (
           <div>
-            <div>{record.device.name}</div>
+            <div>{record.device.name || '—'}</div>
             <div className="text-text02 text-sm">
-              {record.device.carWashDeviceType?.name || '-'}
+              {record.device.carWashDeviceType?.name || '—'}
             </div>
           </div>
         );
@@ -344,13 +347,15 @@ const MarketingTransactions: React.FC = () => {
       dataIndex: 'platform',
       key: 'platform',
       width: 100,
+      render: (value: string) => value || '—',
     },
     {
       title: t('marketingTransactions.columns.contractType'),
       dataIndex: 'contractType',
       key: 'contractType',
       width: 120,
-      render: (contractType: ContractType) => translateContractType(contractType),
+      render: (contractType: ContractType) =>
+        contractType ? translateContractType(contractType) : '—',
     },
     {
       title: t('marketingTransactions.full'),
@@ -411,7 +416,9 @@ const MarketingTransactions: React.FC = () => {
               {t('marketingTransactions.refund')}
             </Button>
           </Popconfirm>
-        ) : null,
+        ) : (
+          '—'
+        ),
     },
   ];
 
@@ -445,7 +452,10 @@ const MarketingTransactions: React.FC = () => {
       dataIndex: 'signOper',
       key: 'signOper',
       width: 120,
-      render: (signOper: SignOper | string) => translateSignOper(signOper as SignOper),
+      render: (signOper: SignOper | string) =>
+        !signOper || signOper === '—'
+          ? '—'
+          : translateSignOper(signOper as SignOper),
     },
     {
       title: t('marketingTransactions.expandedColumns.amount'),
@@ -560,6 +570,7 @@ const MarketingTransactions: React.FC = () => {
               rowKey="id"
               loading={ordersLoading}
               expandable={{
+                fixed: true,
                 expandedRowRender: (record) => expandedRowRender(record),
                 expandedRowKeys,
                 onExpand: (expanded, record) => {

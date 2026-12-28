@@ -1,5 +1,6 @@
 import React, { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
+import { formatPaginationTotal } from '@/utils/paginationTotal';
 import useSWR from 'swr';
 import {
   getAllStockLevels,
@@ -37,21 +38,26 @@ const OverheadCosts: React.FC = () => {
         title: t('routes.nomenclature'),
         dataIndex: 'nomenclatureName',
         key: 'nomenclatureName',
+        render: (value: string) => value || '—',
       },
       {
         title: t('warehouse.category'),
         dataIndex: 'categoryName',
         key: 'categoryName',
+        render: (value: string) => value || '—',
       },
       {
         title: t('warehouse.unitMeasurement'),
         dataIndex: 'measurement',
         key: 'measurement',
+        render: (value: string) => value || '—',
       },
       {
         title: t('warehouse.total'),
         dataIndex: 'sum',
         key: 'sum',
+        render: (value: number | null | undefined) =>
+          value == null ? '—' : value,
       },
     ],
     []
@@ -140,6 +146,7 @@ const OverheadCosts: React.FC = () => {
       title: string;
       dataIndex: string;
       key: string;
+      render: (value: number | string | null | undefined) => number | string;
     }[] = [];
     const transformedStockLevels = stockLevels.map(level => {
       const transformedLevel: STOCK_RESPONSE & { [key: string]: unknown } = {
@@ -154,10 +161,12 @@ const OverheadCosts: React.FC = () => {
             title: columnLabel,
             dataIndex: columnKey,
             key: columnKey,
+            render: (value: number | string | null | undefined) =>
+              value == null || value === '' ? '—' : value,
           });
         }
 
-        transformedLevel[columnKey] = item.quantity ?? 0;
+        transformedLevel[columnKey] = item.quantity ?? '—';
       });
       return transformedLevel;
     });
@@ -170,7 +179,7 @@ const OverheadCosts: React.FC = () => {
       transformedData: transformedStockLevels.map(item => ({
         ...item,
         measurement:
-          item.measurement !== null ? t(`tables.${item.measurement}`) : '',
+          item.measurement !== null ? t(`tables.${item.measurement}`) : '—',
       })),
     };
   }, [stockLevels, baseColumns, t]);
@@ -194,7 +203,7 @@ const OverheadCosts: React.FC = () => {
           </label>
           <Select
             showSearch
-            allowClear={false}
+            allowClear
             placeholder={t('warehouse.notSel')}
             className="w-full sm:w-80"
             options={categories.map(item => ({
@@ -238,7 +247,7 @@ const OverheadCosts: React.FC = () => {
             pageSizeOptions: ALL_PAGE_SIZES,
             showSizeChanger: true,
             showTotal: (total, range) =>
-              `${range[0]}-${range[1]} of ${total} items`,
+              formatPaginationTotal(t, total, range, 'leftovers'),
             onChange: (page, size) => {
               updateSearchParams(searchParams, setSearchParams, {
                 page: String(page),

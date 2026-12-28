@@ -117,8 +117,11 @@ const Employees: React.FC = () => {
 
   const placementId = city;
   const hrPositionId = Number(searchParams.get('hrPositionId')) || undefined;
+  const organizationParam = searchParams.get('organizationId');
   const organizationId =
-    Number(searchParams.get('organizationId')) || user.organizationId;
+    organizationParam === '*'
+      ? undefined
+      : Number(organizationParam) || user.organizationId;
   const name = searchParams.get('name') || undefined;
   const currentPage = Number(searchParams.get('page') || DEFAULT_PAGE);
   const pageSize = Number(searchParams.get('size') || DEFAULT_PAGE_SIZE);

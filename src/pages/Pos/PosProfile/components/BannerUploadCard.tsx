@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { PlusOutlined } from '@ant-design/icons';
-import { Modal, Spin, Upload } from 'antd';
+import { Image, Modal, Spin, Upload } from 'antd';
 import type { UploadFile, UploadProps } from 'antd/es/upload';
 import { AxiosError } from 'axios';
 import { useToast } from '@/components/context/useContext';
@@ -24,6 +24,7 @@ type BannerUploadCardProps = {
   label: string;
   hint?: string;
   removeConfirmTitle?: string;
+  /** No `update Pos` permission: show the image read-only, no upload or remove. */
   disabled?: boolean;
   imageUrl?: string | null;
   onUploaded: () => void;
@@ -171,6 +172,20 @@ const BannerUploadCard: React.FC<BannerUploadCardProps> = ({
       return false;
     },
   };
+
+  if (disabled) {
+    return (
+      <div>
+        <div className="text-sm font-semibold text-text01">{label}</div>
+        {hint ? <div className="mb-2 text-xs text-text02">{hint}</div> : <div className="mb-2" />}
+        {imageUrl ? (
+          <Image src={imageUrl} alt={label} width={102} />
+        ) : (
+          <span className="text-text02">—</span>
+        )}
+      </div>
+    );
+  }
 
   return (
     <div>

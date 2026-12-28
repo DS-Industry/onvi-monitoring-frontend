@@ -23,6 +23,10 @@ const { Text } = Typography;
 
 type EditableField = 'pumpVersion' | 'oilLimit' | 'lastOilChangeDate' | 'lastPumpChangeDate';
 
+const wrapHeaderCell = () => ({
+  style: { whiteSpace: 'normal' as const, lineHeight: 1.3 },
+});
+
 const EngineHours: React.FC = () => {
   const { t } = useTranslation();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -117,16 +121,19 @@ const EngineHours: React.FC = () => {
       title: t('equipment.carWash'),
       dataIndex: 'posName',
       key: 'posName',
+      width: 140,
     },
     {
       title: t('equipment.device'),
       dataIndex: 'deviceName',
       key: 'deviceName',
+      width: 120,
     },
     {
       title: t('equipment.pumpVersion'),
       dataIndex: 'pumpVersion',
       key: 'pumpVersion',
+      width: 130,
       render: (value: number, record: EngineHoursResponse) => {
         const isEditing = editingCell?.deviceId === record.deviceId && editingCell?.field === 'pumpVersion';
         return isEditing ? (
@@ -155,6 +162,7 @@ const EngineHours: React.FC = () => {
       title: t('equipment.oilLimit'),
       dataIndex: 'oilLimit',
       key: 'oilLimit',
+      width: 130,
       render: (value: number | null, record: EngineHoursResponse) => {
         const isEditing = editingCell?.deviceId === record.deviceId && editingCell?.field === 'oilLimit';
         return isEditing ? (
@@ -182,12 +190,14 @@ const EngineHours: React.FC = () => {
       title: t('equipment.pumpRunHours'),
       dataIndex: 'pumpRunHours',
       key: 'pumpRunHours',
+      width: 140,
       render: (value: number | null) => formatHoursToTime(value),
     },
     {
       title: t('equipment.oilRunHours'),
       dataIndex: 'oilRunHours',
       key: 'oilRunHours',
+      width: 200,
       render: (value: number | null, record: EngineHoursResponse) => {
         const isOverLimit =
           record.oilRunHours != null &&
@@ -205,12 +215,14 @@ const EngineHours: React.FC = () => {
       title: t('equipment.oilRunHoursPump'),
       dataIndex: 'oilRunHoursPump',
       key: 'oilRunHoursPump',
+      width: 200,
       render: (value: number | null) => formatHoursToTime(value),
     },
     {
       title: t('equipment.lastOilChange'),
       dataIndex: 'lastOilChangeDate',
       key: 'lastOilChangeDate',
+      width: 180,
       render: (value: string | null, record: EngineHoursResponse) => {
         const isEditing = editingCell?.deviceId === record.deviceId && editingCell?.field === 'lastOilChangeDate';
         return isEditing ? (
@@ -237,6 +249,7 @@ const EngineHours: React.FC = () => {
       title: t('equipment.lastPumpChange'),
       dataIndex: 'lastPumpChangeDate',
       key: 'lastPumpChangeDate',
+      width: 180,
       render: (value: string | null, record: EngineHoursResponse) => {
         const isEditing = editingCell?.deviceId === record.deviceId && editingCell?.field === 'lastPumpChangeDate';
         return isEditing ? (
@@ -261,8 +274,13 @@ const EngineHours: React.FC = () => {
     },
   ];
 
+  const columnsWithWrappedHeaders = columns.map(column => ({
+    ...column,
+    onHeaderCell: wrapHeaderCell,
+  }));
+
   const { checkedList, setCheckedList, options, visibleColumns } = useColumnSelector(
-    columns,
+    columnsWithWrappedHeaders,
     'engine-hours-table-columns'
   );
 

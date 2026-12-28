@@ -1,7 +1,7 @@
-import React, { useState, useMemo, useCallback } from 'react';
+import React, { useState, useMemo, useCallback, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router-dom';
-import { Button, Empty, Popconfirm, Table, Tag, Select } from 'antd';
+import { Button, Empty, Popconfirm, Popover, Table, Tag, Select } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import useSWR from 'swr';
 import {
@@ -9,6 +9,7 @@ import {
   CardOperationOrderResponseDto,
   CardOperationEquaringResponseDto,
   updateOrderStatus,
+  refundCardTopUp,
   OrderStatus,
   GetCardByIdResponse,
 } from '@/services/api/marketing';
@@ -59,6 +60,7 @@ type UnifiedRow = {
   paymentStatus?: string | null;
   reason?: string | null;
   initiatedByUserName?: string | null;
+  paidAmount?: number | null;
   canRefund?: boolean;
 };
 
@@ -70,6 +72,65 @@ const REFUNDABLE_STATUSES = [
 
 const canRefundOrder = (status: OrderStatus) =>
   REFUNDABLE_STATUSES.includes(status as any);
+
+const canRefundTopUp = (
+  type?: string,
+  source?: string,
+  paymentStatus?: string | null
+) =>
+  type === 'TOP_UP' &&
+  source === 'USER_PAYMENT' &&
+  (paymentStatus === 'COMPLETED' || paymentStatus === 'PAYED');
+
+const EMPTY_CELL = '—';
+const COMMENT_COLUMN_WIDTH = 100;
+
+const CommentCell: React.FC<{ comment: string }> = ({ comment }) => {
+  const textRef = useRef<HTMLSpanElement>(null);
+  const [open, setOpen] = useState(false);
+
+  const isTruncated = () => {
+    const element = textRef.current;
+    return !!element && element.scrollWidth > element.clientWidth;
+  };
+
+  return (
+    <Popover
+      trigger="hover"
+      placement="bottomLeft"
+      mouseEnterDelay={0.15}
+      open={open}
+      onOpenChange={(nextOpen) => setOpen(nextOpen && isTruncated())}
+      content={<div className="max-w-xs text-sm text-text01">{comment}</div>}
+    >
+      <span
+        ref={textRef}
+        className="block w-full min-w-0 truncate"
+        style={{ maxWidth: COMMENT_COLUMN_WIDTH }}
+      >
+        {comment}
+      </span>
+    </Popover>
+  );
+};
+
+const isBalanceDebit = (type?: string) => type === 'DECREASE';
+
+const balanceOperationLabel = (
+  type: string | undefined,
+  t: (key: string) => string
+) => {
+  if (type === 'DECREASE') return t('marketing.decrease');
+  if (type === 'REFUND') return t('marketing.refund');
+  if (type === 'TOP_UP') return t('marketing.topUp');
+  return t('marketing.equiringType');
+};
+
+const balanceOperationTagColor = (type?: string) => {
+  if (type === 'DECREASE') return 'red';
+  if (type === 'REFUND') return 'orange';
+  return 'green';
+};
 
 const CardOrdersTab: React.FC<CardOrdersTabProps> = ({
   card,
@@ -102,7 +163,7 @@ const CardOrdersTab: React.FC<CardOrdersTabProps> = ({
   }, [filteredCards, card]);
 
   const [selectedCardId, setSelectedCardId] = useState<number>(defaultCardId);
-  const [refundingOrderId, setRefundingOrderId] = useState<number | null>(null);
+  const [refundingKey, setRefundingKey] = useState<string | null>(null);
 
   const dateRender = getDateRender();
   const currencyRender = getCurrencyRender();
@@ -132,8 +193,8 @@ const CardOrdersTab: React.FC<CardOrdersTabProps> = ({
         transactionId: order.transactionId,
         orderData: order.occurredAt,
         cardNumber: card.number,
-        posName: order.carWashPosName || '-',
-        deviceName: order.carWashDeviceName || '-',
+        posName: order.carWashPosName || EMPTY_CELL,
+        deviceName: order.carWashDeviceName || EMPTY_CELL,
         platform: order.platform,
         contractType: order.contractType as ContractType,
         sumFull: order.sumFull,
@@ -161,11 +222,22 @@ const CardOrdersTab: React.FC<CardOrdersTabProps> = ({
         paymentStatus: equaring.paymentStatus,
         reason: equaring.reason,
         initiatedByUserName: equaring.initiatedByUserName,
+        paidAmount: equaring.paidAmount,
         cardNumber: card.number,
-        canRefund: false,
+        canRefund: canRefundTopUp(
+          equaring.type,
+          equaring.source,
+          equaring.paymentStatus
+        ),
       };
     }
   });
+
+  const refundErrorMessage = (error: unknown, fallback: string) => {
+    const message = (error as { response?: { data?: { message?: unknown } } })
+      ?.response?.data?.message;
+    return typeof message === 'string' && message.trim() ? message : fallback;
+  };
 
   const handleRefund = useCallback(
     async (orderId: number) => {
@@ -174,18 +246,41 @@ const CardOrdersTab: React.FC<CardOrdersTabProps> = ({
         showToast(t('marketing.noLoyaltyProgram'), 'error');
         return;
       }
-      setRefundingOrderId(orderId);
+      setRefundingKey(`order-${orderId}`);
       try {
         await updateOrderStatus(programId, orderId, OrderStatus.REFUNDED);
         await mutate();
         showToast(t('marketingTransactions.refundSuccess'), 'success');
       } catch (e) {
-        showToast(t('marketingTransactions.refundError'), 'error');
+        showToast(
+          refundErrorMessage(e, t('marketingTransactions.refundError')),
+          'error'
+        );
       } finally {
-        setRefundingOrderId(null);
+        setRefundingKey(null);
       }
     },
     [card.cardTier?.ltyProgramId, mutate, showToast, t]
+  );
+
+  const handleRefundTopUp = useCallback(
+    async (equaringId: number) => {
+      setRefundingKey(`equaring-${equaringId}`);
+      try {
+        await refundCardTopUp(equaringId);
+        await mutate();
+        showToast(t('marketingTransactions.topUpRefundSuccess'), 'success');
+      } catch (e) {
+        await mutate();
+        showToast(
+          refundErrorMessage(e, t('marketingTransactions.cashierRefundError')),
+          'error'
+        );
+      } finally {
+        setRefundingKey(null);
+      }
+    },
+    [mutate, showToast, t]
   );
 
   const handleCardChange = useCallback(
@@ -258,7 +353,7 @@ const CardOrdersTab: React.FC<CardOrdersTabProps> = ({
   };
 
   const translatePaymentStatus = (status: string | null | undefined): string => {
-    if (!status) return '-';
+    if (!status) return EMPTY_CELL;
     return t(`tables.${status}`, status);
   };
 
@@ -273,14 +368,17 @@ const CardOrdersTab: React.FC<CardOrdersTabProps> = ({
     {
       title: t('marketingTransactions.columns.type'),
       key: 'kind',
-      width: 100,
-      render: (_, record) => (
-        <Tag color={record.kind === 'order' ? 'blue' : 'purple'}>
-          {record.kind === 'order'
-            ? t('marketing.orderType')
-            : t('marketing.equiringType')}
-        </Tag>
-      ),
+      width: 120,
+      render: (_, record) => {
+        if (record.kind === 'order') {
+          return <Tag color="blue">{t('marketing.orderType')}</Tag>;
+        }
+        return (
+          <Tag color={balanceOperationTagColor(record.equaringType)}>
+            {balanceOperationLabel(record.equaringType, t)}
+          </Tag>
+        );
+      },
     },
     {
       title: t('marketingTransactions.columns.orderId'),
@@ -296,7 +394,7 @@ const CardOrdersTab: React.FC<CardOrdersTabProps> = ({
       key: 'transactionId',
       width: 200,
       render: (_, record) =>
-        record.kind === 'order' ? record.transactionId || '-' : '-',
+        record.kind === 'order' ? record.transactionId || EMPTY_CELL : EMPTY_CELL,
     },
     {
       title: t('marketingTransactions.columns.orderDate'),
@@ -304,7 +402,7 @@ const CardOrdersTab: React.FC<CardOrdersTabProps> = ({
       width: 160,
       render: (_, record) => {
         const date = record.kind === 'order' ? record.orderData : record.occurredAt;
-        return date ? dateRender(date.toString()) : '-';
+        return date ? dateRender(date.toString()) : EMPTY_CELL;
       },
     },
     {
@@ -313,22 +411,22 @@ const CardOrdersTab: React.FC<CardOrdersTabProps> = ({
       width: 180,
       render: (_, record) => {
         if (record.kind === 'order') {
-          return card.client?.name || '-';
+          return card.client?.name || EMPTY_CELL;
         }
-        return record.initiatedByUserName || '-';
+        return record.initiatedByUserName || EMPTY_CELL;
       },
     },
     {
       title: t('marketingTransactions.columns.card'),
       key: 'card',
       width: 120,
-      render: () => card.number || '-',
+      render: () => card.number || EMPTY_CELL,
     },
     {
       title: t('marketingTransactions.columns.pos'),
       key: 'pos',
       width: 120,
-      render: (_, record) => (record.kind === 'order' ? record.posName || '-' : '-'),
+      render: (_, record) => (record.kind === 'order' ? record.posName || EMPTY_CELL : EMPTY_CELL),
     },
     {
       title: t('marketingTransactions.columns.device'),
@@ -340,19 +438,19 @@ const CardOrdersTab: React.FC<CardOrdersTabProps> = ({
             <div>
               <div>{record.deviceName}</div>
               <div className="text-text02 text-sm">
-                {record.deviceTypeName || '-'}
+                {record.deviceTypeName || EMPTY_CELL}
               </div>
             </div>
           );
         }
-        return '-';
+        return EMPTY_CELL;
       },
     },
     {
       title: t('marketingTransactions.columns.platform'),
       key: 'platform',
       width: 100,
-      render: (_, record) => (record.kind === 'order' ? record.platform || '-' : '-'),
+      render: (_, record) => (record.kind === 'order' ? record.platform || EMPTY_CELL : EMPTY_CELL),
     },
     {
       title: t('marketingTransactions.columns.contractType'),
@@ -361,7 +459,19 @@ const CardOrdersTab: React.FC<CardOrdersTabProps> = ({
       render: (_, record) =>
         record.kind === 'order' && record.contractType
           ? translateContractType(record.contractType)
-          : '-',
+          : EMPTY_CELL,
+    },
+    {
+      title: t('marketingTransactions.columns.comment'),
+      key: 'comment',
+      width: COMMENT_COLUMN_WIDTH,
+      ellipsis: true,
+      
+      render: (_, record) => {
+        const comment = record.kind === 'equaring' ? record.reason?.trim() : '';
+        if (!comment) return EMPTY_CELL;
+        return <CommentCell comment={comment} />;
+      },
     },
     {
       title: t('marketingTransactions.full'),
@@ -370,7 +480,8 @@ const CardOrdersTab: React.FC<CardOrdersTabProps> = ({
       align: 'right',
       render: (_, record) => {
         if (record.kind === 'order') return currencyRender(record.sumFull || 0);
-        return currencyRender(record.amount || 0);
+        const amount = record.amount || 0;
+        return currencyRender(isBalanceDebit(record.equaringType) ? -amount : amount);
       },
     },
     {
@@ -378,8 +489,11 @@ const CardOrdersTab: React.FC<CardOrdersTabProps> = ({
       key: 'sumReal',
       width: 120,
       align: 'right',
-      render: (_, record) =>
-        record.kind === 'order' ? currencyRender(record.sumReal || 0) : '-',
+      render: (_, record) => {
+        if (record.kind === 'order') return currencyRender(record.sumReal || 0);
+        if (record.paidAmount != null) return currencyRender(record.paidAmount);
+        return EMPTY_CELL;
+      },
     },
     {
       title: t('marketingTransactions.columns.bonuses'),
@@ -395,7 +509,7 @@ const CardOrdersTab: React.FC<CardOrdersTabProps> = ({
             </div>
           );
         }
-        return '-';
+        return EMPTY_CELL;
       },
     },
     {
@@ -411,7 +525,17 @@ const CardOrdersTab: React.FC<CardOrdersTabProps> = ({
           );
         }
         return (
-          <Tag color={record.paymentStatus === 'COMPLETED' ? 'success' : 'warning'}>
+          <Tag
+            color={
+              record.paymentStatus === 'COMPLETED'
+                ? 'success'
+                : record.paymentStatus === 'REFUNDED'
+                  ? 'orange'
+                  : record.paymentStatus === 'PAYMENT_PROCESSING'
+                    ? 'processing'
+                    : 'warning'
+            }
+          >
             {translatePaymentStatus(record.paymentStatus)}
           </Tag>
         );
@@ -434,7 +558,7 @@ const CardOrdersTab: React.FC<CardOrdersTabProps> = ({
               <Button
                 danger
                 size="small"
-                loading={refundingOrderId === record.orderId}
+                loading={refundingKey === `order-${record.orderId}`}
                 onClick={(e) => e.stopPropagation()}
               >
                 {t('marketingTransactions.refund')}
@@ -442,7 +566,27 @@ const CardOrdersTab: React.FC<CardOrdersTabProps> = ({
             </Popconfirm>
           );
         }
-        return null;
+        if (record.kind === 'equaring' && record.canRefund && record.equaringId) {
+          return (
+            <Popconfirm
+              title={t('marketingTransactions.confirmTopUpRefund')}
+              onConfirm={() => handleRefundTopUp(record.equaringId!)}
+              okText={t('marketingTransactions.refund')}
+              okType="danger"
+              cancelText={t('common.cancel')}
+            >
+              <Button
+                danger
+                size="small"
+                loading={refundingKey === `equaring-${record.equaringId}`}
+                onClick={(e) => e.stopPropagation()}
+              >
+                {t('marketingTransactions.refund')}
+              </Button>
+            </Popconfirm>
+          );
+        }
+        return EMPTY_CELL;
       },
     },
   ];

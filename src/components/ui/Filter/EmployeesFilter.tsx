@@ -155,14 +155,20 @@ const EmployeesFilter: React.FC<EmployeesFilterProps> = ({
                     <Text>{t('warehouse.organization')}</Text>
                     <Select
                       className="w-full"
-                      value={getParam(
-                        searchParams,
-                        'organizationId',
-                        String(user.organizationId)
-                      )}
-                      onChange={(val: string) => {
+                      allowClear
+                      placeholder={t('warehouse.all')}
+                      value={
+                        searchParams.get('organizationId') === '*'
+                          ? undefined
+                          : getParam(
+                              searchParams,
+                              'organizationId',
+                              String(user.organizationId)
+                            )
+                      }
+                      onChange={(val: string | undefined) => {
                         updateSearchParamsPersisted(searchParams, setSearchParams, {
-                          organizationId: val,
+                          organizationId: val ?? '*',
                           page: DEFAULT_PAGE,
                         });
                       }}

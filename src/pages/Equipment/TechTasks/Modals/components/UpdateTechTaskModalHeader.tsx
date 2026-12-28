@@ -32,7 +32,11 @@ const UpdateTechTaskModalHeader: React.FC<UpdateTechTaskModalHeaderProps> = ({
         <span>{t('routes.technicalTasks')} / {techTaskId}</span>
         {status && (
           <div className="flex items-center">
-            {statusRender(t(`tables.${status}`))}
+            {statusRender(
+              t(`techTasks.statuses.${status}`, {
+                defaultValue: t(`tables.${status}`),
+              })
+            )}
           </div>
         )}
       </div>

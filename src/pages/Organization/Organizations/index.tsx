@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import useSWR from 'swr';
 import {
   getOrganization,
@@ -9,7 +9,7 @@ import {
 import { useTranslation } from 'react-i18next';
 import { usePermissions } from '@/hooks/useAuthStore';
 import { getWorkers } from '@/services/api/equipment';
-import { Button, Table, Tag, Tooltip } from 'antd';
+import { Button, Popover, Table, Tag, Tooltip } from 'antd';
 import hasPermission from '@/permissions/hasPermission';
 import {
   ApiOutlined,
@@ -24,6 +24,37 @@ import { useUser } from '@/hooks/useUserStore';
 import { getOrganizationFinTabloStatuses } from '@/services/api/finance/fintablo';
 import useSubscriptionStore from '@/config/store/subscriptionSlice';
 import { canAccessTariff } from '@/subscription/tariffAccess';
+
+const ADDRESS_COLUMN_WIDTH = 240;
+
+const AddressCell: React.FC<{ address: string }> = ({ address }) => {
+  const textRef = useRef<HTMLSpanElement>(null);
+  const [open, setOpen] = useState(false);
+
+  const isTruncated = () => {
+    const element = textRef.current;
+    return !!element && element.scrollWidth > element.clientWidth;
+  };
+
+  return (
+    <Popover
+      trigger="hover"
+      placement="bottomLeft"
+      mouseEnterDelay={0.15}
+      open={open}
+      onOpenChange={nextOpen => setOpen(nextOpen && isTruncated())}
+      content={<div className="max-w-xs text-sm text-text01">{address}</div>}
+    >
+      <span
+        ref={textRef}
+        className="block w-full min-w-0 truncate"
+        style={{ maxWidth: ADDRESS_COLUMN_WIDTH }}
+      >
+        {address}
+      </span>
+    </Popover>
+  );
+};
 
 const Organization: React.FC = () => {
   const { t } = useTranslation();
@@ -63,13 +94,20 @@ const Organization: React.FC = () => {
     data
       ?.map(item => ({
         ...item,
-        ownerName:
-          `${workersData?.find(work => work.id === item.ownerId)?.name || '-'} ${workersData?.find(work => work.id === item.ownerId)?.surname || ''}` ||
-          '-',
-        organizationStatus: t(`tables.${item.organizationStatus}`),
+        ownerName: (() => {
+          const owner = workersData?.find(work => work.id === item.ownerId);
+          const fullName = `${owner?.name || ''} ${owner?.surname || ''}`.trim();
+          return fullName || '—';
+        })(),
+        organizationStatus: t(
+          `organizations.statuses.${item.organizationStatus}`,
+          {
+            defaultValue: t(`tables.${item.organizationStatus}`),
+          }
+        ),
         organizationType:
           legalOptions.find(leg => leg.value === item.organizationType)?.name ||
-          '-',
+          '—',
       }))
       .sort((a, b) =>
         (a.name || '').localeCompare(b.name || '', 'ru', {
@@ -150,16 +188,29 @@ const Organization: React.FC = () => {
       title: t('table.columns.id'),
       dataIndex: 'id',
       key: 'id',
-    },
-    {
-      title: t('table.columns.address'),
-      dataIndex: 'address',
-      key: 'address',
+      width: 80,
+      fixed: 'left',
     },
     {
       title: t('table.columns.name'),
       dataIndex: 'name',
       key: 'name',
+      width: 220,
+      fixed: 'left',
+      render: (value: string) => value || '—',
+    },
+    {
+      title: t('table.columns.address'),
+      dataIndex: 'address',
+      key: 'address',
+      width: ADDRESS_COLUMN_WIDTH,
+      onCell: () => ({
+        style: { maxWidth: ADDRESS_COLUMN_WIDTH, overflow: 'hidden' },
+      }),
+      onHeaderCell: () => ({
+        style: { maxWidth: ADDRESS_COLUMN_WIDTH },
+      }),
+      render: (value: string) => <AddressCell address={value || '—'} />,
     },
     {
       title: t('table.columns.status'),
@@ -214,7 +265,8 @@ const Organization: React.FC = () => {
       key: 'actions',
       render: (_: unknown, record: OrganizationType) => (
         <div className="flex items-center">
-          {allowed && record.organizationStatus === t(`tables.ACTIVE`) && (
+          {allowed &&
+            record.organizationStatus === t('organizations.statuses.ACTIVE') && (
             <Tooltip title={t('actions.edit')}>
               <Button
                 type="text"
@@ -226,7 +278,8 @@ const Organization: React.FC = () => {
               />
             </Tooltip>
           )}
-          {canUpdateOrg && record.organizationStatus !== t(`tables.DELETED`) && (
+          {canUpdateOrg &&
+            record.organizationStatus !== t('organizations.statuses.DELETED') && (
             <Tooltip title={t('fintablo.open')}>
               <Button
                 type="text"

@@ -196,7 +196,17 @@ const TechTaskItem: React.FC = () => {
           <span className="text-xl sm:text-3xl font-normal text-text01">
             {t('routes.list')}
           </span>
-          <div className="mt-2">{getStatusRender(status || '')}</div>
+          <div className="mt-2">
+            {getStatusRender(
+              status
+                ? t(`techTasks.statuses.${status}`, {
+                    defaultValue: t(`tables.${status}`, {
+                      defaultValue: status,
+                    }),
+                  })
+                : ''
+            )}
+          </div>
         </div>
       </div>
       <div className="mt-5">
@@ -213,7 +223,9 @@ const TechTaskItem: React.FC = () => {
               onImageRemove={removeImage}
               status={status ? status as StatusTechTask : undefined}
             />
-            {status !== t('tables.FINISHED') && (
+            {status !== StatusTechTask.FINISHED &&
+              status !== t('tables.FINISHED') &&
+              status !== t('techTasks.statuses.FINISHED') && (
               <div className="flex flex-col sm:flex-row gap-4 mt-2 mb-10">
                 <Button
                   title={t('organizations.cancel')}

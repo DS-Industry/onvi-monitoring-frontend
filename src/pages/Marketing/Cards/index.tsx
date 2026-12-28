@@ -194,11 +194,15 @@ const Cards: React.FC = () => {
       title: t('table.columns.id') || 'ID',
       dataIndex: 'id',
       key: 'id',
+      width: 80,
+      fixed: 'left' as const,
     },
     {
       title: t('marketing.cardNumber'),
       dataIndex: 'number',
       key: 'number',
+      width: 140,
+      fixed: 'left' as const,
       render: (text: string, record: (typeof dataSource)[0]) => {
         const params = new URLSearchParams();
         if (loyaltyProgramValue) {
@@ -211,7 +215,7 @@ const Cards: React.FC = () => {
             style={{ color: '#2563eb', fontWeight: 500, cursor: 'pointer' }}
             onClick={() => navigate(targetUrl)}
           >
-            {text}
+            {text || '—'}
           </Text>
         );
       },
@@ -220,36 +224,42 @@ const Cards: React.FC = () => {
       title: t('marketing.uniqueCardNumber'),
       dataIndex: 'unqNumber',
       key: 'unqNumber',
+      width: 160,
+      fixed: 'left' as const,
+      render: (value: string) => value || '—',
     },
     {
       title: t('marketing.clientName'),
       key: 'clientName',
       render: (_: unknown, record: (typeof dataSource)[0]) =>
-        record.client?.name || '-',
+        record.client?.name || '—',
     },
     {
       title: t('marketing.clientPhone'),
       key: 'clientPhone',
       render: (_: unknown, record: (typeof dataSource)[0]) =>
-        record.client?.phone || '-',
+        record.client?.phone || '—',
     },
     {
       title: t('marketing.clientEmail'),
       key: 'clientEmail',
       render: (_: unknown, record: (typeof dataSource)[0]) =>
-        record.client?.email || '-',
+        record.client?.email || '—',
     },
     {
       title: t('marketing.type'),
       dataIndex: 'type',
       key: 'type',
-      render: (type: string) => (
-        <Text>
-          {type === 'VIRTUAL'
-            ? t('marketing.virtual') || 'Virtual'
-            : t('marketing.physical') || 'Physical'}
-        </Text>
-      ),
+      render: (type: string) =>
+        type ? (
+          <Text>
+            {type === 'VIRTUAL'
+              ? t('marketing.virtual') || 'Virtual'
+              : t('marketing.physical') || 'Physical'}
+          </Text>
+        ) : (
+          '—'
+        ),
     },
     {
       title: t('marketing.balance'),
@@ -278,7 +288,7 @@ const Cards: React.FC = () => {
             </Text>
           </div>
         ) : (
-          '-'
+          '—'
         ),
     },
     {
@@ -294,14 +304,14 @@ const Cards: React.FC = () => {
       dataIndex: 'createdAt',
       key: 'createdAt',
       render: (date: string | null) =>
-        date ? dayjs(date).format('DD.MM.YYYY HH:mm:ss') : '-',
+        date ? dayjs(date).format('DD.MM.YYYY HH:mm:ss') : '—',
     },
     {
       title: t('table.headers.updated'),
       dataIndex: 'updatedAt',
       key: 'updatedAt',
       render: (date: string | null) =>
-        date ? dayjs(date).format('DD.MM.YYYY HH:mm:ss') : '-',
+        date ? dayjs(date).format('DD.MM.YYYY HH:mm:ss') : '—',
     },
   ];
 

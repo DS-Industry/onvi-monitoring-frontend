@@ -7,6 +7,7 @@ import {
   DeleteOutlined,
 } from '@ant-design/icons';
 import { useTranslation } from 'react-i18next';
+import { formatPaginationTotal } from '@/utils/paginationTotal';
 import SearchDropdownInput from '@/components/ui/Input/SearchDropdownInput';
 import useSWR, { mutate } from 'swr';
 import { getPoses, getWorkers } from '@/services/api/equipment';
@@ -362,8 +363,11 @@ const Articles: React.FC = () => {
   const user = useUser();
   const userPermissions = usePermissions();
 
+  const groupRaw = searchParams.get('group');
   const groupParam =
-    (searchParams.get('group') as ManagerPaperGroup) || undefined;
+    groupRaw && groupRaw !== '*'
+      ? (groupRaw as ManagerPaperGroup)
+      : undefined;
   const posIdParam = Number(searchParams.get('posId')) || undefined;
   const paperTypeIdParam = Number(searchParams.get('paperTypeId')) || undefined;
   const userIdParam = Number(searchParams.get('userId')) || undefined;
@@ -559,7 +563,7 @@ const Articles: React.FC = () => {
             eventDate: dayjs(man.props.eventDate),
             sum: man.props.sum,
             comment: man.props.comment || '',
-            createdByName: creator ? `${creator.name} ${creator.surname}` : '-',
+            createdByName: creator ? `${creator.name} ${creator.surname}` : '—',
             fintabloSyncStatus: man.props.fintabloSyncStatus,
             fintabloLastError: man.props.fintabloLastError,
           };
@@ -696,44 +700,48 @@ const Articles: React.FC = () => {
       dataIndex: 'group',
       width: '10%',
       editable: true,
-      render: (value: string) => getPaperGroupLabel(value, key => t(key)),
+      render: (value: string) =>
+        value ? getPaperGroupLabel(value, key => t(key)) : '—',
     },
     {
       title: t('warehouse.purpose'),
       dataIndex: 'posId',
       width: '10%',
       editable: true,
-      render: (value: number) => poses.find(pos => pos.value === value)?.name,
+      render: (value: number) =>
+        poses.find(pos => pos.value === value)?.name || '—',
     },
     {
       title: t('finance.article'),
       dataIndex: 'paperTypeId',
       width: '10%',
       editable: true,
-      render: (value: number) => (
-        <div>
-          <Tag
-            color={
-              paperTypes.find(paper => paper.value === value)?.type ===
-              'EXPENDITURE'
-                ? 'red'
-                : paperTypes.find(paper => paper.value === value)?.type ===
-                    'RECEIPT'
-                  ? 'green'
-                  : ''
-            }
-          >
-            {paperTypes.find(paper => paper.value === value)?.name}
-          </Tag>
-        </div>
-      ),
+      render: (value: number) => {
+        const paper = paperTypes.find(item => item.value === value);
+        if (!paper?.name) return '—';
+        return (
+          <div>
+            <Tag
+              color={
+                paper.type === 'EXPENDITURE'
+                  ? 'red'
+                  : paper.type === 'RECEIPT'
+                    ? 'green'
+                    : ''
+              }
+            >
+              {paper.name}
+            </Tag>
+          </div>
+        );
+      },
     },
     {
       title: t('marketing.date'),
       dataIndex: 'eventDate',
       width: '10%',
       editable: true,
-      render: (value: Dayjs) => value?.format('DD-MM-YYYY'),
+      render: (value: Dayjs) => value?.format('DD-MM-YYYY') || '—',
     },
     {
       title: t('finance.sum'),
@@ -741,16 +749,19 @@ const Articles: React.FC = () => {
       width: '5%',
       editable: true,
       render: (value: number) =>
-        `${value.toLocaleString('en-US', {
-          minimumFractionDigits: 2,
-          maximumFractionDigits: 2,
-        })} ₽`,
+        value == null
+          ? '—'
+          : `${value.toLocaleString('en-US', {
+              minimumFractionDigits: 2,
+              maximumFractionDigits: 2,
+            })} ₽`,
     },
     {
       title: t('equipment.comment'),
       dataIndex: 'comment',
       width: '15%',
       editable: true,
+      render: (value: string) => value || '—',
     },
     {
       title: t('fintablo.syncColumn'),
@@ -768,17 +779,21 @@ const Articles: React.FC = () => {
           ]}
           userPermissions={userPermissions}
         >
-          {canRetry => (
-            <FinTabloSyncCell
-              paperId={record.id}
-              fintabloSyncStatus={record.fintabloSyncStatus}
-              fintabloLastError={record.fintabloLastError}
-              canRetry={canRetry}
-              onRetried={() => {
-                mutate(swrKeyManagerData);
-              }}
-            />
-          )}
+          {canRetry =>
+            record.fintabloSyncStatus ? (
+              <FinTabloSyncCell
+                paperId={record.id}
+                fintabloSyncStatus={record.fintabloSyncStatus}
+                fintabloLastError={record.fintabloLastError}
+                canRetry={canRetry}
+                onRetried={() => {
+                  mutate(swrKeyManagerData);
+                }}
+              />
+            ) : (
+              '—'
+            )
+          }
         </Can>
       ),
     },
@@ -787,6 +802,7 @@ const Articles: React.FC = () => {
       dataIndex: 'createdByName',
       width: '20%',
       editable: false,
+      render: (value: string) => value || '—',
     },
     {
       title: t('marketing.operations'),
@@ -809,7 +825,7 @@ const Articles: React.FC = () => {
           >
             {allowed => {
               if (!allowed || isPaperTypeRestricted) {
-                return null;
+                return '—';
               }
     
               return (
@@ -1335,7 +1351,7 @@ const Articles: React.FC = () => {
                   showSizeChanger: true,
                   pageSizeOptions: ALL_PAGE_SIZES,
                   showTotal: (total, range) =>
-                    `${range[0]}-${range[1]} of ${total} items`,
+                    formatPaginationTotal(t, total, range, 'operations'),
                   onChange: (page, size) => {
                     updateSearchParams(searchParams, setSearchParams, {
                       page: String(page),

@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>ONVI — оплата мойки в приложении</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
+    background: #121212; color: #fff;
+    font: 16px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+  main { width: 100%; max-width: 420px; padding: 32px 24px; text-align: center; }
+  .logo {
+    display: inline-flex; align-items: center; gap: 10px; padding: 10px 22px 10px 12px;
+    border-radius: 999px; background: #BFFF00; color: #111; font-weight: 800; font-size: 26px;
+  }
+  .logo i { width: 34px; height: 34px; border-radius: 50%; background: #111; display: block; }
+  h1 { margin: 28px 0 8px; font-size: 26px; line-height: 1.2; }
+  p { margin: 0 0 28px; color: #A0A0A0; }
+  .btn {
+    display: block; width: 100%; margin-top: 12px; padding: 16px; border-radius: 16px;
+    font-weight: 600; font-size: 17px; text-decoration: none; color: #fff; background: #2C2C2C;
+  }
+  .btn.primary { background: #BFFF00; color: #111; }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+<main>
+  <div class="logo"><i></i>onvi</div>
+  <h1>Оплатите мойку в приложении ONVI</h1>
+  <p id="hint">Установите приложение — после установки снова отсканируйте QR-код на терминале.</p>
+
+  <a id="open" class="btn primary" href="onvione://">Открыть приложение</a>
+  <a id="ios" class="btn" href="https://apps.apple.com/ru/app/id6504496655">Скачать в App Store</a>
+  <a id="android" class="btn" href="https://play.google.com/store/apps/details?id=com.onvimobile">Скачать в Google Play</a>
+  <a id="rustore" class="btn" href="https://www.rustore.ru/catalog/app/com.onvimobile">Скачать в RuStore</a>
+</main>
+<script>
+  /*
+   * Страница для ссылок из QR терминала самообслуживания: https://app.onvione.ru/wash/{carWashId}/boxes?deviceId={deviceId}.
+   * Если приложение установлено, iOS/Android откроют его сами (apple-app-site-association /
+   * assetlinks.json) и эта страница не покажется. Сюда попадают те, у кого приложения нет:
+   * отправляем в магазин, оставляя кнопку «Открыть приложение» на случай, когда ссылка открылась
+   * во встроенном браузере (Telegram, ВКонтакте), где универсальные ссылки не срабатывают.
+   */
+  (function () {
+    var APP_STORE = 'https://apps.apple.com/ru/app/id6504496655';
+    var PLAY = 'https://play.google.com/store/apps/details?id=com.onvimobile';
+    var PACKAGE = 'com.onvimobile';
+
+    // Только известный маршрут и числовые id — в ссылку на приложение не попадает ничего чужого.
+    // nginx отдаёт эту страницу прямо на /wash/…; на хостингах без такого правила
+    // (GitHub Pages) index.html перекидывает сюда с исходным адресом в ?from=.
+    var from = new URLSearchParams(location.search).get('from');
+    var link = new URL(from && from.charAt(0) === '/' ? from : location.pathname + location.search, location.origin);
+    var m = link.pathname.match(/^\/wash\/(\d{1,9})\/boxes\/?$/);
+    var device = link.searchParams.get('deviceId');
+    var appPath = m
+      ? 'wash/' + m[1] + '/boxes' + (device && /^\d{1,9}$/.test(device) ? '?deviceId=' + device : '')
+      : '';
+    var appUrl = 'onvione://' + appPath;
+    document.getElementById('open').href = appUrl;
+
+    var ua = navigator.userAgent || '';
+    var isAndroid = /Android/i.test(ua);
+    var isIOS = /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+
+    if (isAndroid) {
+      document.getElementById('ios').classList.add('hidden');
+      // Chrome: откроет приложение, если оно есть, иначе Google Play.
+      location.replace(
+        'intent://' + appPath + '#Intent;scheme=onvione;package=' + PACKAGE +
+        ';S.browser_fallback_url=' + encodeURIComponent(PLAY) + ';end'
+      );
+      return;
+    }
+
+    if (isIOS) {
+      document.getElementById('android').classList.add('hidden');
+      document.getElementById('rustore').classList.add('hidden');
+      // Даём секунду на «Открыть приложение»; если страница ушла в фон — приложение открылось.
+      var timer = setTimeout(function () {
+        if (!document.hidden) location.href = APP_STORE;
+      }, 1200);
+      document.addEventListener('visibilitychange', function () {
+        if (document.hidden) clearTimeout(timer);
+      });
+      return;
+    }
+
+    // Компьютер: просто ссылки на все магазины.
+    document.getElementById('open').classList.add('hidden');
+    document.getElementById('hint').textContent =
+      'Откройте эту ссылку на телефоне или установите приложение ONVI.';
+  })();
+</script>
+</body>
+</html>

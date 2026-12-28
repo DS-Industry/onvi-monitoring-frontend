@@ -36,6 +36,11 @@ import { useColumnSelector } from '@/hooks/useTableColumnSelector';
 import ColumnSelector from '@/components/ui/Table/ColumnSelector';
 import { useUser } from '@/hooks/useUserStore';
 import { STATUS_COLORS, STATUS_LABELS } from '@/utils/incidentStatus';
+import IncidentCharts from './charts/IncidentCharts';
+
+const wrapHeaderCell = () => ({
+  style: { whiteSpace: 'normal' as const, lineHeight: 1.3 },
+});
 
 const EquipmentFailure: React.FC = () => {
   const { t } = useTranslation();
@@ -182,14 +187,16 @@ const EquipmentFailure: React.FC = () => {
     data
       ?.map((item: Incident) => ({
         ...item,
-        posName: posData?.find(pos => pos.id === item.posId)?.name || '-',
+        posName: posData?.find(pos => pos.id === item.posId)?.name || '—',
         workerName:
           (() => {
             const worker = workerData?.find(work => work.id === item.workerId);
-            return worker ? `${worker.name} ${worker.surname}` : '-';
+            return worker
+              ? `${worker.name || ''} ${worker.surname || ''}`.trim() || '—'
+              : '—';
           })(),
         programName:
-          programs.find(prog => prog.value === item.programId)?.name || '-',
+          programs.find(prog => prog.value === item.programId)?.name || '—',
       })) || [];
 
   const reasons: { label: string; value: number }[] =
@@ -424,89 +431,115 @@ const EquipmentFailure: React.FC = () => {
       title: t('equipment.object'),
       dataIndex: 'posName',
       key: 'posName',
+      width: 160,
+      fixed: 'left',
     },
     {
       title: t('equipment.employee'),
       dataIndex: 'workerName',
       key: 'workerName',
+      width: 160,
+      fixed: 'left',
     },
     {
       title: t('equipment.date'),
       dataIndex: 'appearanceDate',
       key: 'appearanceDate',
+      width: 180,
+      fixed: 'left',
       render: dateRender,
     },
     {
       title: t('equipment.start'),
       dataIndex: 'startDate',
       key: 'startDate',
+      width: 180,
       render: dateRender,
     },
     {
       title: t('equipment.end'),
       dataIndex: 'finishDate',
       key: 'finishDate',
+      width: 180,
       render: dateRender,
     },
     {
       title: t('equipment.device'),
       dataIndex: 'objectName',
       key: 'objectName',
+      width: 140,
+      render: (value: string) => value || '—',
     },
     {
       title: t('equipment.equipmentType'),
       dataIndex: 'equipmentKnotTypeDevice',
       key: 'equipmentKnotTypeDevice',
-      render: (value: string) => <div>{value ? value : '-'}</div>,
+      width: 140,
+      render: (value: string) => <div>{value ? value : '—'}</div>,
     },
     {
       title: t('equipment.knot'),
       dataIndex: 'equipmentKnot',
       key: 'equipmentKnot',
-      render: (value: string) => <div>{value ? value : '-'}</div>,
+      width: 120,
+      render: (value: string) => <div>{value ? value : '—'}</div>,
     },
     {
       title: t('equipment.problem'),
       dataIndex: 'incidentName',
       key: 'incidentName',
-      render: (value: string) => <div>{value ? value : '-'}</div>,
+      width: 160,
+      render: (value: string) => <div>{value ? value : '—'}</div>,
     },
     {
       title: t('equipment.cause'),
       dataIndex: 'incidentReason',
       key: 'incidentReason',
-      render: (value: string) => <div>{value ? value : '-'}</div>,
+      width: 140,
+      render: (value: string) => <div>{value ? value : '—'}</div>,
     },
     {
       title: t('equipment.measures'),
       dataIndex: 'incidentSolution',
       key: 'incidentSolution',
-      render: (value: string) => <div>{value ? value : '-'}</div>,
+      width: 160,
+      render: (value: string) => <div>{value ? value : '—'}</div>,
     },
     {
       title: t('equipment.time'),
       dataIndex: 'repair',
       key: 'repair',
+      width: 130,
+      render: (value: string | number | null | undefined) =>
+        value == null || value === '' ? '—' : value,
     },
     {
       title: t('equipment.simple'),
       dataIndex: 'downtime',
       key: 'downtime',
+      width: 100,
+      render: (value: string | number | null | undefined) =>
+        value == null || value === '' ? '—' : value,
     },
     {
       title: t('equipment.comment'),
       dataIndex: 'comment',
       key: 'comment',
+      minWidth: 250,
+      width: 100,
+      render: (value: string) => value || '—',
     },
     {
       title: t('equipment.program'),
       dataIndex: 'programName',
       key: 'programName',
+      width: 130,
     },
     {
       title: t('equipment.status'),
       dataIndex: 'status',
       key: 'status',
+      width: 120,
       render: (value: string) => {
         if (!value) return '—';
         const status = value as EIncidentStatus;
@@ -524,6 +557,7 @@ const EquipmentFailure: React.FC = () => {
       title: '',
       dataIndex: 'actions',
       key: 'actions',
+      width: 60,
       render: (_: unknown, record: { id: number }) => (
         <Tooltip title="Редактировать">
           <Button
@@ -543,7 +577,13 @@ const EquipmentFailure: React.FC = () => {
     setCheckedList,
     options: columnOptions,
     visibleColumns,
-  } = useColumnSelector(columnsEquipmentFailure, 'equipment-failure-columns');
+  } = useColumnSelector(
+    columnsEquipmentFailure.map(column => ({
+      ...column,
+      onHeaderCell: wrapHeaderCell,
+    })),
+    'equipment-failure-columns'
+  );
 
   return (
     <>
@@ -578,6 +618,16 @@ const EquipmentFailure: React.FC = () => {
         count={incidents.length}
         display={['city', 'pos', 'dateTime', 'reset', 'count']}
       />
+      {incidents.length > 0 ? (
+        <div className="mt-8">
+          <IncidentCharts
+            incidents={incidents}
+            dateStart={dateStart}
+            dateEnd={dateEnd}
+            loading={incidentLoading}
+          />
+        </div>
+      ) : null}
       <div className="mt-8">
         <ColumnSelector
           checkedList={checkedList}

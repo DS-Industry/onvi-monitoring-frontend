@@ -37,7 +37,7 @@ const NewsDetail: React.FC = () => {
   const backButton = (
     <button
       type="button"
-      onClick={() => navigate('/?tab=news')}
+      onClick={() => navigate('/news')}
       className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-primary02 bg-white"
       aria-label={t('login.back')}
     >

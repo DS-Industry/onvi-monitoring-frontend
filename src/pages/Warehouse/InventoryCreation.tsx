@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { formatPaginationTotal } from '@/utils/paginationTotal';
 import Input from '@/components/ui/Input/Input';
 import { renderRequiredMark } from '@/components/ui/renderRequiredMark';
 import DropdownInput from '@/components/ui/Input/DropdownInput';
@@ -483,7 +484,7 @@ const InventoryCreation: React.FC = () => {
             showSizeChanger: true,
             pageSizeOptions: ALL_PAGE_SIZES,
             showTotal: (total, range) =>
-              `${range[0]}-${range[1]} of ${total} items`,
+              formatPaginationTotal(t, total, range, 'positions'),
             onChange: (page, size) => {
               updateSearchParams(searchParams, setSearchParams, {
                 page: String(page),

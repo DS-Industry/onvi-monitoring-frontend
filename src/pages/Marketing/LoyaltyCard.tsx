@@ -47,11 +47,17 @@ const LoyaltyCard: React.FC<LoyaltyCardProps> = ({
       label: string;
     }
   > = {
-    [t('tables.ACTIVE')]: {
+    [t('marketingLoyalty.statuses.ACTIVE')]: {
       color: 'green',
       iconBg: '#2F80ED',
       icon: <GiftOutlined style={{ color: 'white', fontSize: 24 }} />,
-      label: t('tables.ACTIVE'),
+      label: t('marketingLoyalty.statuses.ACTIVE'),
+    },
+    ACTIVE: {
+      color: 'green',
+      iconBg: '#2F80ED',
+      icon: <GiftOutlined style={{ color: 'white', fontSize: 24 }} />,
+      label: t('marketingLoyalty.statuses.ACTIVE'),
     },
     [t('tables.PAUSE')]: {
       color: 'orange',

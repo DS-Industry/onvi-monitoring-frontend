@@ -101,10 +101,10 @@ const FilterTechTasks: React.FC<FilterTechTasksProps> = ({
   })) || [];
 
   const statusOptions = [
-    { label: t('tables.ACTIVE'), value: StatusTechTask.ACTIVE },
-    { label: t('tables.FINISHED'), value: StatusTechTask.FINISHED },
-    { label: t('tables.OVERDUE'), value: StatusTechTask.OVERDUE },
-    { label: t('tables.RETURNED'), value: StatusTechTask.RETURNED },
+    { label: t('techTasks.statuses.ACTIVE'), value: StatusTechTask.ACTIVE },
+    { label: t('techTasks.statuses.FINISHED'), value: StatusTechTask.FINISHED },
+    { label: t('techTasks.statuses.OVERDUE'), value: StatusTechTask.OVERDUE },
+    { label: t('techTasks.statuses.RETURNED'), value: StatusTechTask.RETURNED },
   ];
 
   const [filters, setFilters] = useState<FilterValues>(() => {

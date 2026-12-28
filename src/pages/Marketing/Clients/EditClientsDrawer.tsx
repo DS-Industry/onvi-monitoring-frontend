@@ -323,7 +323,7 @@ const EditClientsDrawer: React.FC<ClientDrawerProps> = ({
                 rules={{
                   required: t('validation.phoneRequired'),
                   pattern: {
-                    value: /^\+?7\d{10}$/,
+                    value: clientId ? /^\+?7\d{10}$/ : /^\+7(9\d{9})$/,
                     message: t('validation.phoneValidFormat'),
                   },
                 }}

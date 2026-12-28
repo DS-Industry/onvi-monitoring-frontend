@@ -6,6 +6,6 @@ export const STATUS_COLORS: Record<EIncidentStatus, string> = {
 };
 
 export const STATUS_LABELS: Record<EIncidentStatus, string> = {
-  [EIncidentStatus.NEW]: 'Новый',
-  [EIncidentStatus.RESOLVED]: 'Решён',
+  [EIncidentStatus.NEW]: 'Новая',
+  [EIncidentStatus.RESOLVED]: 'Исправлена',
 };

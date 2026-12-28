@@ -26,7 +26,7 @@ import { UpOutlined, DownOutlined, ArrowLeftOutlined } from '@ant-design/icons';
 import { useToast } from '@/components/context/useContext';
 import CashCollectionDeviceTypeTable from '@/pages/Finance/CashCollectionDeviceTypeTable';
 import CollectionDeviceTable from '@/pages/Finance/CollectionDeviceTable';
-import { formatNumber } from '@/utils/tableUnits';
+import { formatNumber, getShortageToneClass } from '@/utils/tableUnits';
 import { updateSearchParams } from '@/utils/searchParamsUtils';
 import { useUser } from '@/hooks/useUserStore';
 
@@ -606,8 +606,10 @@ const CollectionCreation: React.FC = () => {
                 } ₽`}</Descriptions.Item>
             )}
 
-            <Descriptions.Item label={t('finance.short')}>{`${formatNumber(collectionData.shortage) || '00'
-              } ₽`}</Descriptions.Item>
+            <Descriptions.Item label={t('finance.short')}>
+              <span className={getShortageToneClass(collectionData.shortage)}>{`${formatNumber(collectionData.shortage) || '00'
+              } ₽`}</span>
+            </Descriptions.Item>
             <Descriptions.Item label={t('marketing.avg')}>{`${collectionData.averageCheck
               ? formatNumber(collectionData.averageCheck)
               : '0'

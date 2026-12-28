@@ -9,7 +9,10 @@ import { getPlanFactMonthlyByPos, updatePosMonthlyPlan } from '@/services/api/po
 import { Button, InputNumber, Table } from 'antd';
 import ColumnSelector from '@/components/ui/Table/ColumnSelector';
 import GeneralFilters from '@/components/ui/Filter/GeneralFilters';
+import BackToStation from './components/BackToStation';
 import { useToast } from '@/hooks/useToast';
+import { usePermissions } from '@/hooks/useAuthStore';
+import hasPermission from '@/permissions/hasPermission';
 
 import { useColumnSelector } from '@/hooks/useTableColumnSelector';
 import { getCurrencyRender } from '@/utils/tableUnits';
@@ -41,6 +44,11 @@ const PlanAct: React.FC = () => {
   const { t } = useTranslation();
   const [searchParams] = useSearchParams();
   const { showToast } = useToast();
+  const userPermissions = usePermissions();
+  const canUpdatePlan = hasPermission(
+    [{ action: 'update', subject: 'Pos' }],
+    userPermissions
+  );
   const [editedPlans, setEditedPlans] = useState<Record<string, number>>({});
   const [savingMonth, setSavingMonth] = useState<string | null>(null);
 
@@ -156,6 +164,10 @@ const PlanAct: React.FC = () => {
       dataIndex: 'plan',
       key: 'plan',
       render: (_value, record) => {
+        if (!canUpdatePlan) {
+          return currencyRender(record.plan);
+        }
+
         const editedValue = editedPlans[record.monthDate] ?? 0;
         const isChanged = editedValue !== record.plan;
         const isSaving = savingMonth === record.monthDate;
@@ -242,6 +254,7 @@ const PlanAct: React.FC = () => {
 
   return (
     <>
+      <BackToStation />
       <div className="ml-12 md:ml-0 flex items-center space-x-2 mb-5">
         <span className="text-xl sm:text-3xl font-normal text-text01">
           {t('routes.planAct')}

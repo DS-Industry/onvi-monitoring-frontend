@@ -1,11 +1,11 @@
-import React, { useMemo, useCallback, useState } from 'react';
+import React, { useMemo, useCallback, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useUser } from '@/hooks/useUserStore';
 import { updateSearchParams } from '@/utils/searchParamsUtils';
 import useSWR from 'swr';
 
-import { Button, Table } from 'antd';
+import { Button, Popover, Table } from 'antd';
 import CorporateClientFilters from '@/components/ui/Filter/CorporateClientFilters';
 import { PlusOutlined } from '@ant-design/icons';
 
@@ -25,6 +25,37 @@ import CorporateClientDrawer from './CorporateClientDrawer';
 import { getStatusTagRender } from '@/utils/tableUnits';
 import { Can } from '@/permissions/Can';
 import useAuthStore from '@/config/store/authSlice';
+
+const ADDRESS_COLUMN_WIDTH = 240;
+
+const AddressCell: React.FC<{ address: string }> = ({ address }) => {
+  const textRef = useRef<HTMLSpanElement>(null);
+  const [open, setOpen] = useState(false);
+
+  const isTruncated = () => {
+    const element = textRef.current;
+    return !!element && element.scrollWidth > element.clientWidth;
+  };
+
+  return (
+    <Popover
+      trigger="hover"
+      placement="bottomLeft"
+      mouseEnterDelay={0.15}
+      open={open}
+      onOpenChange={nextOpen => setOpen(nextOpen && isTruncated())}
+      content={<div className="max-w-xs text-sm text-text01">{address}</div>}
+    >
+      <span
+        ref={textRef}
+        className="block w-full min-w-0 truncate"
+        style={{ maxWidth: ADDRESS_COLUMN_WIDTH }}
+      >
+        {address}
+      </span>
+    </Popover>
+  );
+};
 
 const CorporateClients: React.FC = () => {
   const { t } = useTranslation();
@@ -114,40 +145,52 @@ const CorporateClients: React.FC = () => {
         title: t('corporateClients.name'),
         dataIndex: 'name',
         key: 'name',
-        render: (text: string, record: CorporateClientResponse) => (
-          <Link
-            to={{
-              pathname: '/marketing/corporate-clients/profile',
-              search: `?clientId=${record.id}`,
-            }}
-            className="text-blue-500 hover:text-blue-700 font-semibold"
-          >
-            {text}
-          </Link>
-        ),
+        render: (text: string, record: CorporateClientResponse) =>
+          text ? (
+            <Link
+              to={{
+                pathname: '/marketing/corporate-clients/profile',
+                search: `?clientId=${record.id}`,
+              }}
+              className="text-blue-500 hover:text-blue-700 font-semibold"
+            >
+              {text}
+            </Link>
+          ) : (
+            '—'
+          ),
       },
       {
         title: t('corporateClients.inn'),
         dataIndex: 'inn',
         key: 'inn',
+        render: (value: string) => value || '—',
       },
       {
         title: t('corporateClients.address'),
         dataIndex: 'address',
         key: 'address',
-        ellipsis: true,
+        width: ADDRESS_COLUMN_WIDTH,
+        onCell: () => ({
+          style: { maxWidth: ADDRESS_COLUMN_WIDTH, overflow: 'hidden' },
+        }),
+        onHeaderCell: () => ({
+          style: { maxWidth: ADDRESS_COLUMN_WIDTH },
+        }),
+        render: (value: string) => <AddressCell address={value || '—'} />,
       },
       {
         title: t('corporateClients.ownerPhone'),
         dataIndex: 'ownerPhone',
         key: 'ownerPhone',
+        render: (value: string) => value || '—',
       },
       {
         title: t('corporateClients.dateRegistered'),
         dataIndex: 'dateRegistered',
         key: 'dateRegistered',
         render: (date: string) => {
-          if (!date) return '-';
+          if (!date) return '—';
           return new Date(date).toLocaleDateString();
         },
       },
@@ -162,17 +205,21 @@ const CorporateClients: React.FC = () => {
         key: 'actions',
         render: (_: any, record: CorporateClientResponse) => (
           <Can requiredPermissions={[{ action: 'delete', subject: 'LTYProgram' }]} userPermissions={userPermissions}>
-            {allowed => allowed && (
-              <Button
-                type="link"
-                onClick={() => {
-                  setSelectedClient(record);
-                  setDrawerOpen(true);
-                }}
-              >
-                {t('actions.edit')}
-              </Button>
-            )}
+            {allowed =>
+              allowed ? (
+                <Button
+                  type="link"
+                  onClick={() => {
+                    setSelectedClient(record);
+                    setDrawerOpen(true);
+                  }}
+                >
+                  {t('actions.edit')}
+                </Button>
+              ) : (
+                '—'
+              )
+            }
           </Can>
         ),
       }

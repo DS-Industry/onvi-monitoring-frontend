@@ -92,22 +92,17 @@ const ConsumptionRate: React.FC = () => {
   const [tableData, setTableData] = useState(consumptionRateData);
 
   useEffect(() => {
+    if (!posId) {
+      setTableData(undefined);
+      return;
+    }
     if (consumptionRateData) {
       const sortedData = [...consumptionRateData].sort((a, b) =>
         a.programTypeName.localeCompare(b.programTypeName)
       );
       setTableData(sortedData);
     }
-  }, [consumptionRateData]);
-
-  useEffect(() => {
-    if (consumptionRateData) {
-      const sortedData = [...consumptionRateData].sort((a, b) =>
-        a.programTypeName.localeCompare(b.programTypeName)
-      );
-      setTableData(sortedData); // Update state with sorted data
-    }
-  }, [consumptionRateData]);
+  }, [consumptionRateData, posId]);
 
   const handleTableChange = (
     id: number,
@@ -219,13 +214,14 @@ const ConsumptionRate: React.FC = () => {
           </label>
           <Select
             showSearch
-            allowClear={false}
+            allowClear
             className="w-full"
             placeholder={t('filters.city.placeholder')}
             value={getParam(searchParams, 'city', '') || null}
             onChange={(value: string | undefined) => {
               updateSearchParamsPersisted(searchParams, setSearchParams, {
                 city: value,
+                posId: undefined,
                 page: DEFAULT_PAGE,
               });
             }}
@@ -245,8 +241,8 @@ const ConsumptionRate: React.FC = () => {
           </label>
           <Select
             showSearch
-            allowClear={false}
-            placeholder={t('chemical.select')}
+            allowClear
+            placeholder={t('filters.pos.placeholder')}
             value={getParam(searchParams, 'posId') || null}
             onChange={(value: string | undefined) => {
               updateSearchParamsPersisted(searchParams, setSearchParams, {

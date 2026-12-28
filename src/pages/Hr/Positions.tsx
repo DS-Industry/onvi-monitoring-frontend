@@ -174,6 +174,7 @@ const Positions: React.FC = () => {
       dataIndex: 'name',
       key: 'name',
       width: '35%',
+      render: (text: string) => text || '—',
     },
     {
       title: t('warehouse.desc'),
@@ -191,7 +192,7 @@ const Positions: React.FC = () => {
             />
           );
         }
-        return text || '-';
+        return text || '—';
       },
     },
   ];

@@ -8,7 +8,11 @@ import { DEFAULT_PAGE } from '@/utils/constants';
 import { useUser } from '@/hooks/useUserStore';
 import { getWorkerManager } from '@/services/api/finance';
 
-const EmployeeFilter: React.FC = () => {
+type EmployeeFilterProps = {
+  allowClear?: boolean;
+};
+
+const EmployeeFilter: React.FC<EmployeeFilterProps> = ({ allowClear = true }) => {
   const { t } = useTranslation();
   const [searchParams, setSearchParams] = useSearchParams();
   const user = useUser();
@@ -24,9 +28,9 @@ const EmployeeFilter: React.FC = () => {
     }
   );
 
-  const handleChange = (val: string) => {
+  const handleChange = (val: string | undefined) => {
     updateSearchParams(searchParams, setSearchParams, {
-      userId: val === '*' ? undefined : val,
+      userId: !val || val === '*' ? undefined : val,
       page: DEFAULT_PAGE,
     });
   };
@@ -46,7 +50,7 @@ const EmployeeFilter: React.FC = () => {
       </label>
       <Select
         showSearch
-        allowClear={false}
+        allowClear={allowClear}
         placeholder={t('filters.employee.placeholder')}
         value={getParam(searchParams, "userId")}
         onChange={handleChange}
