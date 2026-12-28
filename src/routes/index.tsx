@@ -108,7 +108,6 @@ const SaleDocumentCreate = React.lazy(
   () => import('@/pages/Finance/SaleDocument/SaleDocumentCreate.tsx')
 );
 const DocumentView = React.lazy(() => import('@/pages/Warehouse/DocumentView'));
-const Clients = React.lazy(() => import('@/pages/Marketing/Clients'));
 const CorporateClients = React.lazy(
   () => import('@/pages/Marketing/CorporateClients')
 );
@@ -1064,16 +1063,6 @@ const routes: RouteItem[] = [
     icon: LoyaltyIcon,
     subNavHeading: '',
     subNav: [
-      {
-        name: 'clients',
-        isVisible: true,
-        path: '/marketing/clients',
-        component: Clients,
-        permissions: [{ action: 'read', subject: 'LTYProgram' }],
-        isSidebar: true,
-        subNav: [],
-        subMenu: false,
-      },
       {
         name: 'corporateClients',
         isVisible: true,
