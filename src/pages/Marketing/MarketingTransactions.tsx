@@ -1,7 +1,7 @@
 import React, { useState, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Select, Table, Input, Tag, Button, Popconfirm } from 'antd';
-import type { ColumnsType } from 'antd/es/table';
+import type { ColumnsType, TableProps } from 'antd/es/table';
 import useSWR from 'swr';
 import { getLoyaltyPrograms, getLoyaltyProgramOrders, updateOrderStatus, SignOper, OrderItem, OrderStatus } from '@/services/api/marketing';
 import { useUser } from '@/hooks/useUserStore';
@@ -50,6 +50,11 @@ const MarketingTransactions: React.FC = () => {
   const posId = Number(searchParams.get('posId')) || undefined;
   const orderStatusParam = searchParams.get('orderStatus');
   const effectiveOrderStatus = orderStatusParam === 'ALL' ? undefined : orderStatusParam || undefined;
+  const sortOrderParam = searchParams.get('sortOrder');
+  const sortOrder =
+    sortOrderParam === 'asc' || sortOrderParam === 'desc'
+      ? sortOrderParam
+      : undefined;
 
   const dateRender = getDateRender();
   const currencyRender = getCurrencyRender();
@@ -106,6 +111,7 @@ const MarketingTransactions: React.FC = () => {
       searchParams.get('search'),
       posId,
       effectiveOrderStatus,
+      sortOrder,
     ] : null,
     () => getLoyaltyProgramOrders(
       selectedLoyaltyProgram!,
@@ -115,6 +121,7 @@ const MarketingTransactions: React.FC = () => {
         search: searchParams.get('search') || undefined,
         posId,
         orderStatus: effectiveOrderStatus,
+        ...(sortOrder ? { sortOrder } : {}),
       }
     ),
     {
@@ -133,6 +140,7 @@ const MarketingTransactions: React.FC = () => {
       page: String(DEFAULT_PAGE),
       search: undefined,
       orderStatus: undefined,
+      sortOrder: undefined,
     });
   };
 
@@ -140,6 +148,35 @@ const MarketingTransactions: React.FC = () => {
     updateSearchParams(searchParams, setSearchParams, {
       page: String(page),
       size: String(size),
+    });
+    setExpandedRowKeys([]);
+  };
+
+  const handleTableChange: TableProps<OrderItem>['onChange'] = (
+    _pagination,
+    _filters,
+    sorter,
+    extra
+  ) => {
+    if (extra.action !== 'sort') {
+      return;
+    }
+
+    const currentSorter = Array.isArray(sorter) ? sorter[0] : sorter;
+    const nextSortOrder =
+      currentSorter?.order === 'ascend'
+        ? 'asc'
+        : currentSorter?.order === 'descend'
+          ? 'desc'
+          : undefined;
+
+    if (nextSortOrder === sortOrder) {
+      return;
+    }
+
+    updateSearchParams(searchParams, setSearchParams, {
+      sortOrder: nextSortOrder,
+      page: String(DEFAULT_PAGE),
     });
     setExpandedRowKeys([]);
   };
@@ -287,6 +324,10 @@ const MarketingTransactions: React.FC = () => {
       dataIndex: 'orderData',
       key: 'orderData',
       width: 140,
+      sorter: true,
+      sortOrder:
+        sortOrder === 'asc' ? 'ascend' : sortOrder === 'desc' ? 'descend' : null,
+      sortDirections: ['descend', 'ascend'],
       render: getDateRender(),
     },
     {
@@ -509,12 +550,13 @@ const MarketingTransactions: React.FC = () => {
         </div>
 
         {user.organizationId && (
-          <div className="flex flex-col gap-1 md:flex-row md:items-center md:gap-0 mt-4 xs:mt-0">
-            <label className="block text-sm font-medium text-gray-700 mr-2">
+          <div className="mt-4 flex min-w-0 max-w-full flex-col gap-1 xs:mt-0 md:flex-row md:items-center md:gap-0">
+            <label className="block shrink-0 text-sm font-medium text-gray-700 mr-2">
               {t('marketing.loyaltyProgram')}
             </label>
             <Select
-              className="w-full truncate sm:w-64"
+              className="w-full min-w-64 max-w-full md:!w-max md:max-w-none [&_.ant-select-selection-item]:!flex-none [&_.ant-select-selection-item]:overflow-visible [&_.ant-select-selection-item]:whitespace-nowrap [&_.ant-select-selection-placeholder]:overflow-visible [&_.ant-select-selection-placeholder]:whitespace-nowrap"
+              popupMatchSelectWidth={false}
               placeholder={t('marketing.selectLoyaltyProgram')}
               value={selectedLoyaltyProgram}
               onChange={handleLoyaltyProgramChange}
@@ -587,6 +629,7 @@ const MarketingTransactions: React.FC = () => {
                 style: { cursor: 'pointer' },
               })}
               scroll={{ x: 'max-content' }}
+              onChange={handleTableChange}
               pagination={{
                 current: currentPage,
                 pageSize: pageSize,
