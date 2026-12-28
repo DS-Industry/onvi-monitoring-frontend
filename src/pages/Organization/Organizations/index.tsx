@@ -263,37 +263,48 @@ const Organization: React.FC = () => {
       title: t('table.columns.actions'),
       dataIndex: 'actions',
       key: 'actions',
-      render: (_: unknown, record: OrganizationType) => (
-        <div className="flex items-center">
-          {allowed &&
-            record.organizationStatus === t('organizations.statuses.ACTIVE') && (
-            <Tooltip title={t('actions.edit')}>
-              <Button
-                type="text"
-                icon={
-                  <EditOutlined className="text-blue-500 hover:text-blue-700" />
-                }
-                onClick={() => handleUpdate(record.id)}
-                style={{ height: '24px' }}
-              />
-            </Tooltip>
-          )}
-          {canUpdateOrg &&
-            record.organizationStatus !== t('organizations.statuses.DELETED') && (
-            <Tooltip title={t('fintablo.open')}>
-              <Button
-                type="text"
-                aria-label={t('fintablo.open')}
-                icon={
-                  <ApiOutlined className="text-blue-500 hover:text-blue-700" />
-                }
-                onClick={() => setFinTabloOrgId(record.id)}
-                style={{ height: '24px' }}
-              />
-            </Tooltip>
-          )}
-        </div>
-      ),
+      render: (_: unknown, record: OrganizationType) => {
+        const canEdit =
+          allowed &&
+          record.organizationStatus === t('organizations.statuses.ACTIVE');
+        const canOpenFinTablo =
+          canUpdateOrg &&
+          record.organizationStatus !== t('organizations.statuses.DELETED');
+
+        if (!canEdit && !canOpenFinTablo) {
+          return '—';
+        }
+
+        return (
+          <div className="flex items-center">
+            {canEdit && (
+              <Tooltip title={t('actions.edit')}>
+                <Button
+                  type="text"
+                  icon={
+                    <EditOutlined className="text-blue-500 hover:text-blue-700" />
+                  }
+                  onClick={() => handleUpdate(record.id)}
+                  style={{ height: '24px' }}
+                />
+              </Tooltip>
+            )}
+            {canOpenFinTablo && (
+              <Tooltip title={t('fintablo.open')}>
+                <Button
+                  type="text"
+                  aria-label={t('fintablo.open')}
+                  icon={
+                    <ApiOutlined className="text-blue-500 hover:text-blue-700" />
+                  }
+                  onClick={() => setFinTabloOrgId(record.id)}
+                  style={{ height: '24px' }}
+                />
+              </Tooltip>
+            )}
+          </div>
+        );
+      },
     });
   }
 

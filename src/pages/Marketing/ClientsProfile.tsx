@@ -116,7 +116,7 @@ const ClientsProfile: React.FC = () => {
       <div
         className="flex text-primary02 mb-5 cursor-pointer ml-12 md:ml-0 "
         onClick={() => {
-          navigate(fromOrders ? '/marketing/marketing-transactions' : '/marketing/clients');
+          navigate(fromOrders ? '/marketing/marketing-transactions' : '/marketing/cards');
         }}
       >
         <ArrowLeftOutlined />

@@ -260,7 +260,7 @@ const ManageInvoices: React.FC = () => {
       title: t('subscriptionRequests.corporateClientsFeature') || 'Corporate',
       dataIndex: 'corporateClientsFeature',
       key: 'corporateClientsFeature',
-      width: 120,
+      width: 180,
       render: (value: boolean) =>
         value ? t('common.yes') : t('common.no'),
     },

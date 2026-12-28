@@ -209,7 +209,7 @@ const SubscriptionRequests: React.FC = () => {
       title: t('subscriptionRequests.corporateClientsFeature'),
       dataIndex: 'corporateClientsFeature',
       key: 'corporateClientsFeature',
-      width: 120,
+      width: 180,
       render: (v: boolean) => (v ? t('constants.active') : t('constants.inactive')),
     },
     {
@@ -241,7 +241,7 @@ const SubscriptionRequests: React.FC = () => {
           );
 
         if (recordStatus === 'APPROVED') {
-          return null;
+          return '—';
         }
 
         if (recordStatus === 'PAYMENT_REQUESTED') {
@@ -304,7 +304,7 @@ const SubscriptionRequests: React.FC = () => {
           );
         }
 
-        return null
+        return '—';
       },
     },
   ];
@@ -369,7 +369,9 @@ const SubscriptionRequests: React.FC = () => {
         title: t('constants.actions'),
         key: 'actions',
         render: (_: unknown, pos: PosRequestResponseDto) =>
-          pos.status === 'APPROVED' ? null : (
+          pos.status === 'APPROVED' ? (
+            '—'
+          ) : (
             <Space size="small">
               <Button
                 type="primary"

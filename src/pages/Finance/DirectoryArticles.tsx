@@ -94,6 +94,7 @@ const DirectoryArticles: React.FC = () => {
       title: t('equipment.name'),
       dataIndex: 'name',
       key: 'name',
+      render: (value: string) => value || '—',
     },
     {
       title: t('finance.articleType'),
@@ -106,7 +107,7 @@ const DirectoryArticles: React.FC = () => {
       dataIndex: 'group',
       key: 'group',
       render: (value: ManagerPaperGroup | null) =>
-        value ? getPaperGroupLabel(value, key => t(key)) : '-',
+        value ? getPaperGroupLabel(value, key => t(key)) : '—',
     },
     {
       title: t('finance.paperTypeVisible'),
@@ -117,7 +118,7 @@ const DirectoryArticles: React.FC = () => {
     {
       key: 'actions',
       render: (_, record) =>
-        allowed && (
+        allowed ? (
           <Button
             type="text"
             icon={
@@ -126,6 +127,8 @@ const DirectoryArticles: React.FC = () => {
             onClick={() => handleUpdate(record.id)}
             style={{ height: '24px' }}
           />
+        ) : (
+          '—'
         ),
     },
   ];

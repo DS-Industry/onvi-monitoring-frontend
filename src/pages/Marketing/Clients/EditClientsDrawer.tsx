@@ -11,11 +11,7 @@ import {
   getClientById,
   updateClient,
 } from '@/services/api/marketing';
-import {
-  ContractType,
-  DEFAULT_PAGE,
-  DEFAULT_PAGE_SIZE,
-} from '@/utils/constants';
+import { ContractType } from '@/utils/constants';
 import {
   Button,
   DatePicker,
@@ -30,8 +26,7 @@ import dayjs from 'dayjs';
 import { debounce } from 'lodash';
 import React, { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useSearchParams } from 'react-router-dom';
-import useSWR, { mutate } from 'swr';
+import useSWR from 'swr';
 import useSWRMutation from 'swr/mutation';
 import { useForm, Controller, useWatch } from 'react-hook-form';
 import RequiredFieldsHint from '@/components/ui/RequiredFieldsHint';
@@ -89,14 +84,6 @@ const EditClientsDrawer: React.FC<ClientDrawerProps> = ({
     []
   );
 
-  const [searchParams] = useSearchParams();
-  const placementIdParam = searchParams.get('city') || undefined;
-  const typeParam =
-    (searchParams.get('contractType') as ContractType) || undefined;
-  const tagIdsParam = searchParams.get('tagIds') || undefined;
-  const phoneParam = searchParams.get('phone') || undefined;
-  const currentPage = Number(searchParams.get('page') || DEFAULT_PAGE);
-  const pageSize = Number(searchParams.get('size') || DEFAULT_PAGE_SIZE);
 
   const {
     control,
@@ -211,15 +198,6 @@ const EditClientsDrawer: React.FC<ClientDrawerProps> = ({
       if (result) {
         message.success(t('routes.savedSuccessfully'));
 
-        mutate([
-          'get-clients',
-          currentPage,
-          pageSize,
-          placementIdParam,
-          typeParam,
-          tagIdsParam,
-          phoneParam,
-        ]);
         reset(defaultValues);
         onClose();
       } else {

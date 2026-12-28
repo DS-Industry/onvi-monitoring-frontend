@@ -704,7 +704,7 @@ const Articles: React.FC = () => {
         value ? getPaperGroupLabel(value, key => t(key)) : '—',
     },
     {
-      title: t('warehouse.purpose'),
+      title: t('finance.objects'),
       dataIndex: 'posId',
       width: '10%',
       editable: true,

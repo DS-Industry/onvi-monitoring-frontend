@@ -122,19 +122,21 @@ const EngineHours: React.FC = () => {
       dataIndex: 'posName',
       key: 'posName',
       width: 140,
+      render: (value: string) => value || '—',
     },
     {
       title: t('equipment.device'),
       dataIndex: 'deviceName',
       key: 'deviceName',
       width: 120,
+      render: (value: string) => value || '—',
     },
     {
       title: t('equipment.pumpVersion'),
       dataIndex: 'pumpVersion',
       key: 'pumpVersion',
       width: 130,
-      render: (value: number, record: EngineHoursResponse) => {
+      render: (value: number | null, record: EngineHoursResponse) => {
         const isEditing = editingCell?.deviceId === record.deviceId && editingCell?.field === 'pumpVersion';
         return isEditing ? (
           <Select
@@ -152,7 +154,7 @@ const EngineHours: React.FC = () => {
             onClick={() => startEditing(record, 'pumpVersion')}
             style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', cursor: 'pointer' }}
           >
-            <Text>{value ?? '-'}</Text>
+            <Text>{value ?? '—'}</Text>
             <EditOutlined style={{ color: '#1890ff', fontSize: 14 }} />
           </div>
         );
@@ -180,7 +182,7 @@ const EngineHours: React.FC = () => {
             onClick={() => startEditing(record, 'oilLimit')}
             style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', cursor: 'pointer' }}
           >
-            <Text>{value ?? '-'}</Text>
+            <Text>{value ?? '—'}</Text>
             <EditOutlined style={{ color: '#1890ff', fontSize: 14 }} />
           </div>
         );
@@ -239,7 +241,7 @@ const EngineHours: React.FC = () => {
             onClick={() => startEditing(record, 'lastOilChangeDate')}
             style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', cursor: 'pointer' }}
           >
-            <Text>{value ? dayjs(value).format('DD.MM.YYYY HH:mm') : '-'}</Text>
+            <Text>{value ? dayjs(value).format('DD.MM.YYYY HH:mm') : '—'}</Text>
             <EditOutlined style={{ color: '#1890ff', fontSize: 14 }} />
           </div>
         );
@@ -266,7 +268,7 @@ const EngineHours: React.FC = () => {
             onClick={() => startEditing(record, 'lastPumpChangeDate')}
             style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', cursor: 'pointer' }}
           >
-            <Text>{value ? dayjs(value).format('DD.MM.YYYY HH:mm') : '-'}</Text>
+            <Text>{value ? dayjs(value).format('DD.MM.YYYY HH:mm') : '—'}</Text>
             <EditOutlined style={{ color: '#1890ff', fontSize: 14 }} />
           </div>
         );
