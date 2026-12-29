@@ -1,6 +1,6 @@
 import React from 'react';
 import useSWR from 'swr';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import dayjs from 'dayjs';
 import { Alert } from 'antd';
@@ -51,9 +51,15 @@ const LoyaltyTab: React.FC<LoyaltyTabProps> = ({
   const [searchParams, setSearchParams] = useSearchParams();
   const mode = (searchParams.get('loyaltyMode') as LoyaltyMode) || 'this';
   const dateRange = { dateStart, dateEnd };
+  const userPermissions = usePermissions();
   const canReadCampaigns = hasPermission(
     [{ action: 'read', subject: 'LTYProgram' }],
-    usePermissions()
+    userPermissions
+  );
+  // The campaign page itself requires the update permission.
+  const canOpenCampaign = hasPermission(
+    [{ action: 'update', subject: 'LTYProgram' }],
+    userPermissions
   );
 
   const setMode = (next: LoyaltyMode) => {
@@ -136,7 +142,7 @@ const LoyaltyTab: React.FC<LoyaltyTabProps> = ({
             {t('posOverview.compareAll')}
           </button>
         </div>
-        <span className="text-sm text-primary02 pb-2 opacity-50 cursor-default">
+        <span className="hidden sm:inline text-sm text-primary02 pb-2 opacity-50 cursor-default">
           {t('posOverview.goToFullTable')}
         </span>
       </div>
@@ -225,9 +231,18 @@ const LoyaltyTab: React.FC<LoyaltyTabProps> = ({
                       key={campaign.id}
                       className="flex flex-wrap items-center justify-between gap-2 py-3 text-sm"
                     >
-                      <span className="font-medium text-text01">
-                        {campaign.name}
-                      </span>
+                      {canOpenCampaign ? (
+                        <Link
+                          to={`/marketing/campaign/${campaign.id}`}
+                          className="font-medium text-primary02 hover:underline"
+                        >
+                          {campaign.name}
+                        </Link>
+                      ) : (
+                        <span className="font-medium text-text01">
+                          {campaign.name}
+                        </span>
+                      )}
                       <span className="text-text02">
                         {dayjs(campaign.launchDate).format('DD.MM.YYYY')} –{' '}
                         {campaign.endDate

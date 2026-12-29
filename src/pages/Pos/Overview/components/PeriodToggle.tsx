@@ -86,14 +86,14 @@ const PeriodToggle: React.FC = () => {
   ];
 
   const pillClass = (active: boolean) =>
-    `!h-9 !px-4 !text-sm !rounded-full !border-0 shadow-none ${
+    `!h-9 !px-2 sm:!px-4 !text-xs sm:!text-sm !rounded-full !border-0 shadow-none ${
       active
         ? '!bg-primary02 !text-white'
         : '!bg-background03 !text-text01 hover:!bg-opacity01'
     }`;
 
   return (
-    <div className="flex flex-wrap items-center gap-2">
+    <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
       {durations.map(item => (
         <Button
           key={item.value}

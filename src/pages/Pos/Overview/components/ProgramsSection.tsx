@@ -11,10 +11,6 @@ import {
   ProgramDetail,
   TurningType,
 } from '@/services/api/pos';
-import {
-  getStationDevices,
-  OverviewDeviceItem,
-} from '@/services/api/pos/overview';
 import { formatNumber, getCurrencyRender } from '@/utils/tableUnits';
 import { formatSecondsToTime } from '@/utils/timeFormatter';
 import { updateSearchParams } from '@/utils/searchParamsUtils';
@@ -62,7 +58,11 @@ const ProgramsSection: React.FC<ProgramsSectionProps> = ({
   }
 
   return (
-    <SelfServiceDevicesList posId={posId} dateStart={dateStart} dateEnd={dateEnd} />
+    <SelfServicePrograms
+      posId={posId}
+      dateStart={dateStart}
+      dateEnd={dateEnd}
+    />
   );
 };
 
@@ -306,13 +306,13 @@ const RobotProgramsTable: React.FC<RobotProgramsTableProps> = ({
   );
 };
 
-type SelfServiceDevicesListProps = {
+type SelfServiceProgramsProps = {
   posId: number;
   dateStart: string;
   dateEnd: string;
 };
 
-const SelfServiceDevicesList: React.FC<SelfServiceDevicesListProps> = ({
+const SelfServicePrograms: React.FC<SelfServiceProgramsProps> = ({
   posId,
   dateStart,
   dateEnd,
@@ -332,16 +332,10 @@ const SelfServiceDevicesList: React.FC<SelfServiceDevicesListProps> = ({
     return `/station/programs?${params.toString()}`;
   }, [dateStart, dateEnd, posId, stationHref]);
 
-  const { data, isLoading, error } = useSWR(
-    ['pos-overview-devices', posId],
-    () => getStationDevices(posId),
-    { shouldRetryOnError: false, revalidateOnFocus: false }
-  );
-
   const {
     data: programs,
-    isLoading: programsLoading,
-    error: programsError,
+    isLoading,
+    error,
   } = useSWR(
     ['pos-overview-self-service-programs', posId, dateStart, dateEnd],
     () =>
@@ -354,11 +348,9 @@ const SelfServiceDevicesList: React.FC<SelfServiceDevicesListProps> = ({
   );
   const programDevices = useMemo(() => programs ?? [], [programs]);
 
-  const items = useMemo(() => data?.items ?? [], [data]);
-
   return (
     <div>
-      {error || programsError ? (
+      {error ? (
         <Alert
           type="error"
           showIcon
@@ -367,68 +359,18 @@ const SelfServiceDevicesList: React.FC<SelfServiceDevicesListProps> = ({
         />
       ) : null}
 
-      <Spin spinning={programsLoading}>
+      <Spin spinning={isLoading}>
         <ProgramLoadCharts
           devices={programDevices}
           isRobot={false}
-          loading={programsLoading}
+          loading={isLoading}
+          tableLink={
+            <Link to={fullTableHref} className="text-sm text-primary02">
+              {t('posOverview.goToProgramDevices')}
+            </Link>
+          }
         />
       </Spin>
-
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <div className="text-base font-semibold text-text01">
-          {t('posOverview.programDevices')}
-          {data?.totalCount != null ? ` (${data.totalCount})` : ''}
-        </div>
-        <Link to={fullTableHref} className="text-sm text-primary02">
-          {t('posOverview.goToFullTable')}
-        </Link>
-      </div>
-
-      <div className="bg-white rounded-xl shadow-sm p-5">
-        <div className="mb-3 flex items-center justify-between text-xs font-medium uppercase tracking-wide text-text02">
-          <span>{t('posOverview.devices')}</span>
-          <span>{t('posOverview.statusLabel')}</span>
-        </div>
-
-        <Spin spinning={isLoading}>
-          {!items.length && !isLoading ? (
-            <Empty description={t('table.noData')} />
-          ) : (
-            <ul className="m-0 p-0 list-none divide-y divide-borderFill">
-              {items.map((device: OverviewDeviceItem) => {
-                const active = device.status === 'ACTIVE';
-                return (
-                  <li
-                    key={device.id}
-                    className="flex items-center justify-between gap-3 py-3.5"
-                  >
-                    <span className="text-sm text-primary02 text-left">
-                      {device.name}
-                    </span>
-                    <span
-                      className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium ${
-                        active
-                          ? 'bg-[#E6F7EF] text-successFill'
-                          : 'bg-background05 text-text02'
-                      }`}
-                    >
-                      <span
-                        className={`inline-block h-1.5 w-1.5 rounded-full ${
-                          active ? 'bg-successFill' : 'bg-text02'
-                        }`}
-                      />
-                      {active
-                        ? t('posOverview.deviceActive')
-                        : t('posOverview.deviceInactive')}
-                    </span>
-                  </li>
-                );
-              })}
-            </ul>
-          )}
-        </Spin>
-      </div>
     </div>
   );
 };
