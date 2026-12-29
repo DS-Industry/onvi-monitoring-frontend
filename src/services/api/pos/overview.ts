@@ -194,17 +194,6 @@ export type PlanFactProgressResponse = {
   periodLabel: string;
 };
 
-export type OverviewDeviceItem = {
-  id: number;
-  name: string;
-  status: string;
-};
-
-export type OverviewDevicesResponse = {
-  items: OverviewDeviceItem[];
-  totalCount: number;
-};
-
 export type CleaningSummaryResponse = {
   programsCount: number;
   totalCleaningMinutes: number;
@@ -385,15 +374,6 @@ export async function getStationPlanFactProgress(
   const response: AxiosResponse<PlanFactProgressResponse> = await api.get(
     `${BASE}/${posId}/plan-fact/progress`,
     { params: serializeDateRange(params) }
-  );
-  return response.data;
-}
-
-export async function getStationDevices(
-  posId: number
-): Promise<OverviewDevicesResponse> {
-  const response: AxiosResponse<OverviewDevicesResponse> = await api.get(
-    `${BASE}/${posId}/devices`
   );
   return response.data;
 }

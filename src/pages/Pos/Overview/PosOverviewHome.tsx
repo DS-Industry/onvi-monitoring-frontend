@@ -85,16 +85,14 @@ const PosOverviewHome: React.FC = () => {
 
   return (
     <div className="px-2 md:px-0">
-      <div className="mb-5 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-        <h1 className="ml-12 md:ml-0 text-xl sm:text-3xl font-semibold text-text01 m-0">
+      <div className="mb-5 grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-3 lg:flex">
+        <h1 className="m-0 ml-12 md:ml-0 lg:mr-auto flex h-10 items-center text-xl sm:text-3xl font-semibold text-text01">
           {t('posOverview.networkTitle')}
         </h1>
-        <div className="flex flex-wrap items-center gap-4">
-          <Link to="/news" className="text-primary02">
-            {t('news.pageTitle')}
-          </Link>
-          <OrganizationSwitcher />
-        </div>
+        <Link to="/news" className="text-primary02">
+          {t('news.pageTitle')}
+        </Link>
+        <OrganizationSwitcher className="col-span-2" />
       </div>
       {renderContent()}
     </div>

@@ -24,7 +24,7 @@ const CurrencyConverterBar: React.FC<CurrencyConverterBarProps> = ({
   } = conversion;
 
   return (
-    <div className={`grid grid-cols-1 gap-3 md:grid-cols-3 ${className}`}>
+    <div className={`grid grid-cols-[96px_minmax(0,1fr)] gap-3 md:grid-cols-3 ${className}`}>
       <div>
         <label className="mb-1 block text-sm font-medium text-gray-700">
           {t('deposit.columns.currency')}
@@ -64,7 +64,12 @@ const CurrencyConverterBar: React.FC<CurrencyConverterBarProps> = ({
           }}
         />
       </div>
-      <div>
+      {/* Without a target currency the rate is disabled, so phones skip it. */}
+      <div
+        className={
+          targetCurrencyId ? 'col-span-2 md:col-span-1' : 'hidden md:block'
+        }
+      >
         <label className="mb-1 block text-sm font-medium text-gray-700">
           {t('deposit.converter.rate')}
         </label>
