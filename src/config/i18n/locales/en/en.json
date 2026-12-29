@@ -336,6 +336,11 @@
       "ACTIVE": "ACTIVE",
       "DELETED": "DELETED"
     },
+    "requestStatuses": {
+      "VERIFICATE": "Under review",
+      "ACTIVE": "Active",
+      "BLOCKED": "Blocked"
+    },
     "type": "Type",
     "createdAt": "Created at",
     "ownerId": "Owner ID",

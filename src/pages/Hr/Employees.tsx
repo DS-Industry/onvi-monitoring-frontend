@@ -186,9 +186,6 @@ const Employees: React.FC = () => {
       ...item.props,
       placement: cities.find(city => city.value === item.props.placementId)
         ?.name,
-      organization: organizations.find(
-        org => org.value === item.props.organizationId
-      )?.name,
       position: positions.find(pos => pos.value === item.props.hrPositionId)
         ?.name,
     })) || [];
@@ -354,12 +351,6 @@ const Employees: React.FC = () => {
       title: t('pos.city'),
       dataIndex: 'placement',
       key: 'placement',
-      render: value => value || '-',
-    },
-    {
-      title: t('warehouse.organization'),
-      dataIndex: 'organization',
-      key: 'organization',
       render: value => value || '-',
     },
     {

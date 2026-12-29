@@ -321,6 +321,11 @@
       "ACTIVE": "Действующая",
       "DELETED": "Удалена"
     },
+    "requestStatuses": {
+      "VERIFICATE": "На проверке",
+      "ACTIVE": "Действующая",
+      "BLOCKED": "Заблокирована"
+    },
     "type": "Тип",
     "createdAt": "Создана",
     "ownerId": "ID владельца",
