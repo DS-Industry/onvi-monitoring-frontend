@@ -154,7 +154,7 @@ const OverviewTab: React.FC<OverviewTabProps> = ({
             <DesktopOutlined className="text-xl text-primary02" />
             <div>
               <div className="text-base font-semibold text-text01">
-                {t('posBanners.tab')}
+                {t('posOverview.objectSettings')}
               </div>
               {isCustomBannerEnabled !== undefined ? (
                 <div className="text-xs text-text02">

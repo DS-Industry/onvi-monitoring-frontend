@@ -142,6 +142,26 @@ describe('LoyaltyTab composition', () => {
     ]);
   });
 
+  it('links a campaign to its page only when the user may open it', async () => {
+    usePermissions.mockReturnValue([
+      { action: 'read', subject: 'LTYProgram' },
+      { action: 'update', subject: 'LTYProgram' },
+    ]);
+    const { unmount } = renderTab([]);
+    expect(await screen.findByRole('link', { name: 'Скидка' })).toHaveAttribute(
+      'href',
+      '/marketing/campaign/1'
+    );
+    unmount();
+
+    usePermissions.mockReturnValue([{ action: 'read', subject: 'LTYProgram' }]);
+    renderTab([]);
+    expect(await screen.findByText('Скидка')).toBeInTheDocument();
+    expect(
+      screen.queryByRole('link', { name: 'Скидка' })
+    ).not.toBeInTheDocument();
+  });
+
   it('hides campaigns without the loyalty permission', async () => {
     usePermissions.mockReturnValue([{ action: 'read', subject: 'Pos' }]);
     renderTab([{ type: 'ONVI', sum: 300 }]);

@@ -19,6 +19,8 @@ type ProgramLoadChartsProps = {
   devices: Program[];
   isRobot: boolean;
   loading?: boolean;
+  /** Link to the full table, shown next to the comparison by bay. */
+  tableLink?: React.ReactNode;
 };
 
 const ROBOT_COLOR = '#5E5FCD';
@@ -28,6 +30,7 @@ const ProgramLoadCharts: React.FC<ProgramLoadChartsProps> = ({
   devices: source,
   isRobot,
   loading = false,
+  tableLink,
 }) => {
   const { t } = useTranslation();
   const { convert, displayCurrencySymbol } = useOverviewCurrency();
@@ -194,8 +197,11 @@ const ProgramLoadCharts: React.FC<ProgramLoadChartsProps> = ({
 
       {devices.length > 1 ? (
         <div className="bg-white rounded-xl shadow-sm p-5">
-          <div className="text-base font-semibold text-text01">
-            {t('posOverview.whereUsedMost')}
+          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+            <div className="text-base font-semibold text-text01">
+              {t('posOverview.whereUsedMost')}
+            </div>
+            {tableLink}
           </div>
           <div className="mb-4 mt-1 text-sm text-text02">
             {t('posOverview.whereUsedMostHint')}
@@ -209,6 +215,9 @@ const ProgramLoadCharts: React.FC<ProgramLoadChartsProps> = ({
             scroll={{ x: 'max-content' }}
           />
         </div>
+      ) : tableLink ? (
+        // Nothing to compare with one bay, but the table must stay reachable.
+        <div className="flex justify-end">{tableLink}</div>
       ) : null}
     </div>
   );

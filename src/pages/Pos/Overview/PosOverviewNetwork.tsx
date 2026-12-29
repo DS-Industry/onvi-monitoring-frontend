@@ -179,8 +179,8 @@ const PosOverviewNetwork: React.FC = () => {
     <>
       <div className="mb-5 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <PeriodToggle />
-        <div className="flex flex-wrap items-end gap-3">
-          <SearchInputFilter className="w-full sm:w-48" />
+        <div className="grid grid-cols-2 items-end gap-3 sm:flex sm:flex-wrap">
+          <SearchInputFilter className="col-span-2 w-full sm:w-48" />
           <CityFilterMulti
             countryParamKey="countryId"
             className="w-full sm:w-44"

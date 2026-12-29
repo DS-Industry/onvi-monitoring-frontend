@@ -15,7 +15,13 @@ const organizationOptionRender: SelectProps['optionRender'] = option => (
   </div>
 );
 
-const OrganizationSwitcher: React.FC = () => {
+type OrganizationSwitcherProps = {
+  className?: string;
+};
+
+const OrganizationSwitcher: React.FC<OrganizationSwitcherProps> = ({
+  className = '',
+}) => {
   const { t } = useTranslation();
   const { mutate } = useSWRConfig();
   const { showToast } = useToast();
@@ -84,16 +90,16 @@ const OrganizationSwitcher: React.FC = () => {
   if (organizations.length === 0) return null;
 
   return (
-    <div className="flex flex-col md:flex-row md:items-center">
+    <div className={`flex flex-col md:flex-row md:items-center ${className}`}>
       <label
         htmlFor="overview-organization"
-        className="block text-sm font-medium text-gray-700 mr-2"
+        className="mb-1 md:mb-0 block text-sm font-medium text-gray-700 mr-2"
       >
         {t('warehouse.organization')}
       </label>
       <Select
         id="overview-organization"
-        className="w-48 md:w-72 [&_.ant-select-selection-item]:truncate"
+        className="w-full md:w-72 [&_.ant-select-selection-item]:truncate"
         popupMatchSelectWidth={false}
         popupClassName="[&_.ant-select-item-option-content]:overflow-x-auto [&_.ant-select-item-option-content]:whitespace-nowrap"
         optionRender={organizationOptionRender}
