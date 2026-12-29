@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Table, Button, Space, message, Modal, Descriptions, Select } from 'antd';
+import { Table, Button, Space, message, Modal, Descriptions, Select, Tag } from 'antd';
 import type { ColumnsType, TablePaginationConfig } from 'antd/es/table';
 import { EyeOutlined } from '@ant-design/icons';
 import {
@@ -15,6 +15,12 @@ import {
   DEFAULT_PAGE,
   DEFAULT_PAGE_SIZE,
 } from '@/utils/constants';
+
+const STATUS_COLORS: Record<string, string> = {
+  VERIFICATE: 'orange',
+  ACTIVE: 'green',
+  BLOCKED: 'red',
+};
 
 const OrganizationRequests: React.FC = () => {
   const { t } = useTranslation();
@@ -147,7 +153,16 @@ const OrganizationRequests: React.FC = () => {
       title: t('organizations.status'),
       dataIndex: 'organizationStatus',
       key: 'organizationStatus',
-      render: (value: string) => t(`tables.${value}`) || value,
+      render: (value: string) =>
+        value ? (
+          <Tag color={STATUS_COLORS[value] ?? 'default'}>
+            {t(`organizations.requestStatuses.${value}`, {
+              defaultValue: value,
+            })}
+          </Tag>
+        ) : (
+          '—'
+        ),
     },
     {
       title: t('organizations.type'),
@@ -233,7 +248,7 @@ const OrganizationRequests: React.FC = () => {
           style={{ minWidth: 220 }}
           options={STATUS_OPTIONS.map((item) => ({
             value: item,
-            label: t(`tables.${item}`) || item,
+            label: t(`organizations.requestStatuses.${item}`),
           }))}
         />
       </div>

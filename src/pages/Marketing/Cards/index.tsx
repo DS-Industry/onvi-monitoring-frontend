@@ -247,7 +247,7 @@ const Cards: React.FC = () => {
         record.client?.email || '—',
     },
     {
-      title: t('marketing.type'),
+      title: t('marketing.cardsType'),
       dataIndex: 'type',
       key: 'type',
       render: (type: string) =>
