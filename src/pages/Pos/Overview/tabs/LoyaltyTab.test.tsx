@@ -4,6 +4,7 @@ import { MemoryRouter } from 'react-router-dom';
 import { SWRConfig } from 'swr';
 import i18n from '@/config/i18n';
 import {
+  getLoyaltyTable,
   getStationLoyaltyCampaigns,
   getStationLoyaltyComposition,
   getStationLoyaltySummary,
@@ -27,7 +28,12 @@ vi.mock('@/pages/Equipment/charts/ChartPanel', () => ({
   ),
 }));
 
+vi.mock('@/hooks/useUserStore', () => ({
+  useUser: () => ({ organizationId: 1 }),
+}));
+
 vi.mock('@/services/api/pos/overview', () => ({
+  getLoyaltyTable: vi.fn(),
   getStationLoyaltyCampaigns: vi.fn(),
   getStationLoyaltyComposition: vi.fn(),
   getStationLoyaltySummary: vi.fn(),
@@ -46,6 +52,18 @@ const renderTab = (
     operationsCount: 1,
     averageCheck: 1,
     sharePercent: 12.5,
+    onviBonusPurchasedSum: 70,
+  });
+  vi.mocked(getLoyaltyTable).mockResolvedValue({
+    items: [
+      {
+        posId: 294,
+        name: 'Мойка 1',
+        city: 'Москва',
+        onviBonusPurchasedSum: 70,
+      },
+    ],
+    totalCount: 1,
   });
 
   return render(
@@ -177,5 +195,14 @@ describe('LoyaltyTab composition', () => {
     renderTab([]);
 
     expect(await screen.findByText(i18n.t('table.noData'))).toBeInTheDocument();
+  });
+
+  it('shows purchased ONVI points for this wash', async () => {
+    renderTab([{ type: 'ONVI', sum: 300 }]);
+
+    expect(
+      await screen.findByText(i18n.t('posOverview.onviPurchasedPoints'))
+    ).toBeInTheDocument();
+    expect(screen.getByText('70')).toBeInTheDocument();
   });
 });

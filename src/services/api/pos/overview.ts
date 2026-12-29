@@ -153,6 +153,20 @@ export type LoyaltySummaryResponse = {
   averageCheck: number;
   /** Null when the wash had no deposits. */
   sharePercent: number | null;
+  /** Purchased ONVI points spent on completed washes. */
+  onviBonusPurchasedSum: number;
+};
+
+export type LoyaltyTableItem = {
+  posId: number;
+  name: string;
+  city: string;
+  onviBonusPurchasedSum: number;
+};
+
+export type LoyaltyTableResponse = {
+  items: LoyaltyTableItem[];
+  totalCount: number;
 };
 
 export type LoyaltyCompositionItem = {
@@ -309,6 +323,16 @@ export async function getDepositsTable(
 ): Promise<DepositsTableResponse> {
   const response: AxiosResponse<DepositsTableResponse> = await api.get(
     `${BASE}/deposits/table`,
+    { params: serializeOverviewParams(params) }
+  );
+  return response.data;
+}
+
+export async function getLoyaltyTable(
+  params: OverviewNetworkParams
+): Promise<LoyaltyTableResponse> {
+  const response: AxiosResponse<LoyaltyTableResponse> = await api.get(
+    `${BASE}/loyalty/table`,
     { params: serializeOverviewParams(params) }
   );
   return response.data;
