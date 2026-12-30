@@ -223,6 +223,12 @@ const IncomeReport: React.FC = () => {
     return (managerData || []).map(m => ({ label: `${m.name} ${m.surname}`, value: m.id }));
   }, [managerData]);
 
+  // the API describes this param as "Город", but its options are regions
+  const getParamLabel = (param: ReportParam): string =>
+    param.type === 'selectListPlacement'
+      ? t('filters.city.label')
+      : param.description;
+
   const renderField = (param: ReportParam) => {
     const value = formValues[param.name];
     const required = isRequired(param);
@@ -232,10 +238,11 @@ const IncomeReport: React.FC = () => {
     if (param.type === 'selectListPlacement') {
       return (
         <Select
-          placeholder={param.description}
+          placeholder={getParamLabel(param)}
           options={cityData?.map(city => ({ label: city.region, value: city.id })) || []}
           allowClear
           showSearch
+          optionFilterProp="label"
           value={value ?? undefined}
           onChange={(val) => handleInputChange(param.name, val)}
           status={status}
@@ -348,6 +355,7 @@ const IncomeReport: React.FC = () => {
           options={deviceData?.map(d => ({ label: d.props.name, value: d.props.id })) || []}
           allowClear
           showSearch
+          optionFilterProp="label"
           value={value ?? undefined}
           onChange={(val) => handleInputChange(param.name, val)}
           status={status}
@@ -376,6 +384,7 @@ const IncomeReport: React.FC = () => {
           options={organizationData?.map(o => ({ label: o.name, value: o.id })) || []}
           allowClear
           showSearch
+          optionFilterProp="label"
           value={value ?? undefined}
           onChange={(val) => handleInputChange(param.name, val)}
           status={status}
@@ -459,7 +468,7 @@ const IncomeReport: React.FC = () => {
             {reportData.params.params.map((param: ReportParam) => (
               <div key={param.name}>
                 <div className="text-sm text-text02 mb-1">
-                  {param.description}
+                  {getParamLabel(param)}
                   {isRequired(param) && <span className="text-red-500 ml-1">*</span>}
                 </div>
                 {renderField(param)}
