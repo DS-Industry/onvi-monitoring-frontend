@@ -1,23 +1,35 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import useSWR from 'swr';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import dayjs from 'dayjs';
-import { Alert } from 'antd';
+import { Alert, Empty, Pagination, Spin, Table } from 'antd';
+import type { ColumnsType } from 'antd/es/table';
 import {
+  getLoyaltyTable,
   getStationLoyaltyCampaigns,
   getStationLoyaltyComposition,
   getStationLoyaltySummary,
+  LoyaltyTableItem,
 } from '@/services/api/pos/overview';
 import { usePermissions } from '@/hooks/useAuthStore';
+import { useUser } from '@/hooks/useUserStore';
 import hasPermission from '@/permissions/hasPermission';
 import { formatNumber } from '@/utils/tableUnits';
 import { updateSearchParams } from '@/utils/searchParamsUtils';
+import {
+  ALL_PAGE_SIZES,
+  DEFAULT_PAGE,
+  DEFAULT_PAGE_SIZE,
+} from '@/utils/constants';
 import ChartPanel from '@/pages/Equipment/charts/ChartPanel';
 import OverviewKpiCard from '../components/OverviewKpiCard';
 import StackedCompositionBar from '../components/StackedCompositionBar';
 import PeriodToggle from '../components/PeriodToggle';
-import { formatFullMoney } from '../hooks/useOverviewFilters';
+import {
+  formatFullMoney,
+  useOverviewNetworkFilters,
+} from '../hooks/useOverviewFilters';
 import { useOverviewCurrency } from '../hooks/OverviewCurrencyContext';
 
 type LoyaltyTabProps = {
@@ -47,9 +59,13 @@ const LoyaltyTab: React.FC<LoyaltyTabProps> = ({
   dateEnd,
 }) => {
   const { t } = useTranslation();
+  const user = useUser();
   const { convert, displayCurrencySymbol } = useOverviewCurrency();
   const [searchParams, setSearchParams] = useSearchParams();
   const mode = (searchParams.get('loyaltyMode') as LoyaltyMode) || 'this';
+  const networkFilters = useOverviewNetworkFilters(user.organizationId);
+  const page = Number(searchParams.get('loyaltyPage') || DEFAULT_PAGE);
+  const size = Number(searchParams.get('loyaltySize') || DEFAULT_PAGE_SIZE);
   const dateRange = { dateStart, dateEnd };
   const userPermissions = usePermissions();
   const canReadCampaigns = hasPermission(
@@ -63,7 +79,10 @@ const LoyaltyTab: React.FC<LoyaltyTabProps> = ({
   );
 
   const setMode = (next: LoyaltyMode) => {
-    updateSearchParams(searchParams, setSearchParams, { loyaltyMode: next });
+    updateSearchParams(searchParams, setSearchParams, {
+      loyaltyMode: next,
+      loyaltyPage: DEFAULT_PAGE,
+    });
   };
 
   const {
@@ -114,7 +133,60 @@ const LoyaltyTab: React.FC<LoyaltyTabProps> = ({
   const formatDay = (date: string) =>
     dayjs(date.slice(0, 10)).format('DD.MM.YYYY');
 
-  const error = summaryError || compositionError || campaignsError;
+  const tableParams = useMemo(
+    () => ({
+      ...networkFilters,
+      dateStart,
+      dateEnd,
+      page,
+      size,
+      search: undefined,
+    }),
+    [networkFilters, dateStart, dateEnd, page, size]
+  );
+
+  const {
+    data: tableData,
+    isLoading: tableLoading,
+    error: tableError,
+  } = useSWR(
+    mode === 'comparison'
+      ? [
+          'pos-overview-loyalty-table',
+          dateStart,
+          dateEnd,
+          networkFilters.organizationId,
+          networkFilters.countryId,
+          networkFilters.placementIds?.join(','),
+          page,
+          size,
+        ]
+      : null,
+    () => getLoyaltyTable(tableParams),
+    { shouldRetryOnError: false, revalidateOnFocus: false, keepPreviousData: true }
+  );
+
+  const columns: ColumnsType<LoyaltyTableItem> = [
+    {
+      title: t('posOverview.station'),
+      dataIndex: 'name',
+      key: 'name',
+    },
+    {
+      title: t('posOverview.city'),
+      dataIndex: 'city',
+      key: 'city',
+    },
+    {
+      title: t('posOverview.onviPurchasedPoints'),
+      dataIndex: 'onviBonusPurchasedSum',
+      key: 'onviBonusPurchasedSum',
+      render: (value: number) => formatNumber(value),
+    },
+  ];
+
+  const error =
+    summaryError || compositionError || campaignsError || tableError;
 
   const underlineTab = (active: boolean) =>
     `pb-2 text-sm border-b-2 transition-colors ${
@@ -161,8 +233,40 @@ const LoyaltyTab: React.FC<LoyaltyTabProps> = ({
       ) : null}
 
       {mode === 'comparison' ? (
-        <div className="bg-white rounded-xl shadow-sm p-8 text-center text-text02">
-          —
+        <div className="space-y-4">
+          <Spin spinning={tableLoading}>
+            {!tableData?.items?.length && !tableLoading ? (
+              <Empty description={t('table.noData')} />
+            ) : (
+              <div className="bg-white rounded-xl shadow-sm p-5 overflow-x-auto">
+                <Table
+                  rowKey="posId"
+                  columns={columns}
+                  dataSource={tableData?.items ?? []}
+                  pagination={false}
+                  scroll={{ x: true }}
+                />
+              </div>
+            )}
+          </Spin>
+
+          {(tableData?.totalCount ?? 0) > 0 ? (
+            <div className="flex justify-end">
+              <Pagination
+                current={page}
+                pageSize={size}
+                total={tableData?.totalCount ?? 0}
+                showSizeChanger
+                pageSizeOptions={ALL_PAGE_SIZES}
+                onChange={(nextPage, nextSize) => {
+                  updateSearchParams(searchParams, setSearchParams, {
+                    loyaltyPage: nextPage,
+                    loyaltySize: nextSize,
+                  });
+                }}
+              />
+            </div>
+          ) : null}
         </div>
       ) : (
         <div className="space-y-5">
@@ -192,6 +296,11 @@ const LoyaltyTab: React.FC<LoyaltyTabProps> = ({
                   ? '—'
                   : `${formatNumber(summary.sharePercent, 'double')}%`
               }
+              loading={summaryLoading}
+            />
+            <OverviewKpiCard
+              label={t('posOverview.onviPurchasedPoints')}
+              value={formatNumber(summary?.onviBonusPurchasedSum)}
               loading={summaryLoading}
             />
           </div>
