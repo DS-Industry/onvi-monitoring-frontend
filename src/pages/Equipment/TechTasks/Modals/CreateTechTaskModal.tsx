@@ -146,6 +146,7 @@ const CreateTechTaskModal: React.FC<CreateTechTaskModalProps> = ({
         <div className="p-6 max-h-[700px] overflow-y-auto">
           <div className="flex flex-col lg:flex-row gap-4 lg:gap-6">
             <CreateTechTaskForm
+              key={open ? 'create-open' : 'create-closed'}
               selectedTemplates={selectedTemplateItems}
               availableTemplates={availableTemplates}
               totalTemplates={templates.length}

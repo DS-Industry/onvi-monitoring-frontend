@@ -32,6 +32,7 @@ type Props = {
   onChange?: (value: string) => void;
   readonly?: boolean;
   autoResize?: boolean;
+  compact?: boolean;
 };
 
 const ToolbarButton: React.FC<{
@@ -57,6 +58,7 @@ const TiptapEditor: React.FC<Props> = ({
   value = '',
   onChange,
   readonly = false,
+  compact = false,
 }) => {
   const [, contextHolder] = message.useMessage();
   const [showLinkInput, setShowLinkInput] = useState(false);
@@ -122,7 +124,7 @@ const TiptapEditor: React.FC<Props> = ({
   };
 
   return (
-    <div className="w-full border rounded-lg shadow-sm bg-white">
+    <div className={`w-full border rounded-lg shadow-sm bg-white${compact ? ' tiptap-compact' : ''}`}>
       {contextHolder}
       <div className="flex flex-wrap items-center gap-1 border-b bg-gray-50 p-2 rounded-t-lg">
         <ToolbarButton
@@ -222,7 +224,7 @@ const TiptapEditor: React.FC<Props> = ({
         </div>
       )}
 
-      <div className="p-3 min-h-[200px] prose max-w-none focus:outline-none">
+      <div className={`p-3 prose max-w-none focus:outline-none ${compact ? 'min-h-[120px]' : 'min-h-[200px]'}`}>
         <EditorContent editor={editor} />
       </div>
     </div>

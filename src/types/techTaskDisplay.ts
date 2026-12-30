@@ -4,6 +4,7 @@ export type TechTaskReadAllDisplay = {
   posId: number;
   type: string; 
   status: string;
+  statusCode?: string;
   periodType?: string; 
   customPeriodDays?: number;
   endSpecifiedDate?: Date;
