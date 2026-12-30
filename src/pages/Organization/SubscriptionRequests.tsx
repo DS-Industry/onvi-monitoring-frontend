@@ -1,6 +1,6 @@
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Table, Tag, Select, InputNumber, Button, Space } from 'antd';
+import { Table, Tag, Select, Button, Space } from 'antd';
 import { useSearchParams } from 'react-router-dom';
 import useSWR from 'swr';
 import GeneralFilters from '@/components/ui/Filter/GeneralFilters';
@@ -60,6 +60,27 @@ function useSubscriptionRequestsList(
   };
 }
 
+const ORGANIZATION_IDS_PAGE_SIZE = Math.max(...ALL_PAGE_SIZES.map(Number));
+
+/** The list API matches organizationId exactly, so partial search runs over the ids found in the requests. */
+async function getRequestOrganizationIds(): Promise<number[]> {
+  const ids = new Set<number>();
+  let page = 1;
+  let hasNext = true;
+
+  while (hasNext) {
+    const response = await getSubscriptionRequestsList({
+      page,
+      size: ORGANIZATION_IDS_PAGE_SIZE,
+    });
+    response.data.forEach(item => ids.add(item.organizationId));
+    hasNext = response.hasNext && response.data.length > 0;
+    page += 1;
+  }
+
+  return [...ids].sort((a, b) => a - b);
+}
+
 const SubscriptionRequests: React.FC = () => {
   const { t } = useTranslation();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -78,6 +99,17 @@ const SubscriptionRequests: React.FC = () => {
     pageSize,
     status,
     organizationId
+  );
+
+  const { data: organizationIds, isLoading: organizationIdsLoading } = useSWR(
+    'subscription-requests-organization-ids',
+    getRequestOrganizationIds,
+    { revalidateOnFocus: false }
+  );
+
+  const organizationOptions = useMemo(
+    () => (organizationIds ?? []).map(id => ({ value: id, label: String(id) })),
+    [organizationIds]
   );
 
   const handlePaginationChange = useCallback(
@@ -431,19 +463,21 @@ const SubscriptionRequests: React.FC = () => {
         </div>
         <div className="flex flex-col text-sm text-text02">
           <div className="mb-1">{t('subscriptionRequests.organizationId')}</div>
-          <InputNumber
-            min={1}
+          <Select<number>
+            allowClear
+            showSearch
+            optionFilterProp="label"
             placeholder={t('subscriptionRequests.organizationIdPlaceholder')}
-            className="w-full sm:w-40"
-            value={organizationId ?? undefined}
-            onChange={value => {
-              const next =
-                value != null && value >= 1 ? String(value) : undefined;
+            className="w-full sm:w-48"
+            loading={organizationIdsLoading}
+            value={organizationId}
+            options={organizationOptions}
+            onChange={value =>
               updateSearchParams(searchParams, setSearchParams, {
-                organizationId: next,
+                organizationId: value != null ? String(value) : undefined,
                 page: String(DEFAULT_PAGE),
-              });
-            }}
+              })
+            }
           />
         </div>
       </GeneralFilters>
