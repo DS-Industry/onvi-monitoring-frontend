@@ -37,9 +37,9 @@ type LevelChartPoint = {
 
 interface ExpandedData {
   category: string;
-  fact: string | number;
+  fact: number | null;
   time: string | number;
-  recalculated: string | number;
+  recalculated: number | null;
   chartDataFact?: { period: string; value: number }[];
   chartDataRecalculated?: { period: string; value: number }[];
   levelChartData?: LevelChartPoint[];
@@ -99,6 +99,21 @@ const parseValueToNumber = (value: string | number | undefined): number => {
   }
   return 0;
 };
+
+const parseMetricValue = (
+  value: string | number | undefined
+): number | null => {
+  if (value === undefined || value === null || value === '') return null;
+  if (typeof value === 'number') return Number.isFinite(value) ? value : null;
+  const num = parseFloat(value.replace(',', '.'));
+  return Number.isFinite(num) ? num : null;
+};
+
+const formatMetricValue = (
+  value: number | null,
+  noData: string,
+  type: 'number' | 'double' = 'number'
+): string => (value === null ? noData : formatNumber(value, type));
 
 const ChemicalConsumption: React.FC = () => {
   const today = dayjs().toDate();
@@ -302,23 +317,36 @@ const ChemicalConsumption: React.FC = () => {
       const name = chemicalNameMap[code];
       return {
         category: t(`chemicalNames.${code}`, name),
-        fact: row[`${name}, ${suffixMap.fact}`] || 0,
+        fact: parseMetricValue(row[`${name}, ${suffixMap.fact}`]),
         time: row[`${name}, ${suffixMap.time}`] || '—',
-        recalculated: row[`${name}, ${suffixMap.recalc}`] || 0,
+        recalculated: parseMetricValue(row[`${name}, ${suffixMap.recalc}`]),
       };
     });
   };
 
   const calculateTotals = () => {
-    const totals: { [key in ConsumablesType]?: { fact: number; recalculated: number; timeSeconds: number } } = {};
+    const totals: {
+      [key in ConsumablesType]?: {
+        fact: number | null;
+        recalculated: number | null;
+        timeSeconds: number;
+      };
+    } = {};
     usedChemicalTypes.forEach(code => {
-      totals[code] = { fact: 0, recalculated: 0, timeSeconds: 0 };
+      totals[code] = { fact: null, recalculated: null, timeSeconds: 0 };
     });
     tableRows.forEach(row => {
       usedChemicalTypes.forEach(code => {
         const name = chemicalNameMap[code];
-        totals[code]!.fact += parseValueToNumber(row[`${name}, ${suffixMap.fact}`]);
-        totals[code]!.recalculated += parseValueToNumber(row[`${name}, ${suffixMap.recalc}`]);
+        const fact = parseMetricValue(row[`${name}, ${suffixMap.fact}`]);
+        const recalculated = parseMetricValue(row[`${name}, ${suffixMap.recalc}`]);
+        if (fact !== null) {
+          totals[code]!.fact = (totals[code]!.fact ?? 0) + fact;
+        }
+        if (recalculated !== null) {
+          totals[code]!.recalculated =
+            (totals[code]!.recalculated ?? 0) + recalculated;
+        }
         const timeValue = row[`${name}, ${suffixMap.time}`];
         if (timeValue && timeValue !== '-' && timeValue !== '—' && timeValue !== '') {
           totals[code]!.timeSeconds += parseTimeToSeconds(timeValue);
@@ -379,24 +407,21 @@ const ChemicalConsumption: React.FC = () => {
       title: t('chemicalConsumption.fact'),
       dataIndex: 'fact',
       key: 'fact',
-      render: (value: number) => formatNumber(value),
+      render: (value: number | null) =>
+        formatMetricValue(value, t('chemicalConsumption.noData')),
       align: 'right',
-      width: 100,
+      width: 120,
     },
     {
       title: t('chemicalConsumption.recalculation'),
       dataIndex: 'recalculated',
       key: 'recalculated',
-      render: (value: string | number) => {
-        let num: number;
-        if (typeof value === 'string') {
-          num = parseFloat(value.replace(',', '.'));
-          if (isNaN(num)) return value;
-        } else {
-          num = value;
-        }
-        return num % 1 === 0 ? formatNumber(num) : formatNumber(num, 'double');
-      },
+      render: (value: number | null) =>
+        formatMetricValue(
+          value,
+          t('chemicalConsumption.noData'),
+          value !== null && value % 1 !== 0 ? 'double' : 'number'
+        ),
       align: 'right',
       width: 120,
     },
@@ -425,24 +450,21 @@ const ChemicalConsumption: React.FC = () => {
       title: t('chemicalConsumption.fact'),
       dataIndex: 'fact',
       key: 'fact',
-      render: (value: number) => formatNumber(value),
+      render: (value: number | null) =>
+        formatMetricValue(value, t('chemicalConsumption.noData')),
       align: 'right',
-      width: 100,
+      width: 120,
     },
     {
       title: t('chemicalConsumption.recalculation'),
       dataIndex: 'recalculated',
       key: 'recalculated',
-      render: (value: string | number) => {
-        let num: number;
-        if (typeof value === 'string') {
-          num = parseFloat(value.replace(',', '.'));
-          if (isNaN(num)) return value;
-        } else {
-          num = value;
-        }
-        return num % 1 === 0 ? formatNumber(num) : formatNumber(num, 'double');
-      },
+      render: (value: number | null) =>
+        formatMetricValue(
+          value,
+          t('chemicalConsumption.noData'),
+          value !== null && value % 1 !== 0 ? 'double' : 'number'
+        ),
       align: 'right',
       width: 120,
     },
