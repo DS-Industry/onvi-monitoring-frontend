@@ -33,6 +33,10 @@
   min-height: 200px;
 }
 
+.tiptap-compact .ProseMirror {
+  min-height: 120px;
+}
+
 .ProseMirror:focus {
   outline: none;
 }
