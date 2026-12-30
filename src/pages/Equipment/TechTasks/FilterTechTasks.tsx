@@ -162,7 +162,7 @@ const FilterTechTasks: React.FC<FilterTechTasksProps> = ({
 
     if (shouldShow('assigned') && newFilters.assigned.length > 0) {
       updates.assigned = newFilters.assigned[0];
-    } else if (shouldShow('assigned')) {
+    } else {
       updates.assigned = undefined;
     }
 
@@ -208,15 +208,6 @@ const FilterTechTasks: React.FC<FilterTechTasksProps> = ({
 
   const popoverContent = (
     <div className="px-3 pb-3 w-[90vw] max-w-[500px] sm:w-[400px]">
-      <div className="flex justify-end space-x-2 mb-6">
-        <Button onClick={handleReset} className="border-blue-500 text-blue-500 hover:bg-blue-50">
-          {t('filters.filterTechTasks.clear')}
-        </Button>
-        <Button type="primary" onClick={handleApply} className="bg-blue-500 hover:bg-blue-600">
-          {t('filters.filterTechTasks.apply')}
-        </Button>
-      </div>
-
       <div className="space-y-6">
         {shouldShow('branch') && (
           <div>
@@ -401,6 +392,15 @@ const FilterTechTasks: React.FC<FilterTechTasksProps> = ({
           </div>
         )}
 
+      </div>
+
+      <div className="flex justify-end space-x-2 mt-6">
+        <Button onClick={handleReset} className="border-blue-500 text-blue-500 hover:bg-blue-50">
+          {t('filters.filterTechTasks.clear')}
+        </Button>
+        <Button type="primary" onClick={handleApply} className="bg-blue-500 hover:bg-blue-600">
+          {t('filters.filterTechTasks.apply')}
+        </Button>
       </div>
     </div>
   );

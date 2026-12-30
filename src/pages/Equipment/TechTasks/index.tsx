@@ -8,7 +8,7 @@ import {
   BulkDeleteTechTasksBody,
 } from '@/services/api/equipment';
 import useSWR from 'swr';
-import { Table, Modal, Button, Checkbox, Input } from 'antd';
+import { Table, Modal, Button, Checkbox, Input, Tooltip } from 'antd';
 import { DeleteOutlined, CloseOutlined, PlusOutlined, StarOutlined } from '@ant-design/icons';
 import { useSearchParams } from 'react-router-dom';
 import {
@@ -22,9 +22,6 @@ import { ColumnsType } from 'antd/es/table';
 import { useToast } from '@/hooks/useToast';
 import ColumnSelectorV2 from '@/components/ui/Table/ColumnSelectorV2';
 import FilterTechTasks from './FilterTechTasks';
-import dayjs from 'dayjs';
-import isBetween from 'dayjs/plugin/isBetween';
-import isSameOrBefore from 'dayjs/plugin/isSameOrBefore';
 import { useUser } from '@/hooks/useUserStore';
 import { getAvatarColorClasses } from '@/utils/avatarColors';
 import { Can } from '@/permissions/Can';
@@ -32,9 +29,7 @@ import { usePermissions } from '@/hooks/useAuthStore';
 import CreateTechTaskModal from './Modals/CreateTechTaskModal';
 import UpdateTechTaskModal from './Modals/UpdateTechTaskModal';
 import { TechTaskReadAllDisplay } from '@/types/techTaskDisplay';
-
-dayjs.extend(isBetween);
-dayjs.extend(isSameOrBefore);
+import { getTechTaskDeadlineKind } from './deadlineDisplay';
 
 const TechTasks: React.FC = () => {
   const { t } = useTranslation();
@@ -51,11 +46,9 @@ const TechTasks: React.FC = () => {
   const startDate = searchParams.get('startDate') || undefined;
   const endDate = searchParams.get('endDate') || undefined;
 
-  const assigned = searchParams.get('assigned') || undefined;
-
   const swrKey = useMemo(
-    () => `get-tech-tasks-${currentPage}-${pageSize}-${posId}-${status}-${name}-${assigned}-${tags?.join(',')}-${startDate}-${endDate}`,
-    [currentPage, pageSize, posId, status, name, tags, startDate, endDate, assigned]
+    () => `get-tech-tasks-${currentPage}-${pageSize}-${posId}-${status}-${name}-${tags?.join(',')}-${startDate}-${endDate}`,
+    [currentPage, pageSize, posId, status, name, tags, startDate, endDate]
   );
 
   const [isInitialLoading, setIsInitialLoading] = useState(true);
@@ -83,6 +76,11 @@ const TechTasks: React.FC = () => {
     setSearchValue(name || '');
   }, [name]);
 
+  useEffect(() => {
+    if (!searchParams.get('assigned')) return;
+    updateSearchParams(searchParams, setSearchParams, { assigned: undefined });
+  }, [searchParams, setSearchParams]);
+
   const { data, isLoading: techTasksLoading, mutate } = useSWR(
     user.organizationId ? swrKey : null,
     () =>
@@ -96,7 +94,6 @@ const TechTasks: React.FC = () => {
         tags: tags,
         startDate: startDate,
         endDate: endDate,
-        executorId: assigned ? Number(assigned) : undefined,
       }).finally(() => {
         setIsInitialLoading(false);
       }),
@@ -113,6 +110,7 @@ const TechTasks: React.FC = () => {
       data?.techTaskReadAll?.map(item => ({
         ...item,
         type: t(`tables.${item.type}`),
+        statusCode: item.status,
         status: t(`techTasks.statuses.${item.status}`, {
           defaultValue: t(`tables.${item.status}`),
         }),
@@ -122,12 +120,40 @@ const TechTasks: React.FC = () => {
 
   const renderStatus = getStatusTagRender(t);
 
-  const dateRender = (dateString: string) => {
-    if (!dateString) return '—';
+  const deadlineRender = (_: unknown, record: TechTaskReadAllDisplay) => {
+    const deadline = getTechTaskDeadlineKind(record.endSpecifiedDate, record.statusCode);
+    if (deadline.kind === 'empty') {
+      return '—';
+    }
 
-    const date = dayjs(dateString);
+    const formattedDate = deadline.date.format('D MMMM YYYY');
 
-    return date.format('D MMMM YYYY');
+    if (deadline.kind === 'date') {
+      return formattedDate;
+    }
+
+    const label =
+      deadline.kind === 'overdue'
+        ? t('techTasks.deadlineOverdue', { count: deadline.days })
+        : deadline.kind === 'today'
+          ? t('techTasks.deadlineToday')
+          : t('techTasks.deadlineTomorrow');
+
+    return (
+      <Tooltip title={formattedDate}>
+        <span
+          className={
+            deadline.kind === 'overdue'
+              ? 'font-medium text-red-600'
+              : deadline.kind === 'today'
+                ? 'font-medium text-orange-600'
+                : 'text-gray-800'
+          }
+        >
+          {label}
+        </span>
+      </Tooltip>
+    );
   };
 
   const handleBulkDelete = () => {
@@ -250,13 +276,16 @@ const TechTasks: React.FC = () => {
               {text || '—'}
             </button>
             {record.templateToNextCreate && (
-              <StarOutlined 
-                style={{ 
-                  color: '#FFD700', 
-                  fontSize: '16px',
-                }}
-                className="ml-1 flex-shrink-0"
-              />
+              <Tooltip title={t('techTasks.mainTaskTooltip')}>
+                <span className="ml-1 inline-flex flex-shrink-0">
+                  <StarOutlined
+                    style={{
+                      color: '#FFD700',
+                      fontSize: '16px',
+                    }}
+                  />
+                </span>
+              </Tooltip>
             )}
           </div>
         );
@@ -290,9 +319,9 @@ const TechTasks: React.FC = () => {
       title: t('techTasks.columns.deadline'),
       dataIndex: 'endSpecifiedDate',
       key: 'endSpecifiedDate',
-      width: 150,
-      minWidth: 120,
-      render: dateRender,
+      width: 190,
+      minWidth: 150,
+      render: deadlineRender,
     },
     {
       title: t('techTasks.columns.author'),
@@ -391,7 +420,7 @@ const TechTasks: React.FC = () => {
           />
           <div className="flex items-center gap-2 sm:gap-3">
             <div style={{ height: '32px' }}>
-              <FilterTechTasks display={['status', 'tags', 'dateRange', 'branch', 'assigned']} />
+              <FilterTechTasks display={['status', 'tags', 'dateRange', 'branch']} />
             </div>
             <div style={{ height: '32px' }}>
               {ColumnSelector}

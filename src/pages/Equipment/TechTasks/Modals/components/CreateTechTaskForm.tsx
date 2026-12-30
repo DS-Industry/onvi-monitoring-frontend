@@ -39,23 +39,24 @@ const CreateTechTaskForm: React.FC<CreateTechTaskFormProps> = ({
 
       <div className="flex flex-col">
         <label className="text-sm font-medium text-gray-700 mb-2">
-          {t('techTasks.authorComment')} *
+          {t('techTasks.taskDescription')} <span className="text-errorFill">*</span>
         </label>
         <Form.Item 
           name="authorComment" 
           className="flex-1"
-          rules={[{ required: true, message: t('techTasks.authorCommentRequired') }]}
+          rules={[{ required: true, message: t('techTasks.taskDescriptionRequired') }]}
         >
-          <TipTapEditor autoResize />
+          <TipTapEditor autoResize compact />
         </Form.Item>
       </div>
 
-      <div className="flex flex-col min-h-[300px]">
+      <div className="flex flex-col min-h-[360px] flex-1">
         <TechTaskTemplateManager
           selectedTemplates={selectedTemplates}
           availableTemplates={availableTemplates}
           totalTemplates={totalTemplates}
           onTemplatesChange={onTemplatesChange}
+          expanded
         />
       </div>
     </div>
